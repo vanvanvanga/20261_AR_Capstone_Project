@@ -32,8 +32,8 @@
 
 ```bash
 git lfs install
-git clone <URL-repo>
-cd <ten-repo>
+git clone https://github.com/vanvanvanga/20261_AR_Capstone_Project.git
+cd __AR_Capstone_Project
 git lfs pull
 ```
 
