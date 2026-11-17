@@ -1,0 +1,62 @@
+# ============================================================
+# .gitattributes - AR Plant Growth Time-Lapse (Unity 6)
+# ============================================================
+
+# Tu dong chuan hoa kieu xuong dong cho file van ban
+* text=auto
+
+# ------------------------------------------------------------
+# File van ban cua Unity: luon dung LF, merge bang UnityYAMLMerge
+# (tuy chon, xem huong dan trong README.md; neu chua cau hinh
+# driver, Git se dung merge van ban thong thuong)
+# ------------------------------------------------------------
+*.unity   text eol=lf merge=unityyamlmerge
+*.prefab  text eol=lf merge=unityyamlmerge
+*.asset   text eol=lf merge=unityyamlmerge
+*.mat     text eol=lf merge=unityyamlmerge
+*.anim    text eol=lf merge=unityyamlmerge
+*.controller text eol=lf merge=unityyamlmerge
+*.meta    text eol=lf
+
+# ------------------------------------------------------------
+# Ma nguon va tai lieu
+# ------------------------------------------------------------
+*.cs      text eol=lf diff=csharp
+*.cginc   text eol=lf
+*.hlsl    text eol=lf
+*.shader  text eol=lf
+*.shadergraph text eol=lf
+*.asmdef  text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.txt     text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+
+# ------------------------------------------------------------
+# Git LFS: file nhi phan lon
+# ------------------------------------------------------------
+
+# Model 3D
+*.fbx     filter=lfs diff=lfs merge=lfs -text
+*.glb     filter=lfs diff=lfs merge=lfs -text
+*.gltf    filter=lfs diff=lfs merge=lfs -text
+*.obj     filter=lfs diff=lfs merge=lfs -text
+*.blend   filter=lfs diff=lfs merge=lfs -text
+
+# Hinh anh / texture
+*.png     filter=lfs diff=lfs merge=lfs -text
+*.jpg     filter=lfs diff=lfs merge=lfs -text
+*.jpeg    filter=lfs diff=lfs merge=lfs -text
+*.tga     filter=lfs diff=lfs merge=lfs -text
+*.psd     filter=lfs diff=lfs merge=lfs -text
+*.exr     filter=lfs diff=lfs merge=lfs -text
+
+# Am thanh
+*.wav     filter=lfs diff=lfs merge=lfs -text
+*.mp3     filter=lfs diff=lfs merge=lfs -text
+*.ogg     filter=lfs diff=lfs merge=lfs -text
+
+# Video
+*.mp4     filter=lfs diff=lfs merge=lfs -text
+*.mov     filter=lfs diff=lfs merge=lfs -text

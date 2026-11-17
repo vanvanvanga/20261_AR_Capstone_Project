@@ -1,0 +1,17 @@
+# ---
+# This .gitignore and the one in PlantGrowth_AR/ are different! Do not remove either of them!
+# ---
+
+# Put personal files you'd want Git to ignore here
+.ignore/
+
+Library/
+Temp/
+
+# Builds
+Builds/
+*.apk
+*.aab
+*.ipa
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip*/
