@@ -4,6 +4,8 @@
 
 # Put personal files you'd want Git to ignore here
 .ignore/
+.obsidianignore
+.obsidian/
 
 Library/
 Temp/
