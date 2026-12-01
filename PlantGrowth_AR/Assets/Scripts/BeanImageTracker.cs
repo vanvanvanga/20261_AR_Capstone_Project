@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -25,6 +26,12 @@ public class BeanImageTracker : MonoBehaviour
     // Luu trang thai tracking de tranh in log lien tuc
     private readonly Dictionary<TrackableId, TrackingState> lastStates =
         new Dictionary<TrackableId, TrackingState>();
+
+    private TrackableId? selectedGrowthId;
+
+    public PlantGrowthController SelectedGrowth { get; private set; }
+    public bool SelectedGrowthIsTracking { get; private set; }
+    public event Action<PlantGrowthController, bool> GrowthSelectionChanged;
 
     private void Awake()
     {
@@ -56,6 +63,8 @@ public class BeanImageTracker : MonoBehaviour
                 OnImagesChanged
             );
         }
+
+        TrySelectTrackedGrowth();
     }
 
     private void OnDisable()
@@ -66,6 +75,8 @@ public class BeanImageTracker : MonoBehaviour
                 OnImagesChanged
             );
         }
+
+        SetGrowthSelection(null, null, false);
     }
 
     // Duoc goi khi anh AR duoc them, cap nhat hoac xoa
@@ -85,6 +96,7 @@ public class BeanImageTracker : MonoBehaviour
         }
 
         // Anh bi xoa khoi he thong tracking
+        bool removedSelection = false;
         foreach (var removed in changes.removed)
         {
             TrackableId id = removed.Key;
@@ -100,9 +112,13 @@ public class BeanImageTracker : MonoBehaviour
             }
 
             lastStates.Remove(id);
+            removedSelection |= selectedGrowthId == id;
 
             Debug.Log("[BeanTracker] Anh da bi xoa khoi tracking.");
         }
+
+        if (removedSelection && !TrySelectTrackedGrowth())
+            SetGrowthSelection(null, null, false);
     }
 
     private void UpdateImage(ARTrackedImage image)
@@ -170,9 +186,58 @@ public class BeanImageTracker : MonoBehaviour
         bool isTracking =
             currentState == TrackingState.Tracking;
 
+        if (bean.TryGetComponent<PlantGrowthController>(out var growth))
+            growth.SetTrackingAvailable(isTracking);
+
         if (bean.activeSelf != isTracking)
         {
             bean.SetActive(isTracking);
         }
+
+        if (growth != null)
+            UpdateGrowthSelection(id, growth, isTracking);
+    }
+
+    private void UpdateGrowthSelection(TrackableId id, PlantGrowthController growth, bool isTracking)
+    {
+        if (selectedGrowthId == id)
+        {
+            if (!isTracking && SelectedGrowthIsTracking && TrySelectTrackedGrowth())
+                return;
+
+            SetGrowthSelection(id, growth, isTracking);
+        }
+        else if (isTracking && (!SelectedGrowthIsTracking || SelectedGrowth == null))
+        {
+            SetGrowthSelection(id, growth, true);
+        }
+    }
+
+    private bool TrySelectTrackedGrowth()
+    {
+        foreach (var entry in spawned)
+        {
+            GameObject bean = entry.Value;
+            if (bean != null && bean.activeInHierarchy &&
+                lastStates.TryGetValue(entry.Key, out TrackingState state) && state == TrackingState.Tracking &&
+                bean.TryGetComponent<PlantGrowthController>(out var growth))
+            {
+                SetGrowthSelection(entry.Key, growth, true);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void SetGrowthSelection(TrackableId? id, PlantGrowthController growth, bool isTracking)
+    {
+        if (selectedGrowthId == id && SelectedGrowth == growth && SelectedGrowthIsTracking == isTracking)
+            return;
+
+        selectedGrowthId = id;
+        SelectedGrowth = growth;
+        SelectedGrowthIsTracking = isTracking;
+        GrowthSelectionChanged?.Invoke(growth, isTracking);
     }
 }

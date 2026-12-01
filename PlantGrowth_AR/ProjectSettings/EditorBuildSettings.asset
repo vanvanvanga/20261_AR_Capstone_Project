@@ -9,7 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/Main/AR_BeanTracking.unity
+    path: Assets/Scenes/AR_BeanTracking.unity
     guid: 9fad0557e660f164085ff13b058d2738
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: f88c765d418f9334686f651a8862d638, type: 2}

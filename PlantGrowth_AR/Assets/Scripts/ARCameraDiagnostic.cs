@@ -7,6 +7,8 @@ public class ARCameraDiagnostic : MonoBehaviour
 {
     public ARCameraManager arCamera;
 
+    [SerializeField] private bool showDebugHud = false;
+
     private int frameCount = 0;
 
     private void Awake()
@@ -36,6 +38,9 @@ public class ARCameraDiagnostic : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!showDebugHud)
+            return;
+
         GUI.skin.label.fontSize = 28;
         GUI.skin.label.normal.textColor = Color.red;
 
