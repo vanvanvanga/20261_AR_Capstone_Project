@@ -31,7 +31,8 @@ public sealed class PlantGrowthController : MonoBehaviour
 
     private bool initialized;
     private bool trackingAvailable;
-    private bool playRequested = true;
+    // Nhan marker xong thi dung o Day 0 de chon dieu kien, cho nguoi dung bam Play.
+    private bool playRequested = false;
 
     public float DurationSeconds => float.IsFinite(durationSeconds) ? Mathf.Max(0.01f, durationSeconds) : GrowthTimeline.Duration;
     public float PlaybackSpeed { get; private set; } = 1f;
