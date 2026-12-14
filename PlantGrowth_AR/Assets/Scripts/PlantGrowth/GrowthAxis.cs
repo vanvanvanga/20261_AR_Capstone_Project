@@ -91,6 +91,8 @@ namespace PlantGrowth
 
         public Vector3 CrownPosition { get; private set; } = ToUnity(EarlyJunction);
         public Vector3 JunctionPosition { get; private set; } = ToUnity(EarlyJunction);
+        // Diem nam tren tam than (giua tru duoi la mam), dung cho hotspot Hypocotyl.
+        public Vector3 HypocotylMidPosition { get; private set; } = ToUnity(EarlyJunction);
         public Vector3 RootTipPosition { get; private set; } = ToUnity(EarlyJunction);
         public float PrimaryRootLength { get; private set; }
         public float HypocotylLength { get; private set; }
@@ -114,6 +116,7 @@ namespace PlantGrowth
             float rise = Progress(seconds, 20f, 30f);
             JunctionPosition = ToUnity(RootPoint(0f, emerge, elongate, rise));
             CrownPosition = ShootPoint(1f, rise, hypocotylLengthMultiplier);
+            HypocotylMidPosition = JunctionPosition;
             RootTipPosition = ToUnity(RootPoint(1f, emerge, elongate, rise));
             PrimaryRootLength = 0f;
             HypocotylLength = 0f;
@@ -175,6 +178,8 @@ namespace PlantGrowth
                     radius *= Mathf.Lerp(1f, Mathf.Sqrt(rise), u);
                     axis.SetRing(RootSegments + ring, center, radius * Millimeter);
                     HypocotylLength += Vector3.Distance(previous, center);
+                    if (ring == ShootSegments / 2)
+                        HypocotylMidPosition = center;
                     previous = center;
                 }
             }

@@ -1,0 +1,105 @@
+{
+  "title": "Mung Bean Germination Quiz",
+  "questions": [
+    {
+      "question": "What does a mung bean seed need to take in first to start germinating?",
+      "options": ["Water", "Sunlight", "Soil nutrients", "Carbon dioxide"],
+      "answer": 0,
+      "explanation": "Germination starts with seed hydration: the seed absorbs water, swells and its coat splits open."
+    },
+    {
+      "question": "Which part is the first to emerge from the seed?",
+      "options": ["Radicle (embryonic root)", "Cotyledons", "Hypocotyl", "Lateral roots"],
+      "answer": 0,
+      "explanation": "The radicle breaks through the seed coat first and grows downward."
+    },
+    {
+      "question": "Which order of stages matches the simulation?",
+      "options": [
+        "Seed hydration, radicle emergence, root development, sprout formation",
+        "Radicle emergence, seed hydration, sprout formation, root development",
+        "Sprout formation, root development, radicle emergence, seed hydration",
+        "Seed hydration, sprout formation, radicle emergence, root development"
+      ],
+      "answer": 0,
+      "explanation": "The seed absorbs water, the radicle emerges, the root system develops, then the sprout forms."
+    },
+    {
+      "question": "What is the main job of the primary root?",
+      "options": [
+        "Anchor the seedling and absorb water and minerals",
+        "Make food by photosynthesis",
+        "Protect the embryo inside the seed",
+        "Store food for the seedling"
+      ],
+      "answer": 0,
+      "explanation": "The primary root develops from the radicle, anchors the seedling and absorbs water and minerals."
+    },
+    {
+      "question": "Why do lateral roots grow out from the primary root?",
+      "options": [
+        "To increase the area that absorbs water and minerals",
+        "To lift the cotyledons above the soil",
+        "To carry out photosynthesis",
+        "To protect the seed from too much water"
+      ],
+      "answer": 0,
+      "explanation": "Lateral roots branch sideways so the root system can reach and absorb more water and minerals."
+    },
+    {
+      "question": "In a mung bean seedling, what does the hypocotyl do?",
+      "options": [
+        "It elongates and lifts the cotyledons upward",
+        "It absorbs most of the water from the soil",
+        "It stores food for the embryo",
+        "It forms the protective outer layer of the seed"
+      ],
+      "answer": 0,
+      "explanation": "The hypocotyl is the stem section below the cotyledons; it grows longer and pushes them up."
+    },
+    {
+      "question": "What do the cotyledons (seed leaves) provide for the young seedling?",
+      "options": [
+        "Stored food, and later photosynthesis once they turn green",
+        "Anchoring in the soil",
+        "Water absorption from the soil",
+        "Protection against cold temperatures"
+      ],
+      "answer": 0,
+      "explanation": "Cotyledons store food for early growth; in light they turn green and begin photosynthesis."
+    },
+    {
+      "question": "In the experiment, what happens to the seed with No Water?",
+      "options": [
+        "It stays unchanged and does not germinate",
+        "It germinates faster than normal",
+        "It grows a long, pale stem",
+        "It only grows lateral roots"
+      ],
+      "answer": 0,
+      "explanation": "Without water the seed cannot hydrate, so germination never starts."
+    },
+    {
+      "question": "Why does Excess Water slow down and limit germination?",
+      "options": [
+        "Waterlogged conditions reduce the oxygen available to the seed",
+        "The seed coat becomes too hard to split",
+        "Too much water blocks sunlight from reaching the seed",
+        "Excess water makes the cotyledons grow too fast"
+      ],
+      "answer": 0,
+      "explanation": "The seed needs oxygen for respiration; too much water reduces oxygen, so growth is slower and limited."
+    },
+    {
+      "question": "How does a seedling grown with No Light look compared with one grown in light?",
+      "options": [
+        "Taller and thinner with a pale yellow stem and small cotyledons",
+        "Shorter with dark green leaves",
+        "Exactly the same as in light",
+        "It does not germinate at all"
+      ],
+      "answer": 0,
+      "explanation": "Seeds can germinate in darkness, but the seedling becomes elongated and pale because it cannot green."
+    }
+  ]
+}
