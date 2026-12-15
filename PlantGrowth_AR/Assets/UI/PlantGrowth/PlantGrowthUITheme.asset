@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd9d82b04ca4e649976a86923fd1af0, type: 3}
+  m_Name: PlantGrowthUITheme
+  m_EditorClassIdentifier: Assembly-CSharp::PlantGrowth.UI.UITheme
+  hudSurface:
+    serializedVersion: 2
+    rgba: 3424001040
+  hudSurfaceElevated:
+    serializedVersion: 2
+    rgba: 3894487576
+  hudBorder:
+    serializedVersion: 2
+    rgba: 620756991
+  hudInk:
+    serializedVersion: 2
+    rgba: 4294310644
+  hudMuted:
+    serializedVersion: 2
+    rgba: 4289839784
+  hudTrack:
+    serializedVersion: 2
+    rgba: 788529151
+  modalBackdrop:
+    serializedVersion: 2
+    rgba: 3087995914
+  modalCanvas:
+    serializedVersion: 2
+    rgba: 4293915886
+  modalSurface:
+    serializedVersion: 2
+    rgba: 4294967295
+  modalSurfaceSubtle:
+    serializedVersion: 2
+    rgba: 4294244339
+  modalBorder:
+    serializedVersion: 2
+    rgba: 4292404181
+  modalInk:
+    serializedVersion: 2
+    rgba: 4279837203
+  modalMuted:
+    serializedVersion: 2
+    rgba: 4283786060
+  emerald:
+    serializedVersion: 2
+    rgba: 4285243426
+  emeraldDark:
+    serializedVersion: 2
+    rgba: 4282870550
+  emeraldTint:
+    serializedVersion: 2
+    rgba: 4293393628
+  waterAccent:
+    serializedVersion: 2
+    rgba: 4293502222
+  waterDark:
+    serializedVersion: 2
+    rgba: 4288768259
+  waterTint:
+    serializedVersion: 2
+    rgba: 4294898400
+  lightAccent:
+    serializedVersion: 2
+    rgba: 4278951669
+  lightDark:
+    serializedVersion: 2
+    rgba: 4278801332
+  lightTint:
+    serializedVersion: 2
+    rgba: 4291294206
+  quizAccent:
+    serializedVersion: 2
+    rgba: 4294010467
+  quizDark:
+    serializedVersion: 2
+    rgba: 4291442755
+  quizTint:
+    serializedVersion: 2
+    rgba: 4294963950
+  compareTeal:
+    serializedVersion: 2
+    rgba: 4287140877
+  compareTealTint:
+    serializedVersion: 2
+    rgba: 4294048716
+  warning:
+    serializedVersion: 2
+    rgba: 4278951669
+  warningTint:
+    serializedVersion: 2
+    rgba: 4291294206
+  danger:
+    serializedVersion: 2
+    rgba: 4280690396
+  dangerTint:
+    serializedVersion: 2
+    rgba: 4293059326
+  fontRegular: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  fontSemiBold: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  fontBold: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  titleSize: 44
+  headingSize: 34
+  bodySize: 28
+  labelSize: 24
+  captionSize: 21
+  minTouchTarget: 96
+  cardPadding: 24
+  elementGap: 12
+  cardSprite: {fileID: 21300000, guid: 0ee5c393d2966374586f8a227fa2f777, type: 3}
+  cardOutlineSprite: {fileID: 21300000, guid: c5fcd2f649d60aa46b1bd24e79e59cfd, type: 3}
+  pillSprite: {fileID: 21300000, guid: 0411b7d894e3caf4795513973798c79a, type: 3}
+  barTrackSprite: {fileID: 21300000, guid: ed522e7cfbf13004381d694b5bf4f06b, type: 3}
+  barFillSprite: {fileID: 21300000, guid: f7756d2c7eb16654cab83f519ca4aa3f, type: 3}
+  circleSprite: {fileID: 21300000, guid: 31c1754f375cddf47b3ae29f4861e2f9, type: 3}
+  circleRingSprite: {fileID: 21300000, guid: 965887c4803da0b46b698635e3236f67, type: 3}
+  iconLeaf: {fileID: 21300000, guid: b2b0b99509c5da4449ac017e9fdb9928, type: 3}
+  iconWaterDrop: {fileID: 21300000, guid: 5ba24b30c5d139b41a40942c97cb8634, type: 3}
+  iconWaterOff: {fileID: 21300000, guid: 581065f46a3135a458892f0f1a0ef970, type: 3}
+  iconWaterExcess: {fileID: 21300000, guid: 72df43a12c6d4904fb599a7f1d9ca2f1, type: 3}
+  iconSun: {fileID: 21300000, guid: 31ddadeb6f5e87d44bd76701ed4b0f37, type: 3}
+  iconMoon: {fileID: 21300000, guid: db22c1b2a7c80114ea0219a80e65db91, type: 3}
+  iconPlay: {fileID: 21300000, guid: dc676d4bdf2b24f4ebbf260da0205867, type: 3}
+  iconPause: {fileID: 21300000, guid: 2b552a557ce8a1441bd805fdb8cabf5c, type: 3}
+  iconReplay: {fileID: 21300000, guid: c9e65768a382581478edbb81eb07efd2, type: 3}
+  iconReset: {fileID: 21300000, guid: 45d33cf440fa41945ade1639a4f33370, type: 3}
+  iconSave: {fileID: 21300000, guid: 4565db3cf9f00fb47b2771670f1cb36d, type: 3}
+  iconCompare: {fileID: 21300000, guid: 87fa382904762ff4ca2c78fe2ae059a2, type: 3}
+  iconQuiz: {fileID: 21300000, guid: b17149af0718033469f8886ff60e713f, type: 3}
+  iconHotspot: {fileID: 21300000, guid: 4c04503298b0efa4894e0ddeaad6199a, type: 3}
+  iconZoom: {fileID: 21300000, guid: a7756bf9b503058448d08b515d4087e7, type: 3}
+  iconHelp: {fileID: 21300000, guid: 7322cb4d8c9a3fb4589035983c8b3a9e, type: 3}
+  iconCheck: {fileID: 21300000, guid: 51d945832f058664bb886dc682548596, type: 3}
+  iconClose: {fileID: 21300000, guid: 991a65e1858ddf7458983169ef7d055c, type: 3}
+  iconChevronDown: {fileID: 21300000, guid: b1b9a673261192d40965ba423348460b, type: 3}
+  iconWarning: {fileID: 21300000, guid: 74ef3eb1925451f428091948b3afacec, type: 3}
+  iconRotateGesture: {fileID: 21300000, guid: bcc1dbcacb510e048b27eae47bb16e86, type: 3}
+  iconPinchGesture: {fileID: 21300000, guid: 19e69444ea4f2ca43ba4fda536d225f6, type: 3}

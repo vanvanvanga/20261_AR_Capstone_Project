@@ -62,6 +62,8 @@ namespace PlantGrowth
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
+            if (FindAnyObjectByType<PlantGrowth.UI.PlantARHudCoordinator>(FindObjectsInactive.Include) != null)
+                return;
             var ui = FindAnyObjectByType<GrowthUIController>(FindObjectsInactive.Include);
             if (ui != null && ui.GetComponent<PlantRunLayout>() == null)
                 ui.gameObject.AddComponent<PlantRunLayout>();
