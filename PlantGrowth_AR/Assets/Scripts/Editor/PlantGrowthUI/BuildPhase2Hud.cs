@@ -91,14 +91,27 @@ public static class BuildPhase2Hud
         var dock = hudRoot.GetComponentInChildren<PlaybackDockView>(true) ?? throw new InvalidOperationException("Missing PlaybackDockView.");
         var conditions = hudRoot.GetComponentInChildren<ConditionSheetView>(true) ?? throw new InvalidOperationException("Missing ConditionSheetView.");
         var help = hudRoot.GetComponentInChildren<HelpSheetView>(true) ?? throw new InvalidOperationException("Missing HelpSheetView.");
-        var modal = hudRoot.GetComponentInChildren<Phase4ModalPlaceholderView>(true) ?? throw new InvalidOperationException("Missing Phase4ModalPlaceholderView.");
 
         AssertNoNullSerializedReferences(scan);
         AssertNoNullSerializedReferences(header);
         AssertNoNullSerializedReferences(dock);
         AssertNoNullSerializedReferences(conditions);
         AssertNoNullSerializedReferences(help);
-        AssertNoNullSerializedReferences(modal);
+
+        var placeholderModal = hudRoot.GetComponentInChildren<Phase4ModalPlaceholderView>(true);
+        if (placeholderModal != null)
+        {
+            AssertNoNullSerializedReferences(placeholderModal);
+        }
+        else
+        {
+            var compareModal = hudRoot.GetComponentInChildren<ComparisonModalView>(true)
+                ?? throw new InvalidOperationException("Missing ComparisonModalView (and no Phase4ModalPlaceholderView).");
+            var quizModal = hudRoot.GetComponentInChildren<QuizModalView>(true)
+                ?? throw new InvalidOperationException("Missing QuizModalView (and no Phase4ModalPlaceholderView).");
+            AssertNoNullSerializedReferences(compareModal);
+            AssertNoNullSerializedReferences(quizModal);
+        }
 
         UITheme theme = coordinator.Theme;
         foreach (UIButtonVisual visual in hudRoot.GetComponentsInChildren<UIButtonVisual>(true))
