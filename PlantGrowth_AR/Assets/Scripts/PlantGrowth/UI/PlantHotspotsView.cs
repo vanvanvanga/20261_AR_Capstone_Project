@@ -151,6 +151,7 @@ namespace PlantGrowth.UI
             {
                 if (calloutCardRoot != null && calloutCardRoot.activeSelf)
                     calloutCardRoot.SetActive(false);
+                wasCalloutVisible = false;
                 return;
             }
 
@@ -190,8 +191,11 @@ namespace PlantGrowth.UI
                     Select(null);
             }
 
-            if (calloutCardRoot != null)
+            if (calloutCardRoot != null && calloutCardRoot.activeSelf != (selected != null))
+            {
                 calloutCardRoot.SetActive(selected != null);
+                wasCalloutVisible = selected != null;
+            }
         }
 
         private void InitializeSpots()
@@ -301,8 +305,30 @@ namespace PlantGrowth.UI
                 FillCalloutCard(spot);
 
             if (calloutCardRoot != null)
-                calloutCardRoot.SetActive(spot != null && pinsEnabled && pinsRoot != null && pinsRoot.activeSelf);
+            {
+                bool showCallout = spot != null && pinsEnabled && pinsRoot != null && pinsRoot.activeSelf;
+                if (showCallout && !wasCalloutVisible)
+                {
+                    if (calloutPopCoroutine != null)
+                        StopCoroutine(calloutPopCoroutine);
+                    calloutPopCoroutine = UITransitionHelper.PopIn(
+                        this, calloutCardRoot.transform as RectTransform, UITransitionHelper.EnsureCanvasGroup(calloutCardRoot), 0.96f, 0.16f);
+                }
+                else if (!showCallout)
+                {
+                    if (calloutPopCoroutine != null)
+                    {
+                        StopCoroutine(calloutPopCoroutine);
+                        calloutPopCoroutine = null;
+                    }
+                    calloutCardRoot.SetActive(false);
+                }
+                wasCalloutVisible = showCallout;
+            }
         }
+
+        private bool wasCalloutVisible;
+        private Coroutine calloutPopCoroutine;
 
         private void FillCalloutCard(SpotState spot)
         {

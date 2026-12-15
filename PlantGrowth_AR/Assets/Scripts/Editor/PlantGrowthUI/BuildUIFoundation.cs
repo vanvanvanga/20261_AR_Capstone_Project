@@ -146,7 +146,7 @@ public static class BuildUIFoundation
         if (!File.Exists(packagePath))
             throw new FileNotFoundException("Could not find TMP Essential Resources.unitypackage", packagePath);
 
-        AssetDatabase.ImportPackage(packagePath, false);
+        UnityEditor.AssetPackage.Package.Import(packagePath, false);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
     }
 

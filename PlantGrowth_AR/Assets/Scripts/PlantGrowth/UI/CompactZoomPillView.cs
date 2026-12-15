@@ -139,10 +139,30 @@ namespace PlantGrowth.UI
             ApplyExpandedState();
         }
 
+        private Coroutine trayPopCoroutine;
+
         private void ApplyExpandedState()
         {
             if (expandedTray != null)
-                expandedTray.SetActive(isExpanded);
+            {
+                bool wasActive = expandedTray.activeSelf;
+                if (isExpanded && !wasActive)
+                {
+                    if (trayPopCoroutine != null)
+                        StopCoroutine(trayPopCoroutine);
+                    trayPopCoroutine = UITransitionHelper.PopIn(
+                        this, expandedTray.transform as RectTransform, UITransitionHelper.EnsureCanvasGroup(expandedTray), 0.95f, 0.16f);
+                }
+                else if (!isExpanded)
+                {
+                    if (trayPopCoroutine != null)
+                    {
+                        StopCoroutine(trayPopCoroutine);
+                        trayPopCoroutine = null;
+                    }
+                    expandedTray.SetActive(false);
+                }
+            }
             togglePillButton?.SetSelected(isExpanded);
         }
 

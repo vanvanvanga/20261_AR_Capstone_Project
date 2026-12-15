@@ -14,6 +14,9 @@ namespace PlantGrowth.UI
         [SerializeField] private UIButtonVisual gotItButton;
         [SerializeField] private RawImage markerPreview;
 
+        private bool wasOpen;
+        private Coroutine popCoroutine;
+
         public void Wire(
             PlantARHudCoordinator hudCoordinator,
             GameObject visualRoot,
@@ -51,12 +54,37 @@ namespace PlantGrowth.UI
             backdropButton?.onClick.RemoveListener(Close);
             closeButton?.Button.onClick.RemoveListener(Close);
             gotItButton?.Button.onClick.RemoveListener(Close);
+            StopAnim();
+            wasOpen = false;
         }
 
         private void OnStateChanged(PlantARHudSnapshot snapshot)
         {
+            bool open = snapshot.ActiveSheet == HudSheet.Help;
             if (root != null)
-                root.SetActive(snapshot.ActiveSheet == HudSheet.Help);
+                root.SetActive(open);
+
+            if (open && !wasOpen && root != null)
+            {
+                StopAnim();
+                var cardRect = root.transform.Find("HelpCard") as RectTransform ?? root.transform as RectTransform;
+                popCoroutine = UITransitionHelper.PopIn(this, cardRect, UITransitionHelper.EnsureCanvasGroup(root), 0.95f, 0.18f);
+            }
+            else if (!open)
+            {
+                StopAnim();
+            }
+
+            wasOpen = open;
+        }
+
+        private void StopAnim()
+        {
+            if (popCoroutine != null)
+            {
+                StopCoroutine(popCoroutine);
+                popCoroutine = null;
+            }
         }
 
         private void Close() => coordinator?.CloseSheet();

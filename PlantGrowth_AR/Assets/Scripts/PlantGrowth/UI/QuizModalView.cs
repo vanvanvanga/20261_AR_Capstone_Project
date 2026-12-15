@@ -292,6 +292,24 @@ namespace PlantGrowth.UI
                 options[i]?.button?.onClick.RemoveAllListeners();
 
             wasOpen = false;
+            StopModalAnims();
+        }
+
+        private Coroutine modalFadeCoroutine;
+        private Coroutine feedbackPopCoroutine;
+
+        private void StopModalAnims()
+        {
+            if (modalFadeCoroutine != null)
+            {
+                StopCoroutine(modalFadeCoroutine);
+                modalFadeCoroutine = null;
+            }
+            if (feedbackPopCoroutine != null)
+            {
+                StopCoroutine(feedbackPopCoroutine);
+                feedbackPopCoroutine = null;
+            }
         }
 
         private void LoadQuizData()
@@ -313,6 +331,7 @@ namespace PlantGrowth.UI
             if (!open)
             {
                 wasOpen = false;
+                StopModalAnims();
                 CancelExit();
                 return;
             }
@@ -322,6 +341,12 @@ namespace PlantGrowth.UI
                 wasOpen = true;
                 CancelExit();
                 RestartQuiz();
+                if (root != null)
+                {
+                    if (modalFadeCoroutine != null)
+                        StopCoroutine(modalFadeCoroutine);
+                    modalFadeCoroutine = UITransitionHelper.Fade(this, UITransitionHelper.EnsureCanvasGroup(root), 0f, 1f, 0.18f);
+                }
             }
         }
 
@@ -503,6 +528,10 @@ namespace PlantGrowth.UI
                 feedbackHeading.color = correct ? theme.emeraldDark : theme.danger;
                 feedbackBody.text = q.explanation;
                 feedbackBody.color = theme.modalInk;
+                if (feedbackPopCoroutine != null)
+                    StopCoroutine(feedbackPopCoroutine);
+                feedbackPopCoroutine = UITransitionHelper.PopIn(
+                    this, feedbackCard.transform as RectTransform, UITransitionHelper.EnsureCanvasGroup(feedbackCard), 0.96f, 0.16f);
             }
 
             if (scoreBadgeText != null)

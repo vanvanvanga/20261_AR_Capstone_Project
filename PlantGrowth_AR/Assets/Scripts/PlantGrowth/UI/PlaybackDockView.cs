@@ -114,6 +114,43 @@ namespace PlantGrowth.UI
                 StopCoroutine(toastCoroutine);
                 toastCoroutine = null;
             }
+            StopSavePulse();
+        }
+
+        private Coroutine savePulseCoroutine;
+        private bool isSavePulsing;
+
+        private void UpdateSavePulse(bool shouldPulse)
+        {
+            if (saveButton == null)
+                return;
+            if (shouldPulse == isSavePulsing)
+                return;
+
+            isSavePulsing = shouldPulse;
+            if (savePulseCoroutine != null)
+            {
+                StopCoroutine(savePulseCoroutine);
+                savePulseCoroutine = null;
+            }
+
+            var rt = saveButton.transform as RectTransform;
+            if (shouldPulse)
+                savePulseCoroutine = UITransitionHelper.PulseScale(this, rt, 1.0f, 1.05f, 1.4f);
+            else if (rt != null)
+                rt.localScale = Vector3.one;
+        }
+
+        private void StopSavePulse()
+        {
+            isSavePulsing = false;
+            if (savePulseCoroutine != null)
+            {
+                StopCoroutine(savePulseCoroutine);
+                savePulseCoroutine = null;
+            }
+            if (saveButton != null)
+                saveButton.transform.localScale = Vector3.one;
         }
 
         private void OnStateChanged(PlantARHudSnapshot snapshot)
@@ -123,6 +160,7 @@ namespace PlantGrowth.UI
 
             if (!snapshot.HasPlant)
             {
+                StopSavePulse();
                 if (toastGroup != null)
                     toastGroup.gameObject.SetActive(false);
                 return;
@@ -189,6 +227,7 @@ namespace PlantGrowth.UI
                 saveButton.SetLabel(snapshot.CurrentComboSaved ? "Saved" : "Save");
                 if (theme != null)
                     saveButton.SetIcon(snapshot.CurrentComboSaved ? theme.iconCheck : theme.iconSave);
+                UpdateSavePulse(snapshot.CanSaveCurrentResult && !snapshot.CurrentComboSaved);
             }
         }
 

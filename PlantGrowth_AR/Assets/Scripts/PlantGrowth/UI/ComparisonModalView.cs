@@ -252,7 +252,14 @@ namespace PlantGrowth.UI
             pickerBackdropButton?.onClick.RemoveListener(ClosePicker);
             pickerCloseButton?.Button.onClick.RemoveListener(ClosePicker);
             wasOpen = false;
+            if (fadeCoroutine != null)
+            {
+                StopCoroutine(fadeCoroutine);
+                fadeCoroutine = null;
+            }
         }
+
+        private Coroutine fadeCoroutine;
 
         private void OnStateChanged(PlantARHudSnapshot snapshot)
         {
@@ -263,6 +270,11 @@ namespace PlantGrowth.UI
             if (!open)
             {
                 wasOpen = false;
+                if (fadeCoroutine != null)
+                {
+                    StopCoroutine(fadeCoroutine);
+                    fadeCoroutine = null;
+                }
                 ClosePicker();
                 CloseClearConfirm();
                 return;
@@ -278,6 +290,12 @@ namespace PlantGrowth.UI
                 {
                     scrollRect.StopMovement();
                     scrollRect.verticalNormalizedPosition = 1f;
+                }
+                if (root != null)
+                {
+                    if (fadeCoroutine != null)
+                        StopCoroutine(fadeCoroutine);
+                    fadeCoroutine = UITransitionHelper.Fade(this, UITransitionHelper.EnsureCanvasGroup(root), 0f, 1f, 0.18f);
                 }
             }
             else
