@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PlantGrowth AR — Duolingo Design System &amp; UI Preview (UI_DESIGN.md)</title>
+  <title>PlantGrowth AR — Earth &amp; Duolingo Sticker Design System Preview</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;family=Nunito+Sans:wght@500;700;800&amp;display=swap" rel="stylesheet" />
@@ -31,17 +31,20 @@
       src: url('./fonts/nunito-sans-700.woff2') format('woff2');
     }
     .ar-phone {
-      --color-eager-green: #58cc02;
-      --color-eager-green-shade: #46a302;
-      --color-storybook-green: #d7ffb8;
-      --color-spark-blue: #1cb0f6;
-      --color-spark-blue-shade: #1899d6;
-      --color-fresh-leaf: #a5ed6e;
-      --color-night-ink: #000437;
-      --color-paper-white: #ffffff;
-      --color-charcoal: #4b4b4b;
-      --color-pencil-gray: #777777;
-      --color-faded-gray: #afafaf;
+      --color-chestnut: #8f4f20;
+      --color-walnut: #683714;
+      --color-sand-wash: #f3e2ce;
+      --color-caramel: #d99b66;
+      --color-moss: #4a7c38;
+      --color-moss-dark: #365e27;
+      --color-moss-wash: #e5f2dc;
+      --color-dark-roast: #26180f;
+      --color-parchment: #faf6f0;
+      --color-ivory: #fffdf9;
+      --color-espresso: #3b2a1e;
+      --color-umber: #705a47;
+      --color-taupe: #b8a592;
+      --color-sandstone: #e3d6c6;
       --font-feather: 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
       --font-duolingo-sans: 'Nunito Sans', 'Nunito', system-ui, -apple-system, sans-serif;
       font-family: var(--font-duolingo-sans);
@@ -53,7 +56,7 @@
     .ar-phone button:focus-visible,
     .ar-phone summary:focus-visible,
     .ar-phone input:focus-visible {
-      outline: 2px solid #1cb0f6;
+      outline: 2px solid #8f4f20;
       outline-offset: 2px;
     }
     .duo-display {
@@ -79,16 +82,17 @@
       letter-spacing: 0.053em;
     }
     .duo-card {
-      background: #ffffff;
-      border: 2px solid #e5e5e5;
+      background: #fffdf9;
+      border: 2px solid #e3d6c6;
       border-bottom-width: 4px;
+      border-bottom-color: #d2c0aa;
       border-radius: 12px;
     }
     .duo-btn-primary {
-      background: #58cc02;
+      background: #8f4f20;
       color: #ffffff;
-      border: 2px solid #58cc02;
-      border-bottom: 4px solid #46a302;
+      border: 2px solid #8f4f20;
+      border-bottom: 4px solid #683714;
       border-radius: 12px;
       font-family: var(--font-duolingo-sans);
       font-weight: 700;
@@ -97,10 +101,10 @@
       min-height: 44px;
     }
     .duo-btn-secondary {
-      background: #ffffff;
-      color: #1cb0f6;
-      border: 2px solid #afafaf;
-      border-bottom: 4px solid #afafaf;
+      background: #fffdf9;
+      color: #4a7c38;
+      border: 2px solid #b8a592;
+      border-bottom: 4px solid #b8a592;
       border-radius: 12px;
       font-family: var(--font-duolingo-sans);
       font-weight: 700;
@@ -109,10 +113,10 @@
       min-height: 44px;
     }
     .duo-btn-danger {
-      background: #ff4b4b;
+      background: #c93b33;
       color: #ffffff;
-      border: 2px solid #ff4b4b;
-      border-bottom: 4px solid #ea2b2b;
+      border: 2px solid #c93b33;
+      border-bottom: 4px solid #a12a24;
       border-radius: 12px;
       font-family: var(--font-duolingo-sans);
       font-weight: 700;
@@ -128,7 +132,7 @@
     }
     .duo-pill {
       border-radius: 12px;
-      border: 2px solid #afafaf;
+      border: 2px solid #b8a592;
     }
     .ar-tabular {
       font-variant-numeric: tabular-nums;
@@ -158,8 +162,8 @@
       animation: arPulse 1.8s ease-in-out infinite;
     }
     @keyframes fabGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(88, 204, 2, 0.5); }
-      50% { box-shadow: 0 0 0 7px rgba(88, 204, 2, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(143, 79, 32, 0.48); }
+      50% { box-shadow: 0 0 0 7px rgba(143, 79, 32, 0); }
     }
     .ar-fab-pulse {
       animation: fabGlow 2s ease-in-out infinite;
@@ -193,11 +197,11 @@
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">PlantGrowth AR · Duolingo Design System Preview</h1>
-          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">UI_DESIGN.md · 11 Screens</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">PlantGrowth AR · Earth Sticker Design System Preview</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">Earth Palette + Duolingo Spec · 11 Screens</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Playful classroom Paper White (#FFFFFF) canvas, Eager Green (#58CC02), Spark Blue (#1CB0F6), chunky 12px sticker borders, Nunito display &amp; Nunito Sans body copy.
+          Warm Parchment (#FAF6F0) &amp; Ivory (#FFFDF9) sticker cards, Chestnut Soil (#8F4F20), Botanical Moss (#4A7C38), chunky 12px borders, Nunito display &amp; Nunito Sans body copy.
         </p>
       </div>
       <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0 shrink-0" role="tablist" aria-label="Design System Sections">
@@ -274,7 +278,7 @@
             <span id="spec-budget-val" class="font-mono ar-tabular"></span>
           </div>
           <div class="w-full h-2.5 rounded-full overflow-hidden border border-[var(--border)] flex">
-            <div id="spec-budget-chrome" class="h-full transition-all" style="background-color: #58CC02;"></div>
+            <div id="spec-budget-chrome" class="h-full transition-all" style="background-color: #8F4F20;"></div>
             <div id="spec-budget-clear" class="h-full flex-1 bg-transparent"></div>
           </div>
           <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
@@ -313,9 +317,9 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
           <div>
-            <h2 class="text-sm font-bold">Duolingo Palette &amp; Contrast Check (<code class="font-mono">UI_DESIGN.md</code>)</h2>
+            <h2 class="text-sm font-bold">Brown-/Earth-Based Sticker Palette &amp; WCAG Contrast</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Evaluates Paper White (<code class="font-mono">#FFFFFF</code>) flat sticker surfaces, Storybook Green (<code class="font-mono">#D7FFB8</code>), Eager Green (<code class="font-mono">#58CC02</code>), Spark Blue (<code class="font-mono">#1CB0F6</code>), and Night Ink (<code class="font-mono">#000437</code>).
+              Evaluates Warm Ivory (<code class="font-mono">#FFFDF9</code>) &amp; Parchment (<code class="font-mono">#FAF6F0</code>) sticker surfaces, Sand Wash (<code class="font-mono">#F3E2CE</code>), Chestnut Soil (<code class="font-mono">#8F4F20</code>), Botanical Moss (<code class="font-mono">#4A7C38</code>), and Dark Roast (<code class="font-mono">#26180F</code>).
             </p>
           </div>
           <div class="flex items-center gap-3 shrink-0">
@@ -332,7 +336,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">Official Palette Swatches (<code class="font-mono">UI_DESIGN.md</code>)</h3>
+            <h3 class="text-sm font-bold">Official Earth &amp; Botanical Swatches</h3>
             <span class="text-xs text-[var(--muted-foreground)]">Click chip to copy Hex</span>
           </div>
           <div id="palette-surfaces" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -350,7 +354,7 @@
       <!-- Modal Static Contrast + Design System Rules -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-bold">Paper White Surface Contrast Matrix</h3>
+          <h3 class="text-sm font-bold">Parchment &amp; Ivory Contrast Matrix</h3>
           <div id="wcag-modal-table" class="space-y-2"></div>
         </div>
 
@@ -389,11 +393,11 @@
           <h3 class="text-sm font-bold">96px Touch Target Ergonomics &amp; SafeArea Z-Order</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col items-center justify-center gap-2">
-              <div class="relative w-24 h-24 rounded-[12px] border-2 border-dashed flex items-center justify-center" style="border-color:#58CC02;">
-                <span class="absolute top-1 left-1.5 text-xs font-mono" style="color:#46A302;">96×96</span>
-                <div class="w-14 h-14 rounded-full border-2 flex items-center justify-center" style="border-color:#1CB0F6;">
+              <div class="relative w-24 h-24 rounded-[12px] border-2 border-dashed flex items-center justify-center" style="border-color:#8F4F20;">
+                <span class="absolute top-1 left-1.5 text-xs font-mono" style="color:#683714;">96×96</span>
+                <div class="w-14 h-14 rounded-full border-2 flex items-center justify-center" style="border-color:#4A7C38;">
                   <div class="w-9 h-9 rounded-full bg-white shadow flex items-center justify-center">
-                    <div class="w-6 h-6 rounded-full" style="background:#58CC02;"></div>
+                    <div class="w-6 h-6 rounded-full" style="background:#8F4F20;"></div>
                   </div>
                 </div>
               </div>
@@ -436,41 +440,47 @@
     // 1. TOKENS, DATA & SCREEN SPECS (UI_BRAINSTORM.md + WCAG AA-Normal)
     // =========================================================================
     const TOKENS = {
-      eagerGreen: { r: 88, g: 204, b: 2, a: 1, hex: '#58CC02', role: 'Primary CTA fill, headings & progress' },
-      eagerGreenShade: { r: 70, g: 163, b: 2, a: 1, hex: '#46A302', role: 'Primary CTA 4px bottom lip & dark green ink' },
-      storybookGreen: { r: 215, g: 255, b: 184, a: 1, hex: '#D7FFB8', role: 'Active nav tint, correct answer & takeaway wash' },
-      sparkBlue: { r: 28, g: 176, b: 246, a: 1, hex: '#1CB0F6', role: 'Outlined CTA ink, Series B bars & interactive badges' },
-      sparkBlueDark: { r: 11, g: 123, b: 184, a: 1, hex: '#0B7BB8', role: 'Series B readout ink on Paper White' },
-      freshLeaf: { r: 165, g: 237, b: 110, a: 1, hex: '#A5ED6E', role: 'Progress bar highlight stripe & fresh accents' },
-      nightInk: { r: 0, g: 4, b: 55, a: 1, hex: '#000437', role: 'Deep contrast badge & toast fill' },
-      paperWhite: { r: 255, g: 255, b: 255, a: 1, hex: '#FFFFFF', role: 'Page canvas, sticker cards & white CTA ink' },
-      charcoal: { r: 75, g: 75, b: 75, a: 1, hex: '#4B4B4B', role: 'Hero headings & primary dark copy' },
-      pencilGray: { r: 119, g: 119, b: 119, a: 1, hex: '#777777', role: 'Calm body paragraphs & secondary metadata' },
-      fadedGray: { r: 175, g: 175, b: 175, a: 1, hex: '#AFAFAF', role: '2px solid sticker borders & inactive states' },
-      cardBorder: { r: 229, g: 229, b: 229, a: 1, hex: '#E5E5E5', role: 'Flat card borders & divider strokes' },
-      dangerRed: { r: 255, g: 75, b: 75, a: 1, hex: '#FF4B4B', role: 'Incorrect feedback, lives & delete CTAs' },
-      dangerRedDark: { r: 234, g: 43, b: 43, a: 1, hex: '#EA2B2B', role: 'Danger CTA lip & error ink' },
-      waterAccent: { r: 28, g: 176, b: 246, a: 1, hex: '#1CB0F6', role: 'Water slider & icon' },
-      lightAccent: { r: 255, g: 200, b: 0, a: 1, hex: '#FFC800', role: 'Light slider & celebration stars' },
-      lightDark: { r: 180, g: 83, b: 9, a: 1, hex: '#B45309', role: 'Warning badge ink on pale tint' },
-      healthHealthy: { r: 88, g: 204, b: 2, a: 1, hex: '#58CC02', role: 'Collection health: Adequate' },
-      healthEtiolated: { r: 255, g: 200, b: 0, a: 1, hex: '#FFC800', role: 'Collection health: No Light' },
-      healthStunted: { r: 255, g: 150, b: 0, a: 1, hex: '#FF9600', role: 'Collection health: Excess Water' },
-      healthDormant: { r: 175, g: 175, b: 175, a: 1, hex: '#AFAFAF', role: 'Collection health: No Water' },
-      pinSeedCoat: { r: 183, g: 121, b: 31, a: 1, hex: '#B7791F', role: 'Pin 1: Seed coat' },
-      pinRadicle: { r: 192, g: 86, b: 33, a: 1, hex: '#C05621', role: 'Pin 2: Radicle / Primary root' },
-      pinLateral: { r: 128, g: 90, b: 213, a: 1, hex: '#805AD5', role: 'Pin 3: Lateral roots' },
-      pinHypocotyl: { r: 28, g: 176, b: 246, a: 1, hex: '#1CB0F6', role: 'Pin 4: Hypocotyl' },
-      pinCotyledons: { r: 88, g: 204, b: 2, a: 1, hex: '#58CC02', role: 'Pin 5: Cotyledons' }
+      chestnut: { r: 143, g: 79, b: 32, a: 1, hex: '#8F4F20', role: 'Primary chestnut CTA fill, headings & progress' },
+      walnut: { r: 104, g: 55, b: 20, a: 1, hex: '#683714', role: 'Primary CTA 4px bottom lip & deep brown ink' },
+      sandWash: { r: 243, g: 226, b: 206, a: 1, hex: '#F3E2CE', role: 'Active nav tint, selected card & summary wash' },
+      caramel: { r: 217, g: 155, b: 102, a: 1, hex: '#D99B66', role: 'Progress highlight stripe & warm highlight border' },
+      moss: { r: 74, g: 124, b: 56, a: 1, hex: '#4A7C38', role: 'Botanical moss secondary CTA & healthy accent' },
+      mossDark: { r: 54, g: 94, b: 39, a: 1, hex: '#365E27', role: 'Moss readout & feedback header ink (6.48:1)' },
+      mossWash: { r: 229, g: 242, b: 220, a: 1, hex: '#E5F2DC', role: 'Correct answer & takeaway botanical tint' },
+      darkRoast: { r: 38, g: 24, b: 15, a: 1, hex: '#26180F', role: 'Deep roast toast & zoom readout badge fill' },
+      parchment: { r: 250, g: 246, b: 240, a: 1, hex: '#FAF6F0', role: 'Warm parchment page canvas' },
+      ivory: { r: 255, g: 253, b: 249, a: 1, hex: '#FFFDF9', role: 'Warm ivory sticker card surfaces' },
+      espresso: { r: 59, g: 42, b: 30, a: 1, hex: '#3B2A1E', role: 'Primary espresso dark ink (13.46:1)' },
+      umber: { r: 112, g: 90, b: 71, a: 1, hex: '#705A47', role: 'Calm warm umber body text (6.37:1)' },
+      taupe: { r: 184, g: 165, b: 146, a: 1, hex: '#B8A592', role: '2px outlined button borders & locked states' },
+      sandstone: { r: 227, g: 214, b: 198, a: 1, hex: '#E3D6C6', role: 'Card borders, tracks & divider strokes' },
+      sienna: { r: 184, g: 83, b: 30, a: 1, hex: '#B8531E', role: 'Series A comparison bar (burnt sienna)' },
+      siennaDark: { r: 138, g: 58, b: 16, a: 1, hex: '#8A3A10', role: 'AA-Normal Series A readout & pill ink (6.48:1)' },
+      slateBlue: { r: 43, g: 122, b: 158, a: 1, hex: '#2B7A9E', role: 'Series B comparison bar (mineral slate-blue)' },
+      slateBlueDark: { r: 27, g: 90, b: 120, a: 1, hex: '#1B5A78', role: 'AA-Normal Series B readout & pill ink (6.51:1)' },
+      brickRed: { r: 201, g: 59, b: 51, a: 1, hex: '#C93B33', role: 'Brick red incorrect feedback, lives & delete CTA' },
+      brickDark: { r: 161, g: 42, b: 36, a: 1, hex: '#A12A24', role: 'Danger CTA lip & error ink' },
+      waterAccent: { r: 43, g: 122, b: 158, a: 1, hex: '#2B7A9E', role: 'Water slider & icon' },
+      lightAccent: { r: 229, g: 160, b: 0, a: 1, hex: '#E5A000', role: 'Light slider & celebration stars' },
+      lightDark: { r: 158, g: 99, b: 0, a: 1, hex: '#9E6300', role: 'Warning badge ink on ochre tint' },
+      healthHealthy: { r: 74, g: 124, b: 56, a: 1, hex: '#4A7C38', role: 'Collection health: Adequate' },
+      healthEtiolated: { r: 217, g: 165, b: 32, a: 1, hex: '#D9A520', role: 'Collection health: No Light' },
+      healthStunted: { r: 196, g: 99, b: 38, a: 1, hex: '#C46326', role: 'Collection health: Excess Water' },
+      healthDormant: { r: 156, g: 139, b: 122, a: 1, hex: '#9C8B7A', role: 'Collection health: No Water' },
+      pinSeedCoat: { r: 143, g: 79, b: 32, a: 1, hex: '#8F4F20', role: 'Pin 1: Seed coat' },
+      pinRadicle: { r: 184, g: 83, b: 30, a: 1, hex: '#B8531E', role: 'Pin 2: Radicle / Primary root' },
+      pinLateral: { r: 112, g: 90, b: 71, a: 1, hex: '#705A47', role: 'Pin 3: Lateral roots' },
+      pinHypocotyl: { r: 43, g: 122, b: 158, a: 1, hex: '#2B7A9E', role: 'Pin 4: Hypocotyl' },
+      pinCotyledons: { r: 74, g: 124, b: 56, a: 1, hex: '#4A7C38', role: 'Pin 5: Cotyledons' }
     };
 
     const ALL_COMBOS = [
-      { id: 'Adequate_Adequate', water: 'Adequate', light: 'Adequate', label: 'Adequate Water · Adequate Light', health: '#58CC02', healthText: 'Thriving Sprout', day: 5, progress: 100, root: 35.2, stem: 56.7, open: 100, leafColor: '#58CC02', leafLabel: 'Green' },
-      { id: 'Adequate_NoLight', water: 'Adequate', light: 'NoLight', label: 'Adequate Water · No Light', health: '#FFC800', healthText: 'Etiolated (Pale & Tall)', day: 5, progress: 100, root: 35.2, stem: 73.7, open: 40, leafColor: '#F4E8AB', leafLabel: 'Pale Yellow' },
-      { id: 'Excess_Adequate', water: 'Excess', light: 'Adequate', label: 'Excess Water · Adequate Light', health: '#FF9600', healthText: 'Stunted Root Only', day: 5, progress: 50, root: 18.0, stem: 0, open: 0, leafColor: '#E5E5E5', leafLabel: 'Not Developed' },
-      { id: 'Excess_NoLight', water: 'Excess', light: 'NoLight', label: 'Excess Water · No Light', health: '#FF9600', healthText: 'Stunted Root Only', day: 5, progress: 50, root: 18.0, stem: 0, open: 0, leafColor: '#E5E5E5', leafLabel: 'Not Developed' },
-      { id: 'NoWater_Adequate', water: 'NoWater', light: 'Adequate', label: 'No Water · Adequate Light', health: '#AFAFAF', healthText: 'Dormant Seed', day: 5, progress: 0, root: 0, stem: 0, open: 0, leafColor: '#E5E5E5', leafLabel: 'Not Developed' },
-      { id: 'NoWater_NoLight', water: 'NoWater', light: 'NoLight', label: 'No Water · No Light', health: '#AFAFAF', healthText: 'Dormant Seed', day: 5, progress: 0, root: 0, stem: 0, open: 0, leafColor: '#E5E5E5', leafLabel: 'Not Developed' }
+      { id: 'Adequate_Adequate', water: 'Adequate', light: 'Adequate', label: 'Adequate Water · Adequate Light', health: '#4A7C38', healthText: 'Thriving Sprout', day: 5, progress: 100, root: 35.2, stem: 56.7, open: 100, leafColor: '#4A7C38', leafLabel: 'Green' },
+      { id: 'Adequate_NoLight', water: 'Adequate', light: 'NoLight', label: 'Adequate Water · No Light', health: '#D9A520', healthText: 'Etiolated (Pale & Tall)', day: 5, progress: 100, root: 35.2, stem: 73.7, open: 40, leafColor: '#F4E8AB', leafLabel: 'Pale Yellow' },
+      { id: 'Excess_Adequate', water: 'Excess', light: 'Adequate', label: 'Excess Water · Adequate Light', health: '#C46326', healthText: 'Stunted Root Only', day: 5, progress: 50, root: 18.0, stem: 0, open: 0, leafColor: '#E3D6C6', leafLabel: 'Not Developed' },
+      { id: 'Excess_NoLight', water: 'Excess', light: 'NoLight', label: 'Excess Water · No Light', health: '#C46326', healthText: 'Stunted Root Only', day: 5, progress: 50, root: 18.0, stem: 0, open: 0, leafColor: '#E3D6C6', leafLabel: 'Not Developed' },
+      { id: 'NoWater_Adequate', water: 'NoWater', light: 'Adequate', label: 'No Water · Adequate Light', health: '#9C8B7A', healthText: 'Dormant Seed', day: 5, progress: 0, root: 0, stem: 0, open: 0, leafColor: '#E3D6C6', leafLabel: 'Not Developed' },
+      { id: 'NoWater_NoLight', water: 'NoWater', light: 'NoLight', label: 'No Water · No Light', health: '#9C8B7A', healthText: 'Dormant Seed', day: 5, progress: 0, root: 0, stem: 0, open: 0, leafColor: '#E3D6C6', leafLabel: 'Not Developed' }
     ];
 
     const HOTSPOTS = [
@@ -522,100 +532,100 @@
       scan: {
         title: '1. Scan',
         badge: 'First-Run Camera',
-        summary: 'Flat classroom camera feed with a bold Eager Green (#58CC02) 4-corner framing guide and Paper White sticker prompts (no blur/glass). Swaps to detecting state on marker lock.',
+        summary: 'Flat classroom wood-desk camera feed with a bold Chestnut (#8F4F20) 4-corner framing guide and Warm Ivory sticker prompts (no blur/glass). Swaps to Sand Wash detecting pill on marker lock.',
         chromePx: 290,
-        spacing: ['Top-right Paper White Help sticker button (2px #AFAFAF border)', '12px-radius 4-corner green framing guide centered over viewport', 'Prompt swaps in-place to Eager Green "Detecting marker..." pill'],
-        type: ['Scan Prompt: duolingo-sans 500 (#4B4B4B)', 'Detecting Indicator: duolingo-sans 700 (#58CC02)'],
-        prefabs: ['4-Corner Green Guide', 'Paper White Sticker Prompt', 'Top-Right Help Sticker']
+        spacing: ['Top-right Ivory Help sticker button (2px #B8A592 border)', '12px-radius 4-corner chestnut framing guide centered over viewport', 'Prompt swaps in-place to Sand Wash "Detecting marker..." pill'],
+        type: ['Scan Prompt: duolingo-sans 500 (#3B2A1E)', 'Detecting Indicator: duolingo-sans 700 (#683714)'],
+        prefabs: ['4-Corner Chestnut Guide', 'Ivory Sticker Prompt', 'Top-Right Help Sticker']
       },
       active: {
         title: '2. Active AR (HUD)',
-        badge: 'Flat Sticker HUD',
-        summary: 'Playful flat-sticker AR workspace on Paper White (#FFFFFF) chrome with 2px borders, Day 0–4 playback bar, leftmost Restart + 3-control Save bar, 3 right-edge FABs, and Storybook Green bottom tab bar.',
+        badge: 'Earth Sticker HUD',
+        summary: 'Warm flat-sticker AR workspace on Ivory (#FFFDF9) chrome with 2px Sandstone borders, Day 0–4 playback bar, leftmost Restart + 3-control Save bar, 3 right-edge FABs, and Sand Wash bottom tab bar.',
         chromePx: 620,
-        spacing: ['12px-radius Paper White status strip with Charcoal headings', 'Save bar: Eager Green (#58CC02 / #46A302 lip) shutter when ready', 'Bottom Tab Bar uses Storybook Green (#D7FFB8) highlight + uppercase tracking'],
-        type: ['Status Strip: duolingo-sans 700 (#4B4B4B)', 'Save Prompt: duolingo-sans 700 (#58CC02)', 'Nav Labels: Uppercase 0.053em'],
-        prefabs: ['Sticker Status Strip', 'Eager Green Playback Bar', 'Camera Save Bar', '3 Sticker FABs', 'Storybook Tab Bar']
+        spacing: ['12px-radius Ivory status strip with Espresso headings', 'Save bar: Chestnut (#8F4F20 / #683714 lip) shutter when ready', 'Bottom Tab Bar uses Sand Wash (#F3E2CE) highlight + uppercase tracking'],
+        type: ['Status Strip: duolingo-sans 700 (#3B2A1E)', 'Save Prompt: duolingo-sans 700 (#8F4F20)', 'Nav Labels: Uppercase 0.053em'],
+        prefabs: ['Sticker Status Strip', 'Chestnut Playback Bar', 'Camera Save Bar', '3 Sticker FABs', 'Sand Wash Tab Bar']
       },
       conditions: {
         title: '3. Environment Conditions',
         badge: 'FAB-Expanded Sticker',
-        summary: 'Expands cleanly from the Conditions FAB as a Paper White sticker panel (#FFFFFF) with 2px Eager Green border, discrete Water (Spark Blue) & Light sliders, and primary/outlined action CTAs.',
+        summary: 'Expands cleanly from the Conditions FAB as an Ivory sticker panel (#FFFDF9) with 2px Chestnut border, discrete Water & Light sliders, and primary Chestnut / outlined Moss CTAs.',
         chromePx: 650,
-        spacing: ['12px radius + 2px #58CC02 border & matching triangular pointer', 'Discrete notched sliders for Water (3 stops) & Light (2 stops)', 'Primary green DONE button paired with Spark Blue outlined CANCEL button'],
-        type: ['Header: Nunito 900 (#58CC02)', 'Slider Labels: duolingo-sans 700 (#4B4B4B)', 'Reset Notice: #777777'],
-        prefabs: ['Sticker Conditions Panel', 'Spark Blue Water Slider', 'Outlined/Filled CTA Pair']
+        spacing: ['12px radius + 2px #8F4F20 border & matching triangular pointer', 'Discrete notched sliders for Water (3 stops) & Light (2 stops)', 'Chestnut DONE button paired with Moss outlined CANCEL button'],
+        type: ['Header: Nunito 900 (#8F4F20)', 'Slider Labels: duolingo-sans 700 (#3B2A1E)', 'Reset Notice: #705A47'],
+        prefabs: ['Sticker Conditions Panel', 'Notched Earth Sliders', 'Outlined/Filled CTA Pair']
       },
       parts: {
         title: '4. Parts & Inline Callout',
         badge: 'Collection + Diegetic',
-        summary: 'Hotspot pins remain tappable, opening a Paper White sticker callout (#FFFFFF, 2px #58CC02 border) beside the pin. The Parts FAB expands a 5-slot expandable accordion checklist.',
+        summary: 'Hotspot pins remain tappable, opening an Ivory sticker callout (#FFFDF9, 2px #8F4F20 border) beside the pin. The Parts FAB expands a 5-slot expandable accordion checklist.',
         chromePx: 640,
-        spacing: ['12px-radius scrollable Paper White callout beside selected pin', '5-slot collection: #AFAFAF dashed empty slots vs. #E5E5E5 cards', 'Spark Blue live counter badge (X/5) turns Eager Green checkmark at 5/5'],
-        type: ['Callout Title: duolingo-sans 700 (#58CC02)', 'Body Copy: duolingo-sans 500 (#777777)'],
+        spacing: ['12px-radius scrollable Ivory callout beside selected pin', '5-slot collection: #B8A592 dashed empty slots vs. #E3D6C6 cards', 'Moss counter badge (X/5) turns Chestnut checkmark at 5/5'],
+        type: ['Callout Title: duolingo-sans 700 (#8F4F20)', 'Body Copy: duolingo-sans 500 (#705A47)'],
         prefabs: ['Sticker Pin Callout', 'Parts FAB (Badge X/5)', '5-Slot Part Accordion']
       },
       zoom: {
         title: '5. Zoom Slider',
         badge: 'Transformable Sticker',
-        summary: 'Pressing the Zoom FAB converts it into the anchored Eager Green thumb along a flat Paper White 1.0×–3.0× vertical track with a Night Ink (#000437) readout badge.',
+        summary: 'Pressing the Zoom FAB converts it into the anchored Chestnut thumb along a flat Ivory 1.0×–3.0× vertical track with a Dark Roast (#26180F) readout badge.',
         chromePx: 620,
-        spacing: ['1-tap expansion anchors Zoom button while 1.0×–3.0× track shifts around it', 'Chunky 2px #AFAFAF vertical Paper White track', '1-handed right-thumb vertical drag ergonomics'],
-        type: ['Zoom Readout: duolingo-sans 700 on Night Ink (#000437)'],
-        prefabs: ['Transformable Zoom FAB', 'Paper White 1.0×–3.0× Track']
+        spacing: ['1-tap expansion anchors Zoom button while 1.0×–3.0× track shifts around it', 'Chunky 2px #B8A592 vertical Ivory track', '1-handed right-thumb vertical drag ergonomics'],
+        type: ['Zoom Readout: duolingo-sans 700 on Dark Roast (#26180F)'],
+        prefabs: ['Transformable Zoom FAB', 'Ivory 1.0×–3.0× Track']
       },
       collection: {
         title: '6. Conditions Collection',
-        badge: 'Storybook Grid (X/6)',
-        summary: 'Paper White (#FFFFFF) gallery displaying X/6 progress, condition codes (AA/AN/NA), Water & Light glyphs, health-shaded leaf badges, long-press delete, and multi-select Edit mode.',
+        badge: 'Parchment Grid (X/6)',
+        summary: 'Warm Parchment (#FAF6F0) gallery displaying X/6 progress, condition codes (AA/AN/NA), Water & Light glyphs, health-shaded leaf badges, long-press delete, and multi-select Edit mode.',
         chromePx: 1920,
-        spacing: ['Pure #FFFFFF canvas with 12px border-radius flat sticker cards', 'Storybook Green (#D7FFB8) + #58CC02 border highlight on selected cards', 'Chunky Eager Green COMPARE CTA + Spark Blue outlined Edit button'],
-        type: ['Header: Nunito 900 (#58CC02)', 'Body: duolingo-sans 500 (#777777)', 'Codes: duolingo-sans 700 (#4B4B4B)'],
-        prefabs: ['12px Sticker Grid (X/6)', 'Storybook Select Highlight', 'Long-Press / Multi-Delete', 'Eager Green Compare CTA']
+        spacing: ['Warm Parchment canvas with 12px border-radius Ivory sticker cards', 'Sand Wash (#F3E2CE) + #8F4F20 border highlight on selected cards', 'Chunky Chestnut COMPARE CTA + Moss outlined Edit button'],
+        type: ['Header: Nunito 900 (#8F4F20)', 'Body: duolingo-sans 500 (#705A47)', 'Codes: duolingo-sans 700 (#3B2A1E)'],
+        prefabs: ['12px Sticker Grid (X/6)', 'Sand Wash Select Highlight', 'Long-Press / Multi-Delete', 'Chestnut Compare CTA']
       },
       compare: {
         title: '7. Comparison',
         badge: 'Side-by-Side',
-        summary: 'Side-by-side comparison on Paper White canvas pairing Eager Green (#58CC02) Series A against Spark Blue (#1CB0F6) Series B across Water/Light icons, grouped vertical bars, and a Storybook Green spoiler takeaway.',
+        summary: 'Side-by-side comparison on Parchment canvas pairing Burnt Sienna (#B8531E) Series A against opposite-wheel Slate-Blue (#2B7A9E) Series B across Water/Light icons, grouped vertical bars, and a Moss Wash spoiler takeaway.',
         chromePx: 1920,
-        spacing: ['Outlined Back button (2px #AFAFAF, 12px radius) returns to Collection', 'Eager Green (#58CC02) vs Spark Blue (#1CB0F6) vertical chart + legend', 'Storybook Green (#D7FFB8) spoiler takeaway reveals on tap'],
-        type: ['Header: Nunito 900 (#58CC02)', 'Chart Values: 700 tabular-nums', 'Takeaway Copy: Charcoal #4B4B4B'],
-        prefabs: ['Green vs Blue Cards', 'Grouped Vertical Bar Chart', 'Storybook Green Spoiler Card']
+        spacing: ['Outlined Back button (2px #B8A592, 12px radius) returns to Collection', 'Burnt Sienna (#B8531E) vs Slate-Blue (#2B7A9E) vertical chart + legend', 'Moss Wash (#E5F2DC) spoiler takeaway reveals on tap'],
+        type: ['Header: Nunito 900 (#8F4F20)', 'Chart Values: 700 tabular-nums', 'Takeaway Copy: Espresso #3B2A1E'],
+        prefabs: ['Sienna vs Slate-Blue Cards', 'Grouped Vertical Bar Chart', 'Moss Wash Spoiler Card']
       },
       quiz: {
         title: '8. Quiz',
-        badge: 'Duolingo Sticker Flow',
-        summary: 'Signature Duolingo experience on Paper White (#FFFFFF): consistent Mung Bean Quiz header, 1st-time confirmation & return review, chunky #58CC02/#A5ED6E progress bar, 2×2 sticker answer tiles, bottom feedback drawer, Out of Lives, and staggered Star summary.',
+        badge: 'Earth Sticker Flow',
+        summary: 'Quiz experience on Parchment (#FAF6F0): consistent Mung Bean Quiz header, 1st-time confirmation & return review, chunky #8F4F20/#D99B66 progress bar, 2×2 sticker answer tiles, bottom feedback drawer, Out of Lives, and staggered Star summary.',
         chromePx: 1920,
-        spacing: ['Flat 2px/4px bottom-lipped sticker tiles & primary #58CC02 CTAs', 'Outlined Spark Blue secondary CTAs (2px #AFAFAF border)', 'Storybook Green (#D7FFB8) / soft red (#FFDFE0) bottom feedback drawer'],
-        type: ['Display Title: Nunito 900 (#58CC02)', 'Question: #4B4B4B 700', 'CTAs: Uppercase 0.053em tracking'],
-        prefabs: ['Confirm & Return Review', 'Chunky Green Progress Bar', '2×2 Sticker Grid', 'Bottom Feedback Drawer']
+        spacing: ['Flat 2px/4px bottom-lipped sticker tiles & primary #8F4F20 CTAs', 'Outlined Botanical Moss (#4A7C38) secondary CTAs (2px #B8A592 border)', 'Moss Wash (#E5F2DC) / soft terracotta red (#FDE4E1) bottom feedback drawer'],
+        type: ['Display Title: Nunito 900 (#8F4F20)', 'Question: #3B2A1E 700', 'CTAs: Uppercase 0.053em tracking'],
+        prefabs: ['Confirm & Return Review', 'Chunky Chestnut Progress Bar', '2×2 Sticker Grid', 'Bottom Feedback Drawer']
       },
       progress: {
         title: '9. Overall Progress & Badge',
         badge: 'Milestones',
-        summary: 'Unified milestone dashboard matching the Quiz header geometry on Paper White (#FFFFFF), tracking Conditions (X/6), Parts (X/5), and Quiz Mastery (max correct answers) with chunky sticker cards and celebration modal.',
+        summary: 'Unified milestone dashboard matching the Quiz header geometry on Parchment (#FAF6F0), tracking Conditions (X/6), Parts (X/5), and Quiz Mastery (max correct answers) with Ivory sticker cards and celebration modal.',
         chromePx: 1920,
-        spacing: ['3 Paper White sticker pillar cards with 2px #E5E5E5 borders', 'Consistent topline header in Eager Green (#58CC02) shared with Quiz', 'Danger red sticker button for Reset All Progress'],
-        type: ['Header: Nunito 900 (#58CC02)', 'Pillar Titles: #4B4B4B 700', 'Counts: tabular-nums'],
-        prefabs: ['3-Pillar Sticker Cards', 'Chunky Progress Tracks', 'Confirmation Reset Dialogs']
+        spacing: ['3 Ivory sticker pillar cards with 2px #E3D6C6 borders', 'Consistent topline header in Chestnut (#8F4F20) shared with Quiz', 'Brick Red sticker button for Reset All Progress'],
+        type: ['Header: Nunito 900 (#8F4F20)', 'Pillar Titles: #3B2A1E 700', 'Counts: tabular-nums'],
+        prefabs: ['3-Pillar Sticker Cards', 'Chunky Earth Progress Tracks', 'Confirmation Reset Dialogs']
       },
       help: {
         title: '10. Help',
         badge: 'Accordion Guide',
-        summary: 'Paper White (#FFFFFF) guide with outlined Back sticker button, reference marker card, and 12px-radius <details> accordions pairing Storybook Green step icons with calm #777777 instructions.',
+        summary: 'Parchment (#FAF6F0) guide with outlined Back sticker button, reference marker card, and 12px-radius <details> accordions pairing Sand Wash step icons with calm #705A47 instructions.',
         chromePx: 1920,
-        spacing: ['Top-left Back sticker button (2px #AFAFAF, 12px radius)', '12px gaps between Paper White <details> accordion cards', 'Expandable accordions keep text scannable on white canvas'],
-        type: ['Header: Nunito 900 (#58CC02)', 'Step Summary: #4B4B4B 700', 'Body: #777777 500'],
+        spacing: ['Top-left Back sticker button (2px #B8A592, 12px radius)', '12px gaps between Ivory <details> accordion cards', 'Expandable accordions keep text scannable on warm parchment'],
+        type: ['Header: Nunito 900 (#8F4F20)', 'Step Summary: #3B2A1E 700', 'Body: #705A47 500'],
         prefabs: ['Outlined Back Button', 'Marker Card', '12px <details> Accordion']
       },
       system: {
         title: '11. System & Edge States',
         badge: 'Error & Permission',
-        summary: 'First-run camera permission dialog, Settings denial modal, unsupported device popup, and centered Tracking Lost framing guide using flat 12px Paper White sticker cards.',
+        summary: 'First-run camera permission dialog, Settings denial modal, unsupported device popup, and centered Tracking Lost framing guide using flat 12px Ivory sticker cards.',
         chromePx: 620,
-        spacing: ['Tracking Lost centers warning inside 4-corner green guide', '12px-radius sticker dialogs on flat #000437 / charcoal scrim', 'Eager Green primary CTA + Spark Blue outlined secondary CTA'],
-        type: ['Dialog Title: Nunito 900 (#4B4B4B)', 'Body Copy: #777777 500'],
+        spacing: ['Tracking Lost centers warning inside 4-corner chestnut guide', '12px-radius sticker dialogs on flat #26180F Dark Roast scrim', 'Chestnut primary CTA + Moss outlined secondary CTA'],
+        type: ['Dialog Title: Nunito 900 (#3B2A1E)', 'Body Copy: #705A47 500'],
         prefabs: ['Centered Tracking Prompt', 'Permission Sticker Modal', 'Settings Guide Modal']
       }
     };
@@ -848,21 +858,21 @@
     // 5. PHONE SCREEN RENDERER (11 SCREENS + OVERLAYS)
     // =========================================================================
     function cameraBg(wf) {
-      if (wf) return 'background: #FFFFFF; color: #4B4B4B;';
-      if (state.camera === 'bright') return 'background: #EEF2EE;';
-      if (state.camera === 'dark') return 'background: #262D38;';
-      return 'background: #CBD5D0;';
+      if (wf) return 'background: #FAF6F0; color: #3B2A1E;';
+      if (state.camera === 'bright') return 'background: #EFE7DC;';
+      if (state.camera === 'dark') return 'background: #2D241E;';
+      return 'background: #C9BEB0;';
     }
 
     function glassCss(wf, elevated = false, customBg = null) {
-      if (wf) return `background:${elevated ? '#F1F5F9' : '#FFFFFF'}; border:2px ${elevated ? 'solid' : 'dashed'} #AFAFAF; color:#4B4B4B;`;
-      const bg = customBg || '#FFFFFF';
-      return `background:${bg}; border:2px solid #E5E5E5; border-bottom-width:${elevated ? '4px' : '3px'}; color:#4B4B4B;`;
+      if (wf) return `background:${elevated ? '#F3E2CE' : '#FFFDF9'}; border:2px ${elevated ? 'solid' : 'dashed'} #B8A592; color:#3B2A1E;`;
+      const bg = customBg || '#FFFDF9';
+      return `background:${bg}; border:2px solid #E3D6C6; border-bottom-width:${elevated ? '4px' : '3px'}; border-bottom-color:#D2C0AA; color:#3B2A1E;`;
     }
 
     function renderBottomTabBar(wf, activeTab) {
       const unlocked = collectionUnlocked();
-      const bg = wf ? 'background:#FFFFFF;border-top:2px solid #AFAFAF;color:#4B4B4B;' : 'background:#FFFFFF;border-top:2px solid #E5E5E5;color:#4B4B4B;';
+      const bg = wf ? 'background:#FFFDF9;border-top:2px solid #B8A592;color:#3B2A1E;' : 'background:#FFFDF9;border-top:2px solid #E3D6C6;color:#3B2A1E;';
       const items = [
         { id: 'active', label: 'AR Lab', icon: 'leaf', locked: false },
         { id: 'quiz', label: 'Quiz', icon: 'quiz', locked: !unlocked },
@@ -872,9 +882,9 @@
         <div class="relative z-30 grid grid-cols-3 gap-1.5 px-2 py-1.5" style="${bg}">
           ${items.map(it => {
             const isAct = activeTab === it.id;
-            const col = it.locked ? '#AFAFAF' : (isAct ? (wf ? '#4B4B4B' : '#46A302') : '#777777');
+            const col = it.locked ? '#B8A592' : (isAct ? (wf ? '#3B2A1E' : '#683714') : '#705A47');
             const activePill = isAct
-              ? (wf ? 'background:#F1F5F9;border:2px solid #4B4B4B;' : 'background:#D7FFB8;border:2px solid #58CC02;')
+              ? (wf ? 'background:#FAF6F0;border:2px solid #3B2A1E;' : 'background:#F3E2CE;border:2px solid #8F4F20;')
               : 'background:transparent;border:2px solid transparent;';
             return `
               <button data-nav="${it.locked ? 'locked-quiz' : it.id}" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-[12px] text-xs duo-nav-label" style="color:${col};${activePill}">
@@ -886,7 +896,7 @@
     }
 
     function renderFramingReticle(wf, labelHtml, showMarkerGhost = false) {
-      const c = wf ? '#4B4B4B' : '#58CC02';
+      const c = wf ? '#3B2A1E' : '#8F4F20';
       return `
         <div class="flex flex-col items-center justify-center gap-3">
           <div class="w-36 h-36 relative flex items-center justify-center">
@@ -895,8 +905,8 @@
             <div class="absolute bottom-0 left-0 w-7 h-7 border-b-[4px] border-l-[4px] rounded-bl-[12px]" style="border-color:${c};"></div>
             <div class="absolute bottom-0 right-0 w-7 h-7 border-b-[4px] border-r-[4px] rounded-br-[12px]" style="border-color:${c};"></div>
             ${showMarkerGhost ? `
-              <div class="w-24 h-24 rounded-[12px] border-2 border-dashed flex flex-col items-center justify-center gap-1" style="border-color:#AFAFAF; background:#FFFFFF; color:#4B4B4B;">
-                ${iconSvg('leaf', 26, wf ? '#4B4B4B' : '#58CC02')}
+              <div class="w-24 h-24 rounded-[12px] border-2 border-dashed flex flex-col items-center justify-center gap-1" style="border-color:#B8A592; background:#FFFDF9; color:#3B2A1E;">
+                ${iconSvg('leaf', 26, wf ? '#3B2A1E' : '#4A7C38')}
                 <span class="text-xs duo-nav-label">Marker</span>
               </div>
             ` : ''}
@@ -922,7 +932,7 @@
       if (state.toastText) {
         html += `
           <div class="pointer-events-none absolute top-14 inset-x-0 z-50 flex justify-center px-4">
-            <span class="px-3.5 py-1.5 rounded-[12px] text-xs font-bold" style="${wf ? 'background:#4B4B4B;color:#FFFFFF;border:2px solid #AFAFAF;' : 'background:#000437;color:#FFFFFF;border:2px solid #58CC02;'}">${state.toastText}</span>
+            <span class="px-3.5 py-1.5 rounded-[12px] text-xs font-bold" style="${wf ? 'background:#3B2A1E;color:#FFFDF9;border:2px solid #B8A592;' : 'background:#26180F;color:#FFFDF9;border:2px solid #D99B66;'}">${state.toastText}</span>
           </div>`;
       }
       if (state.confirmDialog) html += renderConfirmModal(wf, state.confirmDialog);
@@ -971,12 +981,12 @@
       const colUnlocked = collectionUnlocked();
       const latestCombo = ALL_COMBOS.find(c => c.id === state.savedIds[state.savedIds.length - 1]);
       const mutedCol = '#777777';
-      const greenLink = wf ? '#4B4B4B' : '#58CC02';
+      const earthLink = wf ? '#3B2A1E' : '#8F4F20';
 
       let out = `<div class="relative flex-1 flex flex-col justify-between p-2.5 overflow-hidden" style="${cameraBg(wf)}">`;
 
       if (wf) {
-        out += `<div class="pointer-events-none absolute inset-2 border-2 border-dashed rounded-[12px] z-0" style="border-color:#AFAFAF;"></div>`;
+        out += `<div class="pointer-events-none absolute inset-2 border-2 border-dashed rounded-[12px] z-0" style="border-color:#B8A592;"></div>`;
       }
 
       // Top Bar (Persistent Top-Right Help on Scan & AR)
@@ -984,7 +994,7 @@
         <div class="relative z-30 flex items-center justify-between gap-2">
           ${isScan ? `<span></span>` : `
             <span class="px-2.5 py-1 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="${glassCss(wf, false)}">
-              <span class="w-2.5 h-2.5 rounded-full" style="background:${isLost ? '#FF9600' : (wf ? '#4B4B4B' : '#58CC02')};"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${isLost ? '#E5A000' : (wf ? '#3B2A1E' : '#4A7C38')};"></span>
               <span>${isLost ? 'Marker not detected' : 'Marker detected'}</span>
             </span>
           `}
@@ -996,8 +1006,8 @@
       // Center Area: Scan Reticle OR 3D Seedling + Hotspots + Right FAB Stack
       if (isScan) {
         const promptHtml = state.scanDetecting
-          ? `<span class="px-3 py-1.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="background:#D7FFB8;border:2px solid #58CC02;color:#46A302;"><span class="w-2.5 h-2.5 rounded-full ar-pulse" style="background:#58CC02;"></span> Detecting mung bean marker...</span>`
-          : `<span class="px-3 py-1.5 rounded-[12px] text-xs duo-body text-center" style="${glassCss(wf, false)}color:#777777;">Point camera at mung bean marker card</span>`;
+          ? `<span class="px-3 py-1.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="background:#F3E2CE;border:2px solid #8F4F20;color:#683714;"><span class="w-2.5 h-2.5 rounded-full ar-pulse" style="background:#8F4F20;"></span> Detecting mung bean marker...</span>`
+          : `<span class="px-3 py-1.5 rounded-[12px] text-xs duo-body text-center" style="${glassCss(wf, false)}color:#705A47;">Point camera at mung bean marker card</span>`;
 
         out += `
           <div class="relative z-20 flex-1 flex items-center justify-center">
@@ -1014,7 +1024,7 @@
         if (isLost) {
           out += `
             <div class="relative z-30 flex-1 flex items-center justify-center pointer-events-none">
-              ${renderFramingReticle(wf, `<span class="px-3 py-1.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="background:#FFF5D6;color:#B45309;border:2px solid #FFC800;border-bottom-width:4px;">${iconSvg('warn', 14, '#B45309')} Marker lost — align card to resume</span>`, false)}
+              ${renderFramingReticle(wf, `<span class="px-3 py-1.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="background:#FEF3D1;color:#9E6300;border:2px solid #E5A000;border-bottom-width:4px;">${iconSvg('warn', 14, '#9E6300')} Marker lost — align card to resume</span>`, false)}
             </div>`;
         } else {
           // Hotspot Pins & Inline Scrollable Callout
@@ -1027,21 +1037,21 @@
               const label = (pin.id === 'Root' && metrics.t < 10) ? pin.earlyName : pin.name;
               out += `
                 <button data-pin="${pin.id}" class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center" style="left:${pin.x}%;top:${pin.y - 6}%;">
-                  <span class="w-7 h-7 rounded-full flex items-center justify-center ${wf ? 'border-2 border-dashed border-[#AFAFAF]' : ''}">
-                    <span class="w-4 h-4 rounded-full bg-white flex items-center justify-center" style="transform:scale(${isSel ? 1.25 : 1});border:2px solid ${isFound ? '#58CC02' : '#4B4B4B'};">
-                      <span class="w-2.5 h-2.5 rounded-full" style="background:${wf ? '#4B4B4B' : pin.color};"></span>
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center ${wf ? 'border-2 border-dashed border-[#B8A592]' : ''}">
+                    <span class="w-4 h-4 rounded-full bg-white flex items-center justify-center" style="transform:scale(${isSel ? 1.25 : 1});border:2px solid ${isFound ? '#4A7C38' : '#3B2A1E'};">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background:${wf ? '#3B2A1E' : pin.color};"></span>
                     </span>
                   </span>
                 </button>`;
               if (isSel) {
                 const popTop = Math.min(44, Math.max(12, pin.y - 14));
                 out += `
-                  <div class="pointer-events-auto absolute left-3 w-48 rounded-[12px] p-2.5 space-y-1" style="top:${popTop}%; background:#FFFFFF;border:2px solid ${wf ? '#AFAFAF' : '#58CC02'};border-bottom-width:4px;">
+                  <div class="pointer-events-auto absolute left-3 w-48 rounded-[12px] p-2.5 space-y-1" style="top:${popTop}%; background:#FFFDF9;border:2px solid ${wf ? '#B8A592' : '#8F4F20'};border-bottom-width:4px;">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="text-xs duo-heading truncate" style="color:${wf ? '#4B4B4B' : '#58CC02'};">${label}</span>
-                      <button data-action="close-pin" class="p-0.5" style="color:#777777;">${iconSvg('close', 11, 'currentColor')}</button>
+                      <span class="text-xs duo-heading truncate" style="color:${wf ? '#3B2A1E' : '#8F4F20'};">${label}</span>
+                      <button data-action="close-pin" class="p-0.5" style="color:#705A47;">${iconSvg('close', 11, 'currentColor')}</button>
                     </div>
-                    <div class="max-h-16 overflow-y-auto ar-scroll text-xs duo-body pr-1" style="color:#777777;">
+                    <div class="max-h-16 overflow-y-auto ar-scroll text-xs duo-body pr-1" style="color:#705A47;">
                       ${pin.desc}
                     </div>
                   </div>`;
@@ -1061,8 +1071,8 @@
           const partsTop = showZoomSlider ? (-zoomAbove - 48) : -48;
           const condTop = showZoomSlider ? (40 + zoomBelow + 8) : 48;
 
-          const activeSticker = 'background:#D7FFB8;border:2px solid #58CC02;border-bottom-width:4px;color:#46A302;';
-          const idleSticker = 'background:#FFFFFF;border:2px solid #AFAFAF;border-bottom-width:4px;color:#4B4B4B;';
+          const activeSticker = 'background:#F3E2CE;border:2px solid #8F4F20;border-bottom-width:4px;color:#683714;';
+          const idleSticker = 'background:#FFFDF9;border:2px solid #B8A592;border-bottom-width:4px;color:#3B2A1E;';
 
           out += `
             <div class="relative z-30 flex-1 flex items-center justify-end pointer-events-none">
@@ -1075,7 +1085,7 @@
                   <!-- Parts FAB with badge -->
                   <button data-action="toggle-parts-modal" class="absolute left-0 w-10 h-10 rounded-[12px] flex items-center justify-center ${!wf && state.exploredParts.size === 0 ? 'ar-fab-pulse' : ''}" style="top:${partsTop}px; ${showPartsModal && !wf ? activeSticker : idleSticker}" title="Parts Collection">
                     ${iconSvg('hotspot', 16, 'currentColor')}
-                    <span class="absolute -top-1.5 -right-1.5 px-1 min-w-[18px] h-4 rounded-[12px] text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.exploredParts.size === 5 ? '#58CC02' : (wf ? '#4B4B4B' : '#1CB0F6')};color:#FFFFFF;">
+                    <span class="absolute -top-1.5 -right-1.5 px-1 min-w-[18px] h-4 rounded-[12px] text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.exploredParts.size === 5 ? '#8F4F20' : (wf ? '#3B2A1E' : '#4A7C38')};color:#FFFFFF;">
                       ${state.exploredParts.size === 5 ? '✓' : state.exploredParts.size}
                     </span>
                   </button>
@@ -1104,12 +1114,12 @@
           <button data-action="toggle-status-strip" class="w-full text-left rounded-[12px] px-3 py-2 space-y-1" style="${glassCss(wf, false)}">
             <div class="flex items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="duo-heading truncate ar-tabular" style="color:#4B4B4B;">${state.statusCollapsed ? `Day ${metrics.day}` : `Day ${metrics.day} · ${metrics.stageTitle}`}</span>
+                <span class="duo-heading truncate ar-tabular" style="color:#3B2A1E;">${state.statusCollapsed ? `Day ${metrics.day}` : `Day ${metrics.day} · ${metrics.stageTitle}`}</span>
                 ${renderConditionIcons(wf)}
               </div>
-              <span class="shrink-0 transition-transform" style="transform:rotate(${state.statusCollapsed ? '180deg' : '0deg'});color:${mutedCol};">${iconSvg('chevron', 13, 'currentColor')}</span>
+              <span class="shrink-0 transition-transform" style="transform:rotate(${state.statusCollapsed ? '180deg' : '0deg'});color:#705A47;">${iconSvg('chevron', 13, 'currentColor')}</span>
             </div>
-            ${!state.statusCollapsed ? `<p class="text-xs duo-body" style="color:${mutedCol};">${metrics.stageDesc}</p>` : ''}
+            ${!state.statusCollapsed ? `<p class="text-xs duo-body" style="color:#705A47;">${metrics.stageDesc}</p>` : ''}
           </button>`;
 
         // Playback Bar + Camera Save Bar
@@ -1118,46 +1128,46 @@
             <!-- Playback Bar (Day 0-4 Notches with Day unit label, No Time Indicator) -->
             <div class="space-y-0.5">
               <div class="flex items-center gap-1.5">
-                <button data-action="toggle-play" class="w-7 h-7 rounded-[12px] flex items-center justify-center shrink-0" style="${wf ? 'background:#E5E5E5;color:#4B4B4B;border:2px solid #AFAFAF;' : 'background:#58CC02;color:#FFFFFF;border-bottom:3px solid #46A302;'}">
+                <button data-action="toggle-play" class="w-7 h-7 rounded-[12px] flex items-center justify-center shrink-0" style="${wf ? 'background:#E3D6C6;color:#3B2A1E;border:2px solid #B8A592;' : 'background:#8F4F20;color:#FFFFFF;border-bottom:3px solid #683714;'}">
                   ${iconSvg(state.playing ? 'pause' : 'play', 11, 'currentColor')}
                 </button>
-                <input id="ar-timeline-scrubber" type="range" min="0" max="1" step="0.01" value="${state.progress}" class="flex-1 min-w-0 h-1.5 accent-[#58cc02] cursor-pointer" />
-                <button data-action="cycle-speed" class="w-7 py-0.5 rounded-[12px] text-xs font-bold ar-tabular text-center shrink-0" style="background:#FFFFFF;border:2px solid #AFAFAF;color:#1CB0F6;">${state.speed}&times;</button>
+                <input id="ar-timeline-scrubber" type="range" min="0" max="1" step="0.01" value="${state.progress}" class="flex-1 min-w-0 h-1.5 accent-[#8f4f20] cursor-pointer" />
+                <button data-action="cycle-speed" class="w-7 py-0.5 rounded-[12px] text-xs font-bold ar-tabular text-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;">${state.speed}&times;</button>
               </div>
-              <div class="flex items-end gap-1.5 text-xs leading-none ar-tabular" style="color:${mutedCol};">
+              <div class="flex items-end gap-1.5 text-xs leading-none ar-tabular" style="color:#705A47;">
                 <span class="w-7 text-center font-bold whitespace-nowrap shrink-0">Day</span>
                 <div class="flex-1 flex justify-between px-1 min-w-0">
-                  ${[0, 1, 2, 3, 4].map(d => `<span class="flex flex-col items-center"><span class="w-px h-1 mb-0.5" style="background:${mutedCol};"></span><span>${d}</span></span>`).join('')}
+                  ${[0, 1, 2, 3, 4].map(d => `<span class="flex flex-col items-center"><span class="w-px h-1 mb-0.5" style="background:#705A47;"></span><span>${d}</span></span>`).join('')}
                 </div>
                 <span class="w-7 shrink-0"></span>
               </div>
             </div>
 
-            ${savable ? `<div class="text-center text-xs font-bold" style="color:${greenLink};">New condition ready! Tap Save to collect.</div>` : ''}
+            ${savable ? `<div class="text-center text-xs font-bold" style="color:${earthLink};">New condition ready! Tap Save to collect.</div>` : ''}
 
             <!-- Camera-Style Save Bar: Restart anchored far-left under Play/Pause | Collection + Save + Hotspots centered -->
             <div class="relative flex items-center justify-center pt-0.5">
               <!-- Restart button on leftmost edge, vertically aligned with Play/Pause (w-7) -->
-              <button data-action="restart-exp" class="absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFFFF;border:2px solid #AFAFAF;color:#4B4B4B;" title="Restart">
+              <button data-action="restart-exp" class="absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:#3B2A1E;" title="Restart">
                 ${iconSvg('reset', 13, 'currentColor')}
               </button>
 
               <div class="flex items-center justify-center gap-3">
                 <!-- Side 1: Conditions Collection Icon + Top Notification Count -->
-                <button data-action="open-collection" class="relative w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0" style="${!colUnlocked ? 'opacity:0.45;' : ''} background:#FFFFFF;border:2px solid #AFAFAF;border-bottom-width:4px;color:#4B4B4B;" title="Conditions Collection">
+                <button data-action="open-collection" class="relative w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0" style="${!colUnlocked ? 'opacity:0.45;' : ''} background:#FFFDF9;border:2px solid #B8A592;border-bottom-width:4px;color:#3B2A1E;" title="Conditions Collection">
                   ${iconSvg('gallery', 16, latestCombo && !wf ? latestCombo.health : 'currentColor')}
-                  <span class="absolute -top-1.5 -right-1.5 px-1 min-w-[18px] h-4 rounded-[12px] text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.savedIds.length === 6 ? '#58CC02' : (wf ? '#4B4B4B' : (colUnlocked ? '#1CB0F6' : '#AFAFAF'))};color:#FFFFFF;">
+                  <span class="absolute -top-1.5 -right-1.5 px-1 min-w-[18px] h-4 rounded-[12px] text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.savedIds.length === 6 ? '#8F4F20' : (wf ? '#3B2A1E' : (colUnlocked ? '#4A7C38' : '#B8A592'))};color:#FFFFFF;">
                     ${state.savedIds.length === 6 ? '✓' : state.savedIds.length}
                   </span>
                 </button>
 
                 <!-- Center: Camera Shutter Save Button -->
-                <button data-action="snap-save" class="w-11 h-11 rounded-[12px] flex items-center justify-center transition shrink-0 ${savable && !wf ? 'ar-fab-pulse' : ''}" style="${savable ? (wf ? 'background:#4B4B4B;color:#FFF;border:2px solid #4B4B4B;border-bottom:4px solid #262D38;' : 'background:#58CC02;color:#FFF;border:2px solid #58CC02;border-bottom:4px solid #46A302;') : 'background:#E5E5E5;color:#AFAFAF;border:2px solid #AFAFAF;'}" title="Save (Snap) Condition">
+                <button data-action="snap-save" class="w-11 h-11 rounded-[12px] flex items-center justify-center transition shrink-0 ${savable && !wf ? 'ar-fab-pulse' : ''}" style="${savable ? (wf ? 'background:#3B2A1E;color:#FFF;border:2px solid #3B2A1E;border-bottom:4px solid #26180F;' : 'background:#8F4F20;color:#FFF;border:2px solid #8F4F20;border-bottom:4px solid #683714;') : 'background:#E3D6C6;color:#B8A592;border:2px solid #B8A592;'}" title="Save (Snap) Condition">
                   ${iconSvg('camera', 17, 'currentColor')}
                 </button>
 
                 <!-- Side 2: View/Hide Hotspots 2-State Icon (On / Off with slash) -->
-                <button data-action="toggle-hotspots" class="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFFFF;border:2px solid #AFAFAF;border-bottom-width:4px;color:#4B4B4B;" title="${state.hotspotsVisible ? 'Hide Hotspots' : 'Show Hotspots'}">
+                <button data-action="toggle-hotspots" class="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;border-bottom-width:4px;color:#3B2A1E;" title="${state.hotspotsVisible ? 'Hide Hotspots' : 'Show Hotspots'}">
                   ${iconSvg(state.hotspotsVisible ? 'hotspot' : 'hotspotOff', 16, 'currentColor')}
                 </button>
               </div>
@@ -1183,33 +1193,33 @@
       const lIdx = lightSteps.indexOf(state.light);
       const wPct = wIdx * 50;
       const lPct = lIdx * 100;
-      const railCol = '#E5E5E5';
-      const wFillCol = wf ? '#4B4B4B' : '#1CB0F6';
-      const lFillCol = wf ? '#4B4B4B' : '#FFC800';
-      const thumbBase = 'background:#FFFFFF;border:2px solid #4B4B4B;color:#4B4B4B;';
-      const triBg = '#FFFFFF';
-      const triBorder = wf ? '#AFAFAF' : '#58CC02';
+      const railCol = '#E3D6C6';
+      const wFillCol = wf ? '#3B2A1E' : '#2B7A9E';
+      const lFillCol = wf ? '#3B2A1E' : '#E5A000';
+      const thumbBase = 'background:#FFFDF9;border:2px solid #3B2A1E;color:#3B2A1E;';
+      const triBg = '#FFFDF9';
+      const triBorder = wf ? '#B8A592' : '#8F4F20';
 
       return `
-        <div class="absolute right-12 w-56 rounded-[12px] p-3 space-y-2.5 overflow-visible" style="bottom:${-condTop}px; background:#FFFFFF;border:2px solid ${triBorder};border-bottom-width:4px;color:#4B4B4B;">
+        <div class="absolute right-12 w-56 rounded-[12px] p-3 space-y-2.5 overflow-visible" style="bottom:${-condTop}px; background:#FFFDF9;border:2px solid ${triBorder};border-bottom-width:4px;color:#3B2A1E;">
           <!-- Triangle Connector pointing to Environment Conditions FAB -->
           <span class="pointer-events-none absolute -right-[7px] bottom-[14px] w-3 h-3 rotate-45" style="background:${triBg};border-top:2px solid ${triBorder};border-right:2px solid ${triBorder};"></span>
           <div class="space-y-0.5">
-            <div class="text-sm duo-display" style="color:${wf ? '#4B4B4B' : '#58CC02'};">Conditions</div>
-            <div class="text-xs duo-body" style="color:#777777;">Changing resets timeline to Day 0.</div>
+            <div class="text-sm duo-display" style="color:${wf ? '#3B2A1E' : '#8F4F20'};">Conditions</div>
+            <div class="text-xs duo-body" style="color:#705A47;">Changing resets timeline to Day 0.</div>
           </div>
 
           <!-- Water Notched Icon-Thumb Slider -->
           <div class="space-y-1.5">
             <div class="text-xs font-bold">
-              <span style="color:${wf ? '#4B4B4B' : '#1CB0F6'};">Water:</span>
-              <span style="color:#4B4B4B;">${state.water === 'NoWater' ? 'None' : state.water}</span>
+              <span style="color:${wf ? '#3B2A1E' : '#1B5A78'};">Water:</span>
+              <span style="color:#3B2A1E;">${state.water === 'NoWater' ? 'None' : state.water}</span>
             </div>
             <div id="cond-water-track" class="relative h-7 flex items-center cursor-pointer touch-none mx-1">
               <div class="w-full h-2 rounded-[12px] overflow-hidden" style="background:${railCol};">
                 <div class="h-full rounded-[12px]" style="width:${wPct}%;background:${wFillCol};"></div>
               </div>
-              ${[0, 50, 100].map(p => `<span class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-3 rounded-full" style="left:${p}%;background:#AFAFAF;"></span>`).join('')}
+              ${[0, 50, 100].map(p => `<span class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-3 rounded-full" style="left:${p}%;background:#B8A592;"></span>`).join('')}
               <div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full flex items-center justify-center" style="left:${wPct}%; ${thumbBase}">
                 ${renderWaterGlyph(wf, state.water, true)}
               </div>
@@ -1219,14 +1229,14 @@
           <!-- Light Notched Icon-Thumb Slider -->
           <div class="space-y-1.5">
             <div class="text-xs font-bold">
-              <span style="color:${wf ? '#4B4B4B' : '#B45309'};">Light:</span>
-              <span style="color:#4B4B4B;">${state.light === 'NoLight' ? 'No Light' : 'Adequate'}</span>
+              <span style="color:${wf ? '#3B2A1E' : '#9E6300'};">Light:</span>
+              <span style="color:#3B2A1E;">${state.light === 'NoLight' ? 'No Light' : 'Adequate'}</span>
             </div>
             <div id="cond-light-track" class="relative h-7 flex items-center cursor-pointer touch-none mx-1">
               <div class="w-full h-2 rounded-[12px] overflow-hidden" style="background:${railCol};">
                 <div class="h-full rounded-[12px]" style="width:${lPct}%;background:${lFillCol};"></div>
               </div>
-              ${[0, 100].map(p => `<span class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-3 rounded-full" style="left:${p}%;background:#AFAFAF;"></span>`).join('')}
+              ${[0, 100].map(p => `<span class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-3 rounded-full" style="left:${p}%;background:#B8A592;"></span>`).join('')}
               <div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full flex items-center justify-center" style="left:${lPct}%; ${thumbBase}">
                 ${renderLightGlyph(wf, state.light, true)}
               </div>
@@ -1234,36 +1244,36 @@
           </div>
 
           <div class="pt-0.5 flex gap-2">
-            <button data-action="cancel-cond-modal" class="flex-1 py-2 text-xs duo-btn-secondary" style="${wf ? 'color:#4B4B4B;' : ''}">Cancel</button>
-            <button data-action="toggle-cond-modal" class="flex-1 py-2 text-xs duo-btn-primary" style="${wf ? 'background:#4B4B4B;border-color:#4B4B4B;border-bottom-color:#262D38;' : ''}">Done</button>
+            <button data-action="cancel-cond-modal" class="flex-1 py-2 text-xs duo-btn-secondary" style="${wf ? 'color:#3B2A1E;' : ''}">Cancel</button>
+            <button data-action="toggle-cond-modal" class="flex-1 py-2 text-xs duo-btn-primary" style="${wf ? 'background:#3B2A1E;border-color:#3B2A1E;border-bottom-color:#26180F;' : ''}">Done</button>
           </div>
         </div>`;
     }
 
     function renderPartsFabModal(wf, partsTop) {
-      const triBg = '#FFFFFF';
-      const triBorder = wf ? '#AFAFAF' : '#58CC02';
-      const muted = '#777777';
+      const triBg = '#FFFDF9';
+      const triBorder = wf ? '#B8A592' : '#8F4F20';
+      const muted = '#705A47';
       return `
-        <div class="absolute right-12 w-56 rounded-[12px] overflow-visible" style="top:${partsTop - 10}px; background:#FFFFFF;border:2px solid ${triBorder};border-bottom-width:4px;color:#4B4B4B;">
+        <div class="absolute right-12 w-56 rounded-[12px] overflow-visible" style="top:${partsTop - 10}px; background:#FFFDF9;border:2px solid ${triBorder};border-bottom-width:4px;color:#3B2A1E;">
           <!-- Triangle Connector pointing to Parts FAB -->
           <span class="pointer-events-none absolute -right-[7px] top-[24px] w-3 h-3 rotate-45" style="background:${triBg};border-top:2px solid ${triBorder};border-right:2px solid ${triBorder};"></span>
           <div class="max-h-56 overflow-y-auto ar-scroll p-2.5 space-y-1.5">
-            <div class="text-sm duo-display" style="color:${wf ? '#4B4B4B' : '#58CC02'};">Parts (${state.exploredParts.size}/5)</div>
+            <div class="text-sm duo-display" style="color:${wf ? '#3B2A1E' : '#8F4F20'};">Parts (${state.exploredParts.size}/5)</div>
             ${HOTSPOTS.map(p => {
               const found = state.exploredParts.has(p.id);
               return found ? `
-                <details class="rounded-[12px] p-2" style="background:#FFFFFF;border:2px solid #E5E5E5;">
-                  <summary class="cursor-pointer list-none flex items-center justify-between gap-1.5 text-xs duo-heading" style="color:#4B4B4B;">
+                <details class="rounded-[12px] p-2" style="background:#FFFDF9;border:2px solid #E3D6C6;">
+                  <summary class="cursor-pointer list-none flex items-center justify-between gap-1.5 text-xs duo-heading" style="color:#3B2A1E;">
                     <span class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${wf ? '#4B4B4B' : p.color};"></span>
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${wf ? '#3B2A1E' : p.color};"></span>
                       <span class="truncate">${p.name}</span>
                     </span>
                     <span class="shrink-0" style="color:${muted};">${iconSvg('chevron', 12, 'currentColor')}</span>
                   </summary>
                   <p class="text-xs duo-body mt-1.5" style="color:${muted};">${p.desc}</p>
                 </details>` : `
-                <div class="rounded-[12px] p-2 border-2 border-dashed text-xs duo-body flex items-center" style="border-color:#AFAFAF;color:${muted};">
+                <div class="rounded-[12px] p-2 border-2 border-dashed text-xs duo-body flex items-center" style="border-color:#B8A592;color:${muted};">
                   <span>Undiscovered Part</span>
                 </div>`;
             }).join('')}
@@ -1274,14 +1284,14 @@
     function renderZoomFabSlider(wf, aboveOffset) {
       const norm = Math.max(0, Math.min(1, (state.zoomLevel - 1) / 2));
       const topPx = 20 + Math.round((1 - norm) * 64);
-      const railBg = '#E5E5E5';
-      const fillBg = wf ? '#4B4B4B' : '#58CC02';
-      const endLabelCol = '#777777';
+      const railBg = '#E3D6C6';
+      const fillBg = wf ? '#3B2A1E' : '#8F4F20';
+      const endLabelCol = '#705A47';
       const thumbStyle = wf
-        ? 'background:#E5E5E5;border:2px solid #4B4B4B;color:#4B4B4B;'
-        : 'background:#58CC02;border:2px solid #46A302;color:#FFFFFF;';
+        ? 'background:#E3D6C6;border:2px solid #3B2A1E;color:#3B2A1E;'
+        : 'background:#8F4F20;border:2px solid #683714;color:#FFFFFF;';
       return `
-        <div id="zoom-inplace-track" class="absolute -left-0.5 w-11 h-36 rounded-[12px] touch-none cursor-pointer" style="top:${-aboveOffset}px; background:#FFFFFF;border:2px solid #AFAFAF;border-bottom-width:4px;" title="Drag vertically to zoom · Tap icon to close">
+        <div id="zoom-inplace-track" class="absolute -left-0.5 w-11 h-36 rounded-[12px] touch-none cursor-pointer" style="top:${-aboveOffset}px; background:#FFFDF9;border:2px solid #B8A592;border-bottom-width:4px;" title="Drag vertically to zoom · Tap icon to close">
           <!-- End labels (3.0x top / 1.0x bottom) -->
           <span class="pointer-events-none absolute top-1 inset-x-0 text-center text-xs font-bold ar-tabular leading-none" style="color:${endLabelCol};">3.0&times;</span>
           <span class="pointer-events-none absolute bottom-1 inset-x-0 text-center text-xs font-bold ar-tabular leading-none" style="color:${endLabelCol};">1.0&times;</span>
@@ -1294,16 +1304,16 @@
           <!-- Draggable [ 🔍 ] Thumb + Live Readout -->
           <div id="zoom-inplace-thumb" class="absolute left-0.5 w-10 h-10 rounded-[12px] flex items-center justify-center" style="top:${topPx}px; ${thumbStyle}">
             ${iconSvg('zoom', 15, 'currentColor')}
-            <span id="zoom-inplace-badge" class="pointer-events-none absolute right-12 px-2 py-0.5 rounded-[12px] text-xs font-bold ar-tabular whitespace-nowrap" style="${wf ? 'background:#4B4B4B;color:#FFFFFF;border:2px solid #AFAFAF;' : 'background:#000437;color:#FFFFFF;border:2px solid #1CB0F6;'}">${state.zoomLevel.toFixed(1)}&times;</span>
+            <span id="zoom-inplace-badge" class="pointer-events-none absolute right-12 px-2 py-0.5 rounded-[12px] text-xs font-bold ar-tabular whitespace-nowrap" style="${wf ? 'background:#3B2A1E;color:#FFFDF9;border:2px solid #B8A592;' : 'background:#26180F;color:#FFFDF9;border:2px solid #D99B66;'}">${state.zoomLevel.toFixed(1)}&times;</span>
           </div>
         </div>`;
     }
 
     function renderCollectionScreen(wf) {
-      const canvasBg = '#FFFFFF';
-      const ink = '#4B4B4B';
-      const muted = '#777777';
-      const border = wf ? '#AFAFAF' : '#E5E5E5';
+      const canvasBg = '#FAF6F0';
+      const ink = '#3B2A1E';
+      const muted = '#705A47';
+      const border = wf ? '#B8A592' : '#E3D6C6';
       const savedSet = new Set(state.savedIds);
       const delMode = state.collectionDeleteMode && state.savedIds.length > 0;
       const canCompare = state.selectedCompareIds.length === 2;
@@ -1311,12 +1321,12 @@
       const allSelectedForDel = delCount === state.savedIds.length && delCount > 0;
 
       const hasSaved = state.savedIds.length > 0;
-      const delBtnInactiveStyle = 'background:#F7F7F7;border:2px solid #E5E5E5;color:#AFAFAF;pointer-events:none;';
+      const delBtnInactiveStyle = 'background:#F3ECE2;border:2px solid #E3D6C6;color:#B8A592;pointer-events:none;';
       const delEntryStyle = hasSaved
-        ? (wf ? 'background:#FFFFFF;border:2px solid #AFAFAF;color:#4B4B4B;' : 'background:#FFFFFF;border:2px solid #AFAFAF;color:#1CB0F6;')
+        ? (wf ? 'background:#FFFDF9;border:2px solid #B8A592;color:#3B2A1E;' : 'background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;')
         : delBtnInactiveStyle;
       const delConfirmStyle = delCount > 0
-        ? (wf ? 'background:#4B4B4B;border:2px solid #4B4B4B;color:#FFF;' : 'background:#FF4B4B;border:2px solid #FF4B4B;border-bottom:4px solid #EA2B2B;color:#FFF;')
+        ? (wf ? 'background:#3B2A1E;border:2px solid #3B2A1E;color:#FFFDF9;' : 'background:#C93B33;border:2px solid #C93B33;border-bottom:4px solid #A12A24;color:#FFFDF9;')
         : delBtnInactiveStyle;
 
       return `
@@ -1324,17 +1334,17 @@
           <div class="px-3 py-2.5 min-h-[52px] flex items-center justify-between gap-2 border-b-2 shrink-0" style="border-color:${border};">
             ${delMode ? `
               <div class="flex items-center gap-2 min-w-0">
-                <button data-action="exit-delete-mode" class="px-2.5 py-1 rounded-[12px] text-xs font-bold shrink-0" style="background:#FFF;border:2px solid #AFAFAF;color:${ink};">Cancel</button>
-                <div class="text-base duo-display leading-tight truncate" style="color:${wf ? ink : '#FF4B4B'};">Delete Conditions</div>
+                <button data-action="exit-delete-mode" class="px-2.5 py-1 rounded-[12px] text-xs font-bold shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:${ink};">Cancel</button>
+                <div class="text-base duo-display leading-tight truncate" style="color:${wf ? ink : '#C93B33'};">Delete Conditions</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button data-action="toggle-delete-all" class="px-2 py-1 rounded-[12px] text-xs font-bold" style="background:#FFF;border:2px solid #AFAFAF;color:#1CB0F6;">${allSelectedForDel ? 'None' : 'All'}</button>
+                <button data-action="toggle-delete-all" class="px-2 py-1 rounded-[12px] text-xs font-bold" style="background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;">${allSelectedForDel ? 'None' : 'All'}</button>
                 <button data-action="confirm-multi-delete" class="px-2.5 py-1 rounded-[12px] text-xs font-bold ar-tabular" style="${delConfirmStyle}">Delete (${delCount})</button>
               </div>
             ` : `
               <div class="flex items-center gap-2 min-w-0">
-                <button data-action="go-ar" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFF;border:2px solid #AFAFAF;color:#1CB0F6;">${iconSvg('back', 14, 'currentColor')}</button>
-                <div class="text-base duo-display leading-tight truncate" style="color:${wf ? ink : '#58CC02'};">Conditions Collection</div>
+                <button data-action="go-ar" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;">${iconSvg('back', 14, 'currentColor')}</button>
+                <div class="text-base duo-display leading-tight truncate" style="color:${wf ? ink : '#8F4F20'};">Conditions Collection</div>
               </div>
               <button data-action="enter-delete-mode" class="px-2.5 py-1 rounded-[12px] text-xs font-bold shrink-0" style="${delEntryStyle}">Edit...</button>
             `}
@@ -1342,10 +1352,10 @@
 
           <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-3">
             ${state.savedIds.length === 0 ? `
-              <div class="duo-card p-5 text-center space-y-3" style="border-style:dashed;border-color:#AFAFAF;">
+              <div class="duo-card p-5 text-center space-y-3" style="border-style:dashed;border-color:#B8A592;">
                 <div class="text-base duo-display" style="color:${ink};">No Conditions Collected Yet</div>
                 <p class="text-xs duo-body" style="color:${muted};">Finish growing a mung bean in AR and tap the camera Save button to collect your first condition.</p>
-                <button data-action="go-ar" class="w-full py-2.5 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">Back to AR Lab</button>
+                <button data-action="go-ar" class="w-full py-2.5 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">Back to AR Lab</button>
               </div>
             ` : `
               <div class="flex items-center justify-between gap-2">
@@ -1353,7 +1363,7 @@
                   ${delMode ? `${delCount} selected to delete` : `${state.savedIds.length}/6 collected · Pick 2 to compare`}
                 </div>
                 ${!delMode ? `
-                  <button data-action="open-compare" class="px-3 py-1.5 rounded-[12px] text-xs duo-nav-label shrink-0 ${canCompare ? '' : 'opacity-40 pointer-events-none'}" style="${wf ? 'background:#4B4B4B;color:#FFF;border:2px solid #4B4B4B;' : 'background:#58CC02;color:#FFF;border:2px solid #58CC02;border-bottom:4px solid #46A302;'}">Compare</button>
+                  <button data-action="open-compare" class="px-3 py-1.5 rounded-[12px] text-xs duo-nav-label shrink-0 ${canCompare ? '' : 'opacity-40 pointer-events-none'}" style="${wf ? 'background:#3B2A1E;color:#FFFDF9;border:2px solid #3B2A1E;' : 'background:#8F4F20;color:#FFFDF9;border:2px solid #8F4F20;border-bottom:4px solid #683714;'}">Compare</button>
                 ` : ''}
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -1362,23 +1372,23 @@
                   const isSel = delMode ? state.deleteSelectedIds.includes(c.id) : state.selectedCompareIds.includes(c.id);
                   if (!isSaved) {
                     return `
-                      <div class="rounded-[12px] p-2.5 border-2 border-dashed flex flex-col items-center justify-center text-center gap-1 min-h-[88px]" style="border-color:#AFAFAF;color:#AFAFAF;">
+                      <div class="rounded-[12px] p-2.5 border-2 border-dashed flex flex-col items-center justify-center text-center gap-1 min-h-[88px]" style="border-color:#B8A592;color:#9C8B7A;">
                         ${iconSvg('lock', 14, 'currentColor')}
                         <span class="text-xs font-bold">Locked Slot</span>
                       </div>`;
                   }
-                  const cardBg = isSel ? (delMode ? '#FFDFE0' : (wf ? '#F1F5F9' : '#D7FFB8')) : '#FFFFFF';
-                  const selColor = delMode ? (wf ? '#4B4B4B' : '#FF4B4B') : (wf ? '#4B4B4B' : '#58CC02');
+                  const cardBg = isSel ? (delMode ? '#FDE4E1' : (wf ? '#F3ECE2' : '#F3E2CE')) : '#FFFDF9';
+                  const selColor = delMode ? (wf ? '#3B2A1E' : '#C93B33') : (wf ? '#3B2A1E' : '#8F4F20');
                   return `
                     <div class="duo-card p-2.5 transition" style="background:${cardBg};border-color:${isSel ? selColor : border};">
                       <button data-toggle-card="${c.id}" class="w-full text-left space-y-1.5 select-none">
                         <div class="flex items-center justify-between gap-1">
                           <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="w-7 h-7 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#E5E5E5' : c.health};color:#FFFFFF;">${iconSvg('leaf', 14, wf ? '#4B4B4B' : '#FFFFFF')}</span>
+                            <span class="w-7 h-7 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#E3D6C6' : c.health};color:#FFFFFF;">${iconSvg('leaf', 14, wf ? '#3B2A1E' : '#FFFFFF')}</span>
                             <span class="text-xs duo-heading ar-tabular" style="color:${ink};">${condCode(c)}</span>
                           </div>
                           ${delMode ? `
-                            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="${isSel ? `background:${selColor};color:#FFF;` : 'border:2px solid #AFAFAF;background:#FFF;'}">
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="${isSel ? `background:${selColor};color:#FFF;` : 'border:2px solid #B8A592;background:#FFFDF9;'}">
                               ${isSel ? iconSvg('check', 11, 'currentColor') : ''}
                             </span>
                           ` : (isSel ? `
@@ -1387,7 +1397,7 @@
                             </span>
                           ` : '')}
                         </div>
-                        <div class="inline-flex items-center gap-2 px-2 py-1 rounded-[12px]" style="background:#FFFFFF;border:2px solid ${border};">
+                        <div class="inline-flex items-center gap-2 px-2 py-1 rounded-[12px]" style="background:#FFFDF9;border:2px solid ${border};">
                           ${renderWaterGlyph(wf, c.water, true)}
                           ${renderLightGlyph(wf, c.light, true)}
                         </div>
@@ -1405,14 +1415,14 @@
     function renderCompareScreen(wf) {
       const a = ALL_COMBOS.find(c => c.id === state.selectedCompareIds[0]) || ALL_COMBOS[0];
       const b = ALL_COMBOS.find(c => c.id === state.selectedCompareIds[1]) || ALL_COMBOS[1];
-      const canvasBg = '#FFFFFF';
-      const ink = '#4B4B4B';
-      const muted = '#777777';
-      const border = wf ? '#AFAFAF' : '#E5E5E5';
-      const colA = wf ? '#4B4B4B' : '#58CC02';
-      const colB = wf ? '#AFAFAF' : '#1CB0F6';
-      const inkA = wf ? '#4B4B4B' : '#46A302';
-      const inkB = wf ? '#777777' : '#0B7BB8';
+      const canvasBg = '#FAF6F0';
+      const ink = '#3B2A1E';
+      const muted = '#705A47';
+      const border = wf ? '#B8A592' : '#E3D6C6';
+      const colA = wf ? '#3B2A1E' : '#B8531E';
+      const colB = wf ? '#B8A592' : '#2B7A9E';
+      const inkA = wf ? '#3B2A1E' : '#8A3A10';
+      const inkB = wf ? '#705A47' : '#1B5A78';
       const revealed = state.compareTakeawayRevealed;
 
       const waterText = (w) => w === 'NoWater' ? 'No water' : (w === 'Adequate' ? 'Adequate' : 'Excess');
@@ -1445,7 +1455,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 text-xs duo-body pt-1 border-t-2" style="border-color:${border};color:${muted};">
-            <span class="w-3 h-3 rounded-full border-2 border-[#AFAFAF] shrink-0" style="background:${wf ? '#E5E5E5' : item.leafColor};"></span>
+            <span class="w-3 h-3 rounded-full border-2 border-[#B8A592] shrink-0" style="background:${wf ? '#E3D6C6' : item.leafColor};"></span>
             <span class="truncate">Leaf: ${item.leafLabel}</span>
           </div>
         </div>`;
@@ -1453,14 +1463,14 @@
       return `
         <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
           <div class="px-3 py-2.5 min-h-[52px] flex items-center gap-2 border-b-2 shrink-0" style="border-color:${border};">
-            <button data-action="open-collection" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFF;border:2px solid #AFAFAF;color:#1CB0F6;">${iconSvg('back', 14, 'currentColor')}</button>
-            <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#58CC02'};">Comparison</div>
+            <button data-action="open-collection" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;">${iconSvg('back', 14, 'currentColor')}</button>
+            <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#8F4F20'};">Comparison</div>
           </div>
 
           <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
-              ${renderCondCard(codeA, a, wf ? '#F1F5F9' : '#D7FFB8', wf ? '#4B4B4B' : '#46A302', wf ? '#AFAFAF' : '#58CC02')}
-              ${renderCondCard(codeB, b, wf ? '#F1F5F9' : '#DDF4FF', wf ? '#4B4B4B' : '#0B7BB8', wf ? '#AFAFAF' : '#1CB0F6')}
+              ${renderCondCard(codeA, a, wf ? '#F3ECE2' : '#FDE6D4', wf ? '#3B2A1E' : '#8A3A10', wf ? '#B8A592' : '#B8531E')}
+              ${renderCondCard(codeB, b, wf ? '#F3ECE2' : '#E0F1F8', wf ? '#3B2A1E' : '#1B5A78', wf ? '#B8A592' : '#2B7A9E')}
             </div>
 
             <!-- Grouped Vertical Bar Chart with Legends -->
@@ -1493,11 +1503,11 @@
                         <div class="flex items-end justify-center gap-1 h-full">
                           <div class="flex flex-col items-center justify-end h-full">
                             <span class="text-xs font-bold ar-tabular leading-none mb-1" style="color:${inkA};">${m.av}</span>
-                            <div class="w-4 rounded-t-[8px] transition-all" style="height:${aPx}px;background:${m.ap > 0 ? colA : '#E5E5E5'};"></div>
+                            <div class="w-4 rounded-t-[8px] transition-all" style="height:${aPx}px;background:${m.ap > 0 ? colA : '#E3D6C6'};"></div>
                           </div>
                           <div class="flex flex-col items-center justify-end h-full">
                             <span class="text-xs font-bold ar-tabular leading-none mb-1" style="color:${inkB};">${m.bv}</span>
-                            <div class="w-4 rounded-t-[8px] transition-all" style="height:${bPx}px;background:${m.bp > 0 ? colB : '#E5E5E5'};"></div>
+                            <div class="w-4 rounded-t-[8px] transition-all" style="height:${bPx}px;background:${m.bp > 0 ? colB : '#E3D6C6'};"></div>
                           </div>
                         </div>`;
                     }).join('')}
@@ -1516,23 +1526,23 @@
             </div>
 
             <!-- Spoiler-Style Tap-to-Reveal Takeaway Conclusion -->
-            <button data-action="toggle-compare-takeaway" type="button" class="w-full text-left rounded-[12px] p-3 space-y-1.5 transition" style="background:${wf ? '#FFFFFF' : '#D7FFB8'};border:2px ${revealed ? 'solid' : 'dashed'} ${wf ? '#AFAFAF' : '#58CC02'};border-bottom-width:${revealed ? '4px' : '2px'};">
+            <button data-action="toggle-compare-takeaway" type="button" class="w-full text-left rounded-[12px] p-3 space-y-1.5 transition" style="background:${wf ? '#FFFDF9' : '#E5F2DC'};border:2px ${revealed ? 'solid' : 'dashed'} ${wf ? '#B8A592' : '#4A7C38'};border-bottom-width:${revealed ? '4px' : '2px'};">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs duo-heading" style="color:${wf ? '#4B4B4B' : '#46A302'};">Takeaway Conclusion</span>
+                <span class="text-xs duo-heading" style="color:${wf ? '#3B2A1E' : '#365E27'};">Takeaway Conclusion</span>
                 ${revealed ? `
-                  <span class="inline-flex items-center gap-1 text-xs font-bold" style="color:${wf ? '#4B4B4B' : '#46A302'};">
+                  <span class="inline-flex items-center gap-1 text-xs font-bold" style="color:${wf ? '#3B2A1E' : '#365E27'};">
                     ${iconSvg('eyeOff', 12, 'currentColor')}
                     <span>Hide</span>
                   </span>
                 ` : ''}
               </div>
               ${revealed ? `
-                <p class="text-xs duo-body" style="color:#4B4B4B;">Comparing <strong>${codeA}</strong> (${a.label}) against <strong>${codeB}</strong> (${b.label}) highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
+                <p class="text-xs duo-body" style="color:#3B2A1E;">Comparing <strong>${codeA}</strong> (${a.label}) against <strong>${codeB}</strong> (${b.label}) highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
               ` : `
                 <div class="relative rounded-[12px] overflow-hidden px-2 py-1.5">
-                  <p class="text-xs duo-body blur-[5px] select-none opacity-45 pointer-events-none" style="color:#4B4B4B;">Comparing ${codeA} against ${codeB} highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
+                  <p class="text-xs duo-body blur-[5px] select-none opacity-45 pointer-events-none" style="color:#3B2A1E;">Comparing ${codeA} against ${codeB} highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
                   <div class="absolute inset-0 flex items-center justify-center">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] text-xs duo-nav-label" style="${wf ? 'background:#4B4B4B;color:#FFFFFF;' : 'background:#58CC02;color:#FFFFFF;border-bottom:3px solid #46A302;'}">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] text-xs duo-nav-label" style="${wf ? 'background:#3B2A1E;color:#FFFDF9;' : 'background:#4A7C38;color:#FFFDF9;border-bottom:3px solid #365E27;'}">
                       ${iconSvg('eye', 13, 'currentColor')}
                       <span>Tap to reveal takeaway</span>
                     </span>
@@ -1545,20 +1555,20 @@
     }
 
     function renderQuizScreen(wf) {
-      const canvasBg = '#FFFFFF';
-      const ink = '#4B4B4B';
-      const muted = '#777777';
-      const border = wf ? '#AFAFAF' : '#E5E5E5';
+      const canvasBg = '#FAF6F0';
+      const ink = '#3B2A1E';
+      const muted = '#705A47';
+      const border = wf ? '#B8A592' : '#E3D6C6';
       const stage = state.quizStage;
 
       const renderHearts = (lives) => [0, 1, 2].map(i => {
         const alive = i < lives;
-        return iconSvg(alive ? 'heart' : 'heartEmpty', 15, alive ? (wf ? '#4B4B4B' : '#FF4B4B') : '#AFAFAF');
+        return iconSvg(alive ? 'heart' : 'heartEmpty', 15, alive ? (wf ? '#3B2A1E' : '#C93B33') : '#B8A592');
       }).join('');
 
       const quizTitleBar = `
         <div class="px-3 py-2.5 min-h-[52px] flex items-center justify-between border-b-2 shrink-0" style="border-color:${border};">
-          <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#58CC02'};">Mung Bean Quiz</div>
+          <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#8F4F20'};">Mung Bean Quiz</div>
         </div>`;
 
       if (stage === 'confirm') {
@@ -1567,7 +1577,7 @@
             ${quizTitleBar}
             <div class="flex-1 flex flex-col justify-center p-4">
               <div class="duo-card p-5 text-center space-y-3" style="border-color:${border};">
-                <div class="w-12 h-12 mx-auto rounded-[12px] flex items-center justify-center" style="background:${wf ? '#F1F5F9' : '#D7FFB8'};border:2px solid ${wf ? '#AFAFAF' : '#58CC02'};color:${wf ? '#4B4B4B' : '#46A302'};">
+                <div class="w-12 h-12 mx-auto rounded-[12px] flex items-center justify-center" style="background:${wf ? '#F3ECE2' : '#F3E2CE'};border:2px solid ${wf ? '#B8A592' : '#8F4F20'};color:${wf ? '#3B2A1E' : '#683714'};">
                   ${iconSvg('quiz', 24, 'currentColor')}
                 </div>
                 <div class="space-y-1">
@@ -1575,22 +1585,22 @@
                   <p class="text-xs duo-body" style="color:${muted};">Test what you observed in your mung bean experiments.</p>
                 </div>
                 <div class="flex flex-wrap justify-center gap-1.5 text-xs font-bold">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px]" style="background:#FFDFE0;border:2px solid #FF4B4B;color:#EA2B2B;">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px]" style="background:#FDE4E1;border:2px solid #C93B33;color:#A12A24;">
                     ${iconSvg('heart', 11, 'currentColor')} 3 Lives
                   </span>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px]" style="background:#D7FFB8;border:2px solid #58CC02;color:#46A302;">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px]" style="background:#E5F2DC;border:2px solid #4A7C38;color:#365E27;">
                     ${iconSvg('quiz', 11, 'currentColor')} ${QUIZ_QUESTIONS.length} Qs
                   </span>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px]" style="background:#DDF4FF;border:2px solid #1CB0F6;color:#0B7BB8;">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px]" style="background:#F3E2CE;border:2px solid #8F4F20;color:#683714;">
                     ${iconSvg('clock', 11, 'currentColor')} Timed
                   </span>
                 </div>
                 <div class="space-y-2 pt-1">
-                  <button data-action="quiz-start" class="w-full py-2.5 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="quiz-start" class="w-full py-2.5 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('play', 11, 'currentColor')}
                     <span>Start Quiz</span>
                   </button>
-                  <button data-action="go-ar" class="w-full py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="go-ar" class="w-full py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('back', 12, 'currentColor')}
                     <span>Not Now</span>
                   </button>
@@ -1608,7 +1618,7 @@
             ${quizTitleBar}
             <div class="flex-1 overflow-y-auto ar-scroll p-4 flex flex-col justify-center space-y-3">
               <div class="duo-card p-4 space-y-3" style="border-color:${border};">
-                <div class="w-11 h-11 mx-auto rounded-[12px] flex items-center justify-center" style="background:${wf ? '#F1F5F9' : '#FFF5D6'};border:2px solid ${wf ? '#AFAFAF' : '#FFC800'};color:${wf ? '#4B4B4B' : '#B45309'};">
+                <div class="w-11 h-11 mx-auto rounded-[12px] flex items-center justify-center" style="background:${wf ? '#F3ECE2' : '#FEF3D1'};border:2px solid ${wf ? '#B8A592' : '#E5A000'};color:${wf ? '#3B2A1E' : '#9E6300'};">
                   ${iconSvg('trophy', 21, 'currentColor')}
                 </div>
                 <div class="text-center space-y-1">
@@ -1616,32 +1626,32 @@
                   <p class="text-xs duo-body" style="color:${muted};">Review your recent attempt. Want to beat your best score?</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                  <div class="rounded-[12px] p-2.5 text-center space-y-1" style="background:#FFFFFF;border:2px solid ${border};">
+                  <div class="rounded-[12px] p-2.5 text-center space-y-1" style="background:#FFFDF9;border:2px solid ${border};">
                     <div class="text-xs font-bold" style="color:${muted};">Last Attempt</div>
                     <div class="flex justify-center gap-0.5">
-                      ${[1, 2, 3].map(n => iconSvg('star', 13, n <= st.stars ? (wf ? '#4B4B4B' : '#FFC800') : '#E5E5E5')).join('')}
+                      ${[1, 2, 3].map(n => iconSvg('star', 13, n <= st.stars ? (wf ? '#3B2A1E' : '#E5A000') : '#E3D6C6')).join('')}
                     </div>
                     <div class="text-base duo-display ar-tabular" style="color:${ink};">${st.score} pts</div>
                     <div class="flex items-center justify-center gap-2 text-xs ar-tabular font-bold" style="color:${muted};">
-                      <span class="inline-flex items-center gap-0.5">${iconSvg('check', 11, wf ? '#4B4B4B' : '#58CC02')}${st.correct}/${st.total}</span>
+                      <span class="inline-flex items-center gap-0.5">${iconSvg('check', 11, wf ? '#3B2A1E' : '#4A7C38')}${st.correct}/${st.total}</span>
                       <span class="inline-flex items-center gap-0.5">${iconSvg('clock', 11, muted)}${st.seconds}s</span>
                     </div>
                   </div>
-                  <div class="rounded-[12px] p-2.5 text-center flex flex-col justify-center space-y-1" style="background:${wf ? '#F1F5F9' : '#D7FFB8'};border:2px solid ${wf ? '#AFAFAF' : '#58CC02'};">
-                    <div class="inline-flex items-center justify-center gap-1 text-xs font-bold" style="color:${wf ? '#4B4B4B' : '#46A302'};">
+                  <div class="rounded-[12px] p-2.5 text-center flex flex-col justify-center space-y-1" style="background:${wf ? '#F3ECE2' : '#F3E2CE'};border:2px solid ${wf ? '#B8A592' : '#8F4F20'};">
+                    <div class="inline-flex items-center justify-center gap-1 text-xs font-bold" style="color:${wf ? '#3B2A1E' : '#683714'};">
                       ${iconSvg('trophy', 12, 'currentColor')}
                       <span>Best Score</span>
                     </div>
-                    <div class="text-xl duo-display ar-tabular" style="color:${wf ? '#4B4B4B' : '#46A302'};">${state.quizBestScore}</div>
+                    <div class="text-xl duo-display ar-tabular" style="color:${wf ? '#3B2A1E' : '#683714'};">${state.quizBestScore}</div>
                     <div class="text-xs duo-body" style="color:${muted};">Personal Best</div>
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                  <button data-action="quiz-retry" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="quiz-retry" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('reset', 12, 'currentColor')}
                     <span>Try Again</span>
                   </button>
-                  <button data-action="go-ar" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="go-ar" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('leaf', 12, 'currentColor')}
                     <span>Back to AR</span>
                   </button>
@@ -1657,18 +1667,18 @@
           <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
             ${quizTitleBar}
             <div class="flex-1 flex flex-col justify-center p-4">
-              <div class="duo-card p-5 text-center space-y-3" style="border-color:${wf ? '#AFAFAF' : '#FF4B4B'};">
-                <div class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[12px] mx-auto" style="background:#FFDFE0;border:2px solid #FF4B4B;">${renderHearts(0)}</div>
+              <div class="duo-card p-5 text-center space-y-3" style="border-color:${wf ? '#B8A592' : '#C93B33'};">
+                <div class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[12px] mx-auto" style="background:#FDE4E1;border:2px solid #C93B33;">${renderHearts(0)}</div>
                 <div class="space-y-1">
                   <div class="text-base duo-display">Out of Lives</div>
                   <p class="text-xs duo-body" style="color:${muted};">You reached question ${state.quizIndex + 1} of ${QUIZ_QUESTIONS.length}. Review your notes and try again!</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                  <button data-action="quiz-retry" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="quiz-retry" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('reset', 12, 'currentColor')}
                     <span>Try Again</span>
                   </button>
-                  <button data-action="go-ar" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="go-ar" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('leaf', 12, 'currentColor')}
                     <span>Back to AR</span>
                   </button>
@@ -1685,20 +1695,20 @@
           <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
             ${quizTitleBar}
             <div class="flex-1 overflow-y-auto ar-scroll p-4 flex flex-col justify-center space-y-3">
-              <div class="duo-card p-4 text-center space-y-2" style="background:${wf ? '#FFFFFF' : '#D7FFB8'};border-color:${wf ? '#AFAFAF' : '#58CC02'};">
+              <div class="duo-card p-4 text-center space-y-2" style="background:${wf ? '#FFFDF9' : '#F3E2CE'};border-color:${wf ? '#B8A592' : '#8F4F20'};">
                 <div class="flex justify-center gap-1.5 py-0.5">
                   ${[1, 2, 3].map((n, i) => `
                     <span class="inline-flex quiz-star-pop" style="animation-delay:${(0.08 + i * 0.2).toFixed(2)}s;">
-                      ${iconSvg('star', 24, n <= st.stars ? (wf ? '#4B4B4B' : '#FFC800') : '#E5E5E5')}
+                      ${iconSvg('star', 24, n <= st.stars ? (wf ? '#3B2A1E' : '#E5A000') : '#E3D6C6')}
                     </span>
                   `).join('')}
                 </div>
                 <div class="quiz-reveal space-y-1.5">
-                  <div class="text-xl duo-display ar-tabular" style="color:${wf ? '#4B4B4B' : '#46A302'};">${st.score} pts</div>
+                  <div class="text-xl duo-display ar-tabular" style="color:${wf ? '#3B2A1E' : '#683714'};">${st.score} pts</div>
                   <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-bold" style="color:${ink};">
-                    <span class="inline-flex items-center gap-1">${iconSvg('check', 12, wf ? '#4B4B4B' : '#46A302')}${st.correct}/${st.total}</span>
+                    <span class="inline-flex items-center gap-1">${iconSvg('check', 12, wf ? '#3B2A1E' : '#365E27')}${st.correct}/${st.total}</span>
                     <span class="inline-flex items-center gap-1">${iconSvg('clock', 12, muted)}${st.seconds}s</span>
-                    <span class="inline-flex items-center gap-1">${iconSvg('heart', 12, wf ? '#4B4B4B' : '#FF4B4B')}${state.quizLives} left</span>
+                    <span class="inline-flex items-center gap-1">${iconSvg('heart', 12, wf ? '#3B2A1E' : '#C93B33')}${state.quizLives} left</span>
                   </div>
                 </div>
               </div>
@@ -1706,25 +1716,25 @@
                 <div class="grid grid-cols-2 gap-2.5">
                   <div class="duo-card p-2.5 text-center space-y-0.5" style="border-color:${border};">
                     <div class="inline-flex items-center justify-center gap-1 text-xs duo-body" style="color:${muted};">
-                      ${iconSvg('sparkles', 11, wf ? '#4B4B4B' : '#1CB0F6')}
+                      ${iconSvg('sparkles', 11, wf ? '#3B2A1E' : '#8F4F20')}
                       <span>Last Run</span>
                     </div>
                     <div class="text-base duo-display ar-tabular">${st.score}</div>
                   </div>
                   <div class="duo-card p-2.5 text-center space-y-0.5" style="border-color:${border};">
                     <div class="inline-flex items-center justify-center gap-1 text-xs duo-body" style="color:${muted};">
-                      ${iconSvg('trophy', 11, wf ? '#4B4B4B' : '#FFC800')}
+                      ${iconSvg('trophy', 11, wf ? '#3B2A1E' : '#E5A000')}
                       <span>Best Score</span>
                     </div>
-                    <div class="text-base duo-display ar-tabular" style="color:${wf ? '#4B4B4B' : '#58CC02'};">${state.quizBestScore}</div>
+                    <div class="text-base duo-display ar-tabular" style="color:${wf ? '#3B2A1E' : '#4A7C38'};">${state.quizBestScore}</div>
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                  <button data-action="quiz-retry" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="quiz-retry" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('reset', 12, 'currentColor')}
                     <span>Try Again</span>
                   </button>
-                  <button data-action="go-ar" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#4B4B4B;' : ''}">
+                  <button data-action="go-ar" class="py-2 text-xs inline-flex items-center justify-center gap-1.5 duo-btn-secondary" style="${wf ? 'color:#3B2A1E;' : ''}">
                     ${iconSvg('leaf', 12, 'currentColor')}
                     <span>Back to AR</span>
                   </button>
@@ -1735,7 +1745,7 @@
           ${renderBottomTabBar(wf, 'quiz')}`;
       }
 
-      // Active Question View ('playing'): Consistent Paper White header, chunky green progress bar with highlight, 2x2 sticker tiles, bottom drawer
+      // Active Question View ('playing'): Consistent Parchment header, chunky chestnut progress bar, 2x2 ivory sticker tiles, bottom drawer
       const q = QUIZ_QUESTIONS[state.quizIndex];
       const answered = state.quizSelected !== null;
       const right = state.quizSelected === q.answer;
@@ -1744,12 +1754,12 @@
       return `
         <div class="flex-1 flex flex-col justify-between overflow-hidden" style="background:${canvasBg};color:${ink};">
           ${quizTitleBar}
-          <!-- Duolingo Top Bar: Back + Chunky Green Progress Bar + 3 Lives -->
+          <!-- Top Bar: Back + Chunky Chestnut Progress Bar + 3 Lives -->
           <div class="px-3 pt-2.5 pb-1.5 flex items-center gap-2.5 shrink-0">
-            <button data-action="ask-exit-quiz" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFF;border:2px solid #AFAFAF;color:#777777;" title="Exit Quiz">${iconSvg('back', 14, 'currentColor')}</button>
-            <div class="flex-1 h-3.5 rounded-[12px] overflow-hidden relative" style="background:#E5E5E5;">
-              <div class="h-full rounded-[12px] transition-all duration-300 relative" style="width:${progressPct}%;background:${wf ? '#4B4B4B' : '#58CC02'};">
-                ${!wf ? '<span class="absolute inset-x-1.5 top-0.5 h-1 rounded-full" style="background:#A5ED6E;"></span>' : ''}
+            <button data-action="ask-exit-quiz" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:#705A47;" title="Exit Quiz">${iconSvg('back', 14, 'currentColor')}</button>
+            <div class="flex-1 h-3.5 rounded-[12px] overflow-hidden relative" style="background:#E3D6C6;">
+              <div class="h-full rounded-[12px] transition-all duration-300 relative" style="width:${progressPct}%;background:${wf ? '#3B2A1E' : '#8F4F20'};">
+                ${!wf ? '<span class="absolute inset-x-1.5 top-0.5 h-1 rounded-full" style="background:#D99B66;"></span>' : ''}
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0" title="${state.quizLives} lives remaining">
@@ -1763,15 +1773,15 @@
 
             <div class="grid grid-cols-2 gap-2.5">
               ${q.options.map((opt, idx) => {
-                let tileStyle = `background:#FFFFFF;border:2px solid ${border};border-bottom-width:4px;color:${ink};`;
+                let tileStyle = `background:#FFFDF9;border:2px solid ${border};border-bottom-width:4px;color:${ink};`;
                 if (answered && idx === q.answer) {
                   tileStyle = wf
-                    ? 'background:#F1F5F9;border:2px solid #4B4B4B;border-bottom-width:4px;color:#4B4B4B;'
-                    : 'background:#D7FFB8;border:2px solid #58CC02;border-bottom-width:4px;color:#46A302;';
+                    ? 'background:#F3ECE2;border:2px solid #3B2A1E;border-bottom-width:4px;color:#3B2A1E;'
+                    : 'background:#E5F2DC;border:2px solid #4A7C38;border-bottom-width:4px;color:#365E27;';
                 } else if (answered && idx === state.quizSelected) {
                   tileStyle = wf
-                    ? 'background:#F7F7F7;border:2px dashed #4B4B4B;color:#4B4B4B;'
-                    : 'background:#FFDFE0;border:2px solid #FF4B4B;border-bottom-width:4px;color:#EA2B2B;';
+                    ? 'background:#F3ECE2;border:2px dashed #3B2A1E;color:#3B2A1E;'
+                    : 'background:#FDE4E1;border:2px solid #C93B33;border-bottom-width:4px;color:#A12A24;';
                 } else if (answered) {
                   tileStyle += 'opacity:0.55;';
                 }
@@ -1785,13 +1795,13 @@
 
           <!-- Bottom-Docked Feedback Prompt -->
           ${answered ? `
-            <div class="shrink-0 p-3 space-y-2 border-t-2" style="background:${wf ? '#FFFFFF' : (right ? '#D7FFB8' : '#FFDFE0')};border-color:${wf ? '#AFAFAF' : (right ? '#58CC02' : '#FF4B4B')};">
-              <div class="flex items-center gap-1.5 text-xs font-bold" style="color:${wf ? '#4B4B4B' : (right ? '#46A302' : '#EA2B2B')};">
+            <div class="shrink-0 p-3 space-y-2 border-t-2" style="background:${wf ? '#FFFDF9' : (right ? '#E5F2DC' : '#FDE4E1')};border-color:${wf ? '#B8A592' : (right ? '#4A7C38' : '#C93B33')};">
+              <div class="flex items-center gap-1.5 text-xs font-bold" style="color:${wf ? '#3B2A1E' : (right ? '#365E27' : '#A12A24')};">
                 ${iconSvg(right ? 'check' : 'close', 14, 'currentColor')}
                 <span class="inline-flex items-center gap-1">${right ? 'Correct!' : (state.quizLives > 0 ? `Not quite · &minus;1 ${iconSvg('heart', 12, 'currentColor')}` : 'Not quite · Out of lives')}</span>
               </div>
               <p class="text-xs duo-body" style="color:${ink};">${q.explanation}</p>
-              <button data-action="quiz-next" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : (right ? 'duo-btn-primary' : 'duo-btn-danger')}" style="${wf ? 'color:#4B4B4B;' : ''}">
+              <button data-action="quiz-next" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : (right ? 'duo-btn-primary' : 'duo-btn-danger')}" style="${wf ? 'color:#3B2A1E;' : (right ? 'background:#4A7C38;border-color:#4A7C38;border-bottom-color:#365E27;' : '')}">
                 ${state.quizLives <= 0 ? 'See Result' : (state.quizIndex < QUIZ_QUESTIONS.length - 1 ? 'Continue' : 'Finish Quiz')}
               </button>
             </div>
@@ -1800,24 +1810,24 @@
     }
 
     function renderProgressScreen(wf) {
-      const canvasBg = '#FFFFFF';
-      const ink = '#4B4B4B';
-      const muted = '#777777';
-      const border = wf ? '#AFAFAF' : '#E5E5E5';
+      const canvasBg = '#FAF6F0';
+      const ink = '#3B2A1E';
+      const muted = '#705A47';
+      const border = wf ? '#B8A592' : '#E3D6C6';
 
       const totalQ = QUIZ_QUESTIONS.length;
       const bestCorrect = Math.min(totalQ, state.quizBestCorrect || 0);
       const pillars = [
-        { id: 'conditions', title: 'Conditions Collected', icon: 'gallery', val: `${state.savedIds.length} / 6`, pct: (state.savedIds.length / 6) * 100, color: '#58CC02', tint: '#D7FFB8', inkCol: '#46A302', complete: state.savedIds.length === 6 },
-        { id: 'parts', title: 'Plant Parts Explored', icon: 'hotspot', val: `${state.exploredParts.size} / 5`, pct: (state.exploredParts.size / 5) * 100, color: '#1CB0F6', tint: '#DDF4FF', inkCol: '#0B7BB8', complete: state.exploredParts.size === 5 },
-        { id: 'quiz', title: 'Quiz Mastery', icon: 'trophy', val: `${bestCorrect} / ${totalQ}`, pct: (bestCorrect / totalQ) * 100, color: '#FFC800', tint: '#FFF5D6', inkCol: '#B45309', complete: bestCorrect === totalQ }
+        { id: 'conditions', title: 'Conditions Collected', icon: 'gallery', val: `${state.savedIds.length} / 6`, pct: (state.savedIds.length / 6) * 100, color: '#8F4F20', tint: '#F3E2CE', inkCol: '#683714', complete: state.savedIds.length === 6 },
+        { id: 'parts', title: 'Plant Parts Explored', icon: 'hotspot', val: `${state.exploredParts.size} / 5`, pct: (state.exploredParts.size / 5) * 100, color: '#4A7C38', tint: '#E5F2DC', inkCol: '#365E27', complete: state.exploredParts.size === 5 },
+        { id: 'quiz', title: 'Quiz Mastery', icon: 'trophy', val: `${bestCorrect} / ${totalQ}`, pct: (bestCorrect / totalQ) * 100, color: '#E5A000', tint: '#FEF3D1', inkCol: '#9E6300', complete: bestCorrect === totalQ }
       ];
 
       return `
         <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
           <div class="px-3 py-2.5 min-h-[52px] flex items-center justify-between border-b-2 shrink-0" style="border-color:${border};">
-            <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#58CC02'};">Overall Progress</div>
-            <button data-action="preview-celebration" class="px-2.5 py-1 rounded-[12px] text-xs font-bold inline-flex items-center gap-1" style="${wf ? 'background:#FFFFFF;border:2px solid #AFAFAF;color:#4B4B4B;' : 'background:#FFFFFF;border:2px solid #AFAFAF;color:#1CB0F6;'}">
+            <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#8F4F20'};">Overall Progress</div>
+            <button data-action="preview-celebration" class="px-2.5 py-1 rounded-[12px] text-xs font-bold inline-flex items-center gap-1" style="${wf ? 'background:#FFFDF9;border:2px solid #B8A592;color:#3B2A1E;' : 'background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;'}">
               ${iconSvg('sparkles', 12, 'currentColor')}
               <span>Celebrate</span>
             </button>
@@ -1827,28 +1837,28 @@
               <div class="duo-card p-3 space-y-2" style="border-color:${border};">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#F1F5F9' : p.tint};border:2px solid ${wf ? '#AFAFAF' : p.color};color:${wf ? '#4B4B4B' : p.inkCol};">
+                    <span class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#F3ECE2' : p.tint};border:2px solid ${wf ? '#B8A592' : p.color};color:${wf ? '#3B2A1E' : p.inkCol};">
                       ${iconSvg(p.icon, 16, 'currentColor')}
                     </span>
                     <span class="text-xs duo-heading truncate">${p.title}</span>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    ${p.complete ? `<span class="w-4 h-4 rounded-full inline-flex items-center justify-center" style="background:${wf ? '#4B4B4B' : '#58CC02'};color:#FFFFFF;">${iconSvg('check', 10, 'currentColor')}</span>` : ''}
+                    ${p.complete ? `<span class="w-4 h-4 rounded-full inline-flex items-center justify-center" style="background:${wf ? '#3B2A1E' : '#4A7C38'};color:#FFFFFF;">${iconSvg('check', 10, 'currentColor')}</span>` : ''}
                     <span class="text-xs font-bold ar-tabular" style="color:${wf ? ink : p.inkCol};">${p.val}</span>
                   </div>
                 </div>
-                <div class="w-full h-3 rounded-[12px] overflow-hidden" style="background:#E5E5E5;">
-                  <div class="h-full rounded-[12px] transition-all duration-300" style="width:${p.pct}%;background:${wf ? '#4B4B4B' : p.color};"></div>
+                <div class="w-full h-3 rounded-[12px] overflow-hidden" style="background:#E3D6C6;">
+                  <div class="h-full rounded-[12px] transition-all duration-300" style="width:${p.pct}%;background:${wf ? '#3B2A1E' : p.color};"></div>
                 </div>
                 <div class="flex justify-end">
-                  <button data-reset-pillar="${p.id}" class="inline-flex items-center gap-1 text-xs font-bold" style="color:${wf ? ink : '#EA2B2B'};">
+                  <button data-reset-pillar="${p.id}" class="inline-flex items-center gap-1 text-xs font-bold" style="color:${wf ? ink : '#A12A24'};">
                     ${iconSvg('reset', 11, 'currentColor')}
                     <span>Reset ${p.id}</span>
                   </button>
                 </div>
               </div>
             `).join('')}
-            <button data-reset-pillar="all" class="w-full py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-danger'}" style="${wf ? 'color:#4B4B4B;' : ''}">
+            <button data-reset-pillar="all" class="w-full py-2 text-xs inline-flex items-center justify-center gap-1.5 ${wf ? 'duo-btn-secondary' : 'duo-btn-danger'}" style="${wf ? 'color:#3B2A1E;' : ''}">
               ${iconSvg('trash', 12, 'currentColor')}
               <span>Reset All Progress</span>
             </button>
@@ -1858,10 +1868,10 @@
     }
 
     function renderHelpScreen(wf) {
-      const canvasBg = '#FFFFFF';
-      const ink = '#4B4B4B';
-      const muted = '#777777';
-      const border = wf ? '#AFAFAF' : '#E5E5E5';
+      const canvasBg = '#FAF6F0';
+      const ink = '#3B2A1E';
+      const muted = '#705A47';
+      const border = wf ? '#B8A592' : '#E3D6C6';
       const steps = [
         { title: '1. Scan the Marker Card', icon: 'camera', body: 'Point your camera at the mung bean marker card inside the 4-corner framing guide until the 3D seedling appears.' },
         { title: '2. Explore 3D Parts & Zoom', icon: 'hotspot', body: 'Drag to rotate, pinch or drag the Zoom FAB (1.0×–3.0×), and tap hotspot pins to discover all 5 plant parts.' },
@@ -1872,12 +1882,12 @@
       return `
         <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
           <div class="px-3 py-2.5 min-h-[52px] flex items-center gap-2 border-b-2 shrink-0" style="border-color:${border};">
-            <button data-action="go-ar" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFF;border:2px solid #AFAFAF;color:#1CB0F6;">${iconSvg('back', 14, 'currentColor')}</button>
-            <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#58CC02'};">AR Guide &amp; Help</div>
+            <button data-action="go-ar" class="w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0" style="background:#FFFDF9;border:2px solid #B8A592;color:#4A7C38;">${iconSvg('back', 14, 'currentColor')}</button>
+            <div class="text-base duo-display leading-tight" style="color:${wf ? ink : '#8F4F20'};">AR Guide &amp; Help</div>
           </div>
           <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
             <div class="duo-card p-2.5 flex items-center gap-2.5" style="border-color:${border};">
-              <div class="w-12 h-12 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#F1F5F9' : '#D7FFB8'};border:2px solid ${wf ? '#AFAFAF' : '#58CC02'};">${iconSvg('leaf', 22, wf ? '#4B4B4B' : '#46A302')}</div>
+              <div class="w-12 h-12 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#F3ECE2' : '#E5F2DC'};border:2px solid ${wf ? '#B8A592' : '#4A7C38'};">${iconSvg('leaf', 22, wf ? '#3B2A1E' : '#365E27')}</div>
               <div>
                 <div class="text-xs duo-heading">Reference Marker Card</div>
                 <div class="text-xs duo-body" style="color:${muted};">Keep flat &amp; well lit for instant tracking.</div>
@@ -1886,7 +1896,7 @@
             ${steps.map((st, i) => `
               <details ${i === 0 ? 'open' : ''} class="duo-card p-2.5" style="border-color:${border};">
                 <summary class="cursor-pointer flex items-center gap-2 text-xs duo-heading list-none">
-                  <span class="w-6 h-6 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#F1F5F9' : '#D7FFB8'};border:2px solid ${wf ? '#AFAFAF' : '#58CC02'};color:${wf ? '#4B4B4B' : '#46A302'};">${iconSvg(st.icon, 13, 'currentColor')}</span>
+                  <span class="w-6 h-6 rounded-[12px] flex items-center justify-center shrink-0" style="background:${wf ? '#F3ECE2' : '#F3E2CE'};border:2px solid ${wf ? '#B8A592' : '#8F4F20'};color:${wf ? '#3B2A1E' : '#683714'};">${iconSvg(st.icon, 13, 'currentColor')}</span>
                   <span class="flex-1">${st.title}</span>
                   ${iconSvg('chevron', 13, muted)}
                 </summary>
@@ -1901,33 +1911,33 @@
       const sub = state.systemSubState;
       if (sub === 'appExited') {
         return `
-          <div class="absolute inset-0 z-40 flex flex-col items-center justify-center p-4 text-center gap-3" style="background:#000437;color:#FFFFFF;">
+          <div class="absolute inset-0 z-40 flex flex-col items-center justify-center p-4 text-center gap-3" style="background:#26180F;color:#FFFDF9;">
             <span class="text-base duo-display">App Closed</span>
-            <p class="text-xs duo-body" style="color:#D7FFB8;">User tapped "I understand" on the blocking modal.</p>
+            <p class="text-xs duo-body" style="color:#F3E2CE;">User tapped "I understand" on the blocking modal.</p>
             <button data-action="reopen-system" class="px-4 py-2 text-xs duo-btn-primary">Reopen Preview</button>
           </div>`;
       }
       let title = 'Camera Permission Required';
       let body = 'PlantGrowth AR needs camera access to detect the mung bean marker card and project the 3D seedling.';
       let actions = `
-        <button data-action="sys-allow" class="flex-1 py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">Allow</button>
-        <button data-action="sys-deny" class="flex-1 py-2 text-xs duo-btn-secondary" style="${wf ? 'color:#4B4B4B;' : ''}">Don't Allow</button>`;
+        <button data-action="sys-allow" class="flex-1 py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">Allow</button>
+        <button data-action="sys-deny" class="flex-1 py-2 text-xs duo-btn-secondary" style="${wf ? 'color:#3B2A1E;' : ''}">Don't Allow</button>`;
 
       if (sub === 'permDenied') {
         title = 'Camera Access Denied';
         body = 'To use AR, open Settings → Apps → PlantGrowth AR → Permissions → Camera → Allow while using the app.';
-        actions = `<button data-action="sys-exit" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-danger'}" style="${wf ? 'color:#4B4B4B;' : ''}">I understand</button>`;
+        actions = `<button data-action="sys-exit" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-danger'}" style="${wf ? 'color:#3B2A1E;' : ''}">I understand</button>`;
       } else if (sub === 'unsupported') {
         title = 'AR Not Supported';
         body = 'This device does not support ARCore camera tracking required for PlantGrowth AR.';
-        actions = `<button data-action="sys-exit" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-danger'}" style="${wf ? 'color:#4B4B4B;' : ''}">I understand</button>`;
+        actions = `<button data-action="sys-exit" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-danger'}" style="${wf ? 'color:#3B2A1E;' : ''}">I understand</button>`;
       }
 
       return `
-        <div class="absolute inset-0 z-40 flex items-center justify-center p-4" style="background:rgba(0,4,55,0.65);">
-          <div class="w-full duo-card p-4 space-y-3" style="border-color:#AFAFAF;">
-            <div class="text-base duo-display" style="color:#4B4B4B;">${title}</div>
-            <p class="text-xs duo-body" style="color:#777777;">${body}</p>
+        <div class="absolute inset-0 z-40 flex items-center justify-center p-4" style="background:rgba(38,24,15,0.68);">
+          <div class="w-full duo-card p-4 space-y-3" style="border-color:#B8A592;">
+            <div class="text-base duo-display" style="color:#3B2A1E;">${title}</div>
+            <p class="text-xs duo-body" style="color:#705A47;">${body}</p>
             <div class="flex gap-2.5 pt-1">${actions}</div>
           </div>
         </div>`;
@@ -1935,10 +1945,10 @@
 
     function renderConfirmModal(wf, dlg) {
       return `
-        <div class="absolute inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,4,55,0.65);">
-          <div class="w-full duo-card p-4 space-y-3" style="border-color:#AFAFAF;">
-            <div class="text-base duo-display" style="color:#4B4B4B;">${dlg.title}</div>
-            <p class="text-xs duo-body" style="color:#777777;">${dlg.message}</p>
+        <div class="absolute inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(38,24,15,0.68);">
+          <div class="w-full duo-card p-4 space-y-3" style="border-color:#B8A592;">
+            <div class="text-base duo-display" style="color:#3B2A1E;">${dlg.title}</div>
+            <p class="text-xs duo-body" style="color:#705A47;">${dlg.message}</p>
             <div class="flex gap-2.5 pt-1">
               <button data-action="confirm-cancel" class="flex-1 py-2 text-xs duo-btn-secondary">Cancel</button>
               <button data-action="confirm-ok" class="flex-1 py-2 text-xs duo-btn-danger">${dlg.confirmLabel}</button>
@@ -1949,12 +1959,12 @@
 
     function renderCelebrationModal(wf, cel) {
       return `
-        <div class="absolute inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,4,55,0.7);">
-          <div class="w-full duo-card p-5 text-center space-y-3" style="border-color:#58CC02;">
-            <div class="flex justify-center">${iconSvg('trophy', 30, wf ? '#4B4B4B' : '#FFC800')}</div>
-            <div class="text-base duo-display" style="color:${wf ? '#4B4B4B' : '#58CC02'};">${cel.title}</div>
-            <p class="text-xs duo-body" style="color:#777777;">${cel.subtitle}</p>
-            <button data-action="close-celebration" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#4B4B4B;' : ''}">Awesome!</button>
+        <div class="absolute inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(38,24,15,0.72);">
+          <div class="w-full duo-card p-5 text-center space-y-3" style="border-color:#8F4F20;">
+            <div class="flex justify-center">${iconSvg('trophy', 30, wf ? '#3B2A1E' : '#E5A000')}</div>
+            <div class="text-base duo-display" style="color:${wf ? '#3B2A1E' : '#8F4F20'};">${cel.title}</div>
+            <p class="text-xs duo-body" style="color:#705A47;">${cel.subtitle}</p>
+            <button data-action="close-celebration" class="w-full py-2 text-xs ${wf ? 'duo-btn-secondary' : 'duo-btn-primary'}" style="${wf ? 'color:#3B2A1E;' : ''}">Awesome!</button>
           </div>
         </div>`;
     }
@@ -2425,12 +2435,12 @@
       const camBg = { r: v, g: v, b: v };
 
       const livePairs = [
-        { name: 'charcoal (#4B4B4B) on paperWhite sticker', fg: TOKENS.charcoal, bg: TOKENS.paperWhite, sample: 'Sprout Formation · Day 5' },
-        { name: 'pencilGray (#777777) on paperWhite', fg: TOKENS.pencilGray, bg: TOKENS.paperWhite, sample: 'Secondary helper text & caption' },
-        { name: 'paperWhite on eagerGreenShade (#46A302)', fg: TOKENS.paperWhite, bg: TOKENS.eagerGreenShade, sample: 'CTA lip & green badge ink' },
-        { name: 'charcoal (#4B4B4B) on storybookGreen', fg: TOKENS.charcoal, bg: TOKENS.storybookGreen, sample: 'Active nav & takeaway card' },
-        { name: 'paperWhite on nightInk (#000437)', fg: TOKENS.paperWhite, bg: TOKENS.nightInk, sample: 'Toast & Zoom readout pill' },
-        { name: 'charcoal (#4B4B4B) raw on Camera (no card)', fg: TOKENS.charcoal, bg: camBg, sample: 'Demonstrates why Paper White stickers stay opaque' }
+        { name: 'espresso (#3B2A1E) on ivory (#FFFDF9)', fg: TOKENS.espresso, bg: TOKENS.ivory, sample: 'Sprout Formation · Day 5' },
+        { name: 'umber (#705A47) on parchment (#FAF6F0)', fg: TOKENS.umber, bg: TOKENS.parchment, sample: 'Secondary helper text & caption' },
+        { name: 'white on chestnut (#8F4F20)', fg: TOKENS.ivory, bg: TOKENS.chestnut, sample: 'Primary Chestnut CTA & Progress' },
+        { name: 'walnut (#683714) on sandWash (#F3E2CE)', fg: TOKENS.walnut, bg: TOKENS.sandWash, sample: 'Active nav tab & summary badge' },
+        { name: 'mossDark (#365E27) on mossWash (#E5F2DC)', fg: TOKENS.mossDark, bg: TOKENS.mossWash, sample: 'Correct answer & takeaway card' },
+        { name: 'espresso (#3B2A1E) raw on Camera', fg: TOKENS.espresso, bg: camBg, sample: 'Shows why opaque Ivory stickers stay readable' }
       ];
 
       document.getElementById('wcag-live-grid').innerHTML = livePairs.map(p => {
@@ -2449,18 +2459,18 @@
       const surfEl = document.getElementById('palette-surfaces');
       if (!surfEl.dataset.built) {
         surfEl.dataset.built = '1';
-        surfEl.innerHTML = ['eagerGreen', 'eagerGreenShade', 'storybookGreen', 'sparkBlue', 'freshLeaf', 'nightInk', 'paperWhite', 'charcoal', 'pencilGray', 'fadedGray']
+        surfEl.innerHTML = ['chestnut', 'walnut', 'sandWash', 'caramel', 'moss', 'mossDark', 'mossWash', 'darkRoast', 'parchment', 'ivory', 'espresso', 'umber', 'taupe', 'sandstone']
           .map(k => swatchCard(k, TOKENS[k])).join('');
-        document.getElementById('palette-semantics').innerHTML = ['healthHealthy', 'healthEtiolated', 'healthStunted', 'healthDormant', 'sparkBlueDark', 'dangerRed', 'dangerRedDark', 'waterAccent', 'lightAccent', 'pinSeedCoat', 'pinRadicle', 'pinLateral', 'pinHypocotyl', 'pinCotyledons']
+        document.getElementById('palette-semantics').innerHTML = ['healthHealthy', 'healthEtiolated', 'healthStunted', 'healthDormant', 'siennaDark', 'slateBlueDark', 'brickRed', 'brickDark', 'waterAccent', 'lightAccent', 'pinSeedCoat', 'pinRadicle', 'pinLateral', 'pinHypocotyl', 'pinCotyledons']
           .map(k => swatchCard(k, TOKENS[k])).join('');
 
         const modalRows = [
-          { name: 'charcoal (#4B4B4B) on paperWhite (#FFFFFF)', ratio: contrastRatio(TOKENS.charcoal, TOKENS.paperWhite) },
-          { name: 'pencilGray (#777777) on paperWhite (#FFFFFF)', ratio: contrastRatio(TOKENS.pencilGray, TOKENS.paperWhite) },
-          { name: 'paperWhite (#FFFFFF) on eagerGreenShade (#46A302)', ratio: contrastRatio(TOKENS.paperWhite, TOKENS.eagerGreenShade) },
-          { name: 'eagerGreenShade (#46A302) on storybookGreen (#D7FFB8)', ratio: contrastRatio(TOKENS.eagerGreenShade, TOKENS.storybookGreen) },
-          { name: 'sparkBlueDark (#0B7BB8) on #DDF4FF', ratio: contrastRatio(TOKENS.sparkBlueDark, { r: 221, g: 244, b: 255 }) },
-          { name: 'dangerRedDark (#EA2B2B) on #FFDFE0', ratio: contrastRatio(TOKENS.dangerRedDark, { r: 255, g: 223, b: 224 }) }
+          { name: 'espresso (#3B2A1E) on ivory (#FFFDF9)', ratio: contrastRatio(TOKENS.espresso, TOKENS.ivory) },
+          { name: 'umber (#705A47) on parchment (#FAF6F0)', ratio: contrastRatio(TOKENS.umber, TOKENS.parchment) },
+          { name: 'white on chestnut (#8F4F20)', ratio: contrastRatio(TOKENS.ivory, TOKENS.chestnut) },
+          { name: 'mossDark (#365E27) on mossWash (#E5F2DC)', ratio: contrastRatio(TOKENS.mossDark, TOKENS.mossWash) },
+          { name: 'siennaDark (#8A3A10) on #FDE6D4', ratio: contrastRatio(TOKENS.siennaDark, { r: 253, g: 230, b: 212 }) },
+          { name: 'slateBlueDark (#1B5A78) on #E0F1F8', ratio: contrastRatio(TOKENS.slateBlueDark, { r: 224, g: 241, b: 248 }) }
         ];
         document.getElementById('wcag-modal-table').innerHTML = modalRows.map(r => {
           const b = wcagBadge(r.ratio);
@@ -2468,14 +2478,14 @@
         }).join('');
 
         const refinements = [
-          { title: '1. Pure Paper White Sticker Surfaces', was: 'Frosted dark glass HUD', now: '#FFFFFF + 2px #E5E5E5 / #AFAFAF border', desc: 'Flat sticker-like surfaces with zero blur, gradients, or diffuse drop shadows.' },
-          { title: '2. Eager Green Progress & Primary CTA', was: '#1B8558 emerald', now: '#58CC02 fill + #46A302 4px bottom lip', desc: 'Used on headings, primary GO CTAs, active progress bars, and bottom highlights.' },
-          { title: '3. Outlined Spark Blue Companion CTAs', was: 'Indigo secondary fills', now: '#1CB0F6 copy + 2px #AFAFAF border', desc: 'Calm outlined alternative below green CTAs and for Series B comparison.' },
-          { title: '4. Storybook Green + Charcoal Copy', was: 'Light mint ink', now: '#D7FFB8 wash + #4B4B4B / #777777 ink', desc: 'Body text stays calm in Charcoal & Pencil Gray so green & blue lead emotionally.' }
+          { title: '1. Warm Parchment & Ivory Stickers', was: 'Stark #FFFFFF paper', now: '#FAF6F0 + #FFFDF9 + 2px #E3D6C6', desc: 'Flat sticker cards on warm sand-tinted paper with crisp Sandstone/Taupe borders.' },
+          { title: '2. Chestnut Soil Primary CTA & Headings', was: '#58CC02 bright lime', now: '#8F4F20 fill + #683714 4px lip (6.35:1 AA)', desc: 'Warm earthy focal color for primary CTAs, progress bars, and display titles.' },
+          { title: '3. Botanical Moss Outlined Companion', was: '#1CB0F6 cyan links', now: '#4A7C38 ink + 2px #B8A592 border', desc: 'Grounded moss green pairs cleanly with brown soil for secondary actions & healthy feedback.' },
+          { title: '4. Opposite Earth-Wheel Comparison', was: 'Lime vs Cyan bars', now: '#B8531E Sienna vs #2B7A9E Slate-Blue', desc: 'Warm burnt sienna and cool mineral blue oppose cleanly in grouped Comparison bars.' }
         ];
         document.getElementById('wcag-refinements').innerHTML = refinements.map(rf => `
           <div class="p-2.5 rounded-[12px] border border-[var(--border)] bg-[var(--background)] space-y-1 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-1 font-semibold"><span>${rf.title}</span><span class="font-mono" style="color:#46A302;">${rf.was} &rarr; ${rf.now}</span></div>
+            <div class="flex flex-wrap items-center justify-between gap-1 font-semibold"><span>${rf.title}</span><span class="font-mono" style="color:#8F4F20;">${rf.was} &rarr; ${rf.now}</span></div>
             <p class="text-[var(--muted-foreground)]">${rf.desc}</p>
           </div>`).join('');
 
@@ -2494,7 +2504,7 @@
       const alphaTxt = tok.alphaLabel ? ` · ${tok.alphaLabel}` : '';
       return `
         <button data-copy="${tok.hex}" class="text-left p-2 rounded-[12px] border border-[var(--border)] bg-[var(--background)] flex items-center gap-2.5 hover:opacity-85 transition">
-          <span class="w-8 h-8 rounded-[12px] shrink-0 border-2 border-[#AFAFAF]" style="background:${tok.hex};opacity:${tok.a ?? 1};"></span>
+          <span class="w-8 h-8 rounded-[12px] shrink-0 border-2 border-[#B8A592]" style="background:${tok.hex};opacity:${tok.a ?? 1};"></span>
           <span class="min-w-0 flex-1">
             <span class="block text-xs font-semibold truncate">${name}</span>
             <span class="block text-xs font-mono text-[var(--muted-foreground)] truncate">${tok.hex}${alphaTxt}</span>
@@ -2509,10 +2519,10 @@
 
       const scale = [
         { role: 'display (feather)', spec: '64px · 700/900 · lh 1.2 · ls -1.28px', fam: "'Nunito', sans-serif", size: '34px', weight: 900, lh: '1.2', ls: '-0.02em', extra: '', sample: 'free. fun. grow.', use: 'Hero marketing display headlines (64px spec)' },
-        { role: 'heading (feather)', spec: '48px · 700/900 · lh 1.2 · ls -0.96px', fam: "'Nunito', sans-serif", size: '28px', weight: 900, lh: '1.2', ls: '-0.02em', extra: '', sample: 'Mung Bean Quiz', use: 'Section display headlines (48px spec, #58CC02)' },
-        { role: 'heading-sm (duolingo-sans)', spec: '32px · 700 · lh 1.2', fam: "'Nunito Sans', sans-serif", size: '22px', weight: 700, lh: '1.2', ls: 'normal', extra: '', sample: 'Conditions Collection', use: 'Sub-section hero titles above CTAs (#4B4B4B)' },
+        { role: 'heading (feather)', spec: '48px · 700/900 · lh 1.2 · ls -0.96px', fam: "'Nunito', sans-serif", size: '28px', weight: 900, lh: '1.2', ls: '-0.02em', extra: '', sample: 'Mung Bean Quiz', use: 'Section display headlines (#8F4F20 Chestnut)' },
+        { role: 'heading-sm (duolingo-sans)', spec: '32px · 700 · lh 1.2', fam: "'Nunito Sans', sans-serif", size: '22px', weight: 700, lh: '1.2', ls: 'normal', extra: '', sample: 'Conditions Collection', use: 'Sub-section hero titles above CTAs (#3B2A1E)' },
         { role: 'subheading (duolingo-sans)', spec: '19px · 700 · lh 1.4', fam: "'Nunito Sans', sans-serif", size: '19px', weight: 700, lh: '1.4', ls: 'normal', extra: '', sample: 'Sprout Formation · Day 5', use: 'Card headings & comparison titles' },
-        { role: 'body (duolingo-sans)', spec: '17px · 500 · lh 1.18', fam: "'Nunito Sans', sans-serif", size: '17px', weight: 500, lh: '1.18', ls: 'normal', extra: '', sample: 'Test what you observed in AR.', use: 'Calm body paragraphs (#777777)' },
+        { role: 'body (duolingo-sans)', spec: '17px · 500 · lh 1.18', fam: "'Nunito Sans', sans-serif", size: '17px', weight: 500, lh: '1.18', ls: 'normal', extra: '', sample: 'Test what you observed in AR.', use: 'Calm body paragraphs (#705A47)' },
         { role: 'nav-label (duolingo-sans)', spec: '15px · 700 · lh 1.33 · ls 0.795px · UPPER', fam: "'Nunito Sans', sans-serif", size: '15px', weight: 700, lh: '1.33', ls: '0.053em', extra: 'text-transform:uppercase;', sample: 'START QUIZ · AR LAB', use: 'Primary CTA buttons & uppercase nav pills' },
         { role: 'caption (duolingo-sans)', spec: '13px · 500/700 · lh 1.23', fam: "'Nunito Sans', sans-serif", size: '13px', weight: 700, lh: '1.23', ls: 'normal', extra: '', sample: '0:30 · Day 0–4 · Personal Best', use: 'Compact indicators & link emphasis' }
       ];
@@ -2535,19 +2545,19 @@
         <div class="flex items-center gap-3 text-xs">
           <span class="w-28 font-mono shrink-0">${sp.tok}</span>
           <span class="w-10 font-mono text-right ar-tabular shrink-0">${sp.px}px</span>
-          <div class="h-2.5 rounded-[12px]" style="width:${Math.min(192, sp.px * 3)}px;background:#58CC02;"></div>
+          <div class="h-2.5 rounded-[12px]" style="width:${Math.min(192, sp.px * 3)}px;background:#8F4F20;"></div>
           <span class="text-[var(--muted-foreground)] truncate">${sp.note}</span>
         </div>`).join('');
 
       const gallery = [
-        { name: 'Primary CTA Button', note: '#58CC02 · 12px', preview: `<span class="px-3.5 py-2 rounded-[12px] text-xs font-bold uppercase tracking-wider text-white" style="background:#58CC02;border-bottom:4px solid #46A302;">Get Started</span>` },
-        { name: 'Outlined Secondary CTA', note: '2px #AFAFAF border', preview: `<span class="px-3.5 py-2 rounded-[12px] text-xs font-bold uppercase tracking-wider" style="background:#FFFFFF;color:#1CB0F6;border:2px solid #AFAFAF;border-bottom-width:4px;">Back to AR</span>` },
-        { name: 'Storybook Nav Pill', note: '#D7FFB8 highlight', preview: `<span class="px-3 py-1.5 rounded-[12px] text-xs font-bold uppercase tracking-wider" style="background:#D7FFB8;border:2px solid #58CC02;color:#46A302;">AR Lab</span>` },
-        { name: 'Chunky Progress Bar', note: '#58CC02 + #A5ED6E', preview: `<div class="w-28 h-3.5 rounded-[12px] overflow-hidden relative" style="background:#E5E5E5;"><div class="w-2/3 h-full rounded-[12px] relative" style="background:#58CC02;"><span class="absolute inset-x-1.5 top-0.5 h-1 rounded-full" style="background:#A5ED6E;"></span></div></div>` },
-        { name: 'Sticker Quiz Tile', note: '2px/4px bottom lip', preview: `<span class="px-4 py-2 rounded-[12px] text-xs font-bold" style="background:#FFFFFF;color:#4B4B4B;border:2px solid #E5E5E5;border-bottom-width:4px;">Water</span>` },
-        { name: 'Night Ink Readout', note: '#000437 badge', preview: `<span class="px-2.5 py-1 rounded-[12px] text-xs font-bold text-white" style="background:#000437;border:2px solid #1CB0F6;">1.4&times;</span>` },
-        { name: 'Collection Card', note: '12px · health leaf', preview: `<div class="px-2.5 py-1.5 rounded-[12px] flex items-center gap-2 text-xs font-bold" style="background:#FFFFFF;color:#4B4B4B;border:2px solid #E5E5E5;border-bottom-width:4px;"><span class="w-5 h-5 rounded-[8px] flex items-center justify-center" style="background:#58CC02;">${iconSvg('leaf', 11, '#FFF')}</span><span>AA</span></div>` },
-        { name: 'Help Accordion', note: '12px <details>', preview: `<div class="px-2.5 py-1.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="background:#FFFFFF;color:#4B4B4B;border:2px solid #E5E5E5;">${iconSvg('leaf', 12, '#58CC02')} 1. Scan Card &blacktriangledown;</div>` }
+        { name: 'Primary CTA Button', note: '#8F4F20 · 12px', preview: `<span class="px-3.5 py-2 rounded-[12px] text-xs font-bold uppercase tracking-wider text-white" style="background:#8F4F20;border-bottom:4px solid #683714;">Get Started</span>` },
+        { name: 'Outlined Secondary CTA', note: '2px #B8A592 border', preview: `<span class="px-3.5 py-2 rounded-[12px] text-xs font-bold uppercase tracking-wider" style="background:#FFFDF9;color:#4A7C38;border:2px solid #B8A592;border-bottom-width:4px;">Back to AR</span>` },
+        { name: 'Sand Wash Nav Pill', note: '#F3E2CE highlight', preview: `<span class="px-3 py-1.5 rounded-[12px] text-xs font-bold uppercase tracking-wider" style="background:#F3E2CE;border:2px solid #8F4F20;color:#683714;">AR Lab</span>` },
+        { name: 'Chunky Progress Bar', note: '#8F4F20 + #D99B66', preview: `<div class="w-28 h-3.5 rounded-[12px] overflow-hidden relative" style="background:#E3D6C6;"><div class="w-2/3 h-full rounded-[12px] relative" style="background:#8F4F20;"><span class="absolute inset-x-1.5 top-0.5 h-1 rounded-full" style="background:#D99B66;"></span></div></div>` },
+        { name: 'Sticker Quiz Tile', note: '2px/4px bottom lip', preview: `<span class="px-4 py-2 rounded-[12px] text-xs font-bold" style="background:#FFFDF9;color:#3B2A1E;border:2px solid #E3D6C6;border-bottom-width:4px;">Water</span>` },
+        { name: 'Dark Roast Readout', note: '#26180F badge', preview: `<span class="px-2.5 py-1 rounded-[12px] text-xs font-bold text-white" style="background:#26180F;border:2px solid #D99B66;">1.4&times;</span>` },
+        { name: 'Collection Card', note: '12px · health leaf', preview: `<div class="px-2.5 py-1.5 rounded-[12px] flex items-center gap-2 text-xs font-bold" style="background:#FFFDF9;color:#3B2A1E;border:2px solid #E3D6C6;border-bottom-width:4px;"><span class="w-5 h-5 rounded-[8px] flex items-center justify-center" style="background:#4A7C38;">${iconSvg('leaf', 11, '#FFF')}</span><span>AA</span></div>` },
+        { name: 'Help Accordion', note: '12px <details>', preview: `<div class="px-2.5 py-1.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5" style="background:#FFFDF9;color:#3B2A1E;border:2px solid #E3D6C6;">${iconSvg('leaf', 12, '#4A7C38')} 1. Scan Card &blacktriangledown;</div>` }
       ];
       document.getElementById('prefab-gallery').innerHTML = gallery.map(g => `
         <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2.5">
