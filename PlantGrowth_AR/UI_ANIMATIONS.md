@@ -16,8 +16,9 @@ Complete inventory of animations, transitions, physics curves, one-shot guards, 
 
 | Name / Class | Trigger | Keyframes / Effect | Duration & Easing | Implementation Notes |
 | --- | --- | --- | --- | --- |
-| `.tab-crossfade-in` (`@keyframes tabCrossfadeIn`) | Switching between top-level tabs (`AR Lab` ↔ `Quiz` ↔ `Progress`) via bottom tab bar or screen switcher | Incoming `#phone-screen-stage` wrapper fades `opacity: 0 → 1` | `0.24s ease-out both` | Persistent `renderBottomTabBar` stays anchored below `#phone-screen-stage` |
-| `.tab-crossfade-out` (`@keyframes tabCrossfadeOut`) | Simultaneous outgoing snapshot during tab switch | Ghost snapshot (`#tab-crossfade-ghost`) fades `opacity: 1 → 0` underneath incoming tab | `0.24s ease-out forwards` | Strips `id="..."` attributes from ghost markup; auto-removes after `260ms` via `tabCrossfadeTimer` |
+| `.tab-crossfade-in` / `.tab-crossfade-out` | Top-level tab switches (`AR Lab` ↔ `Quiz` ↔ `Progress`) | Opacity fade `0 ↔ 1` underneath anchored bottom tab bar | `0.24s ease-out` | Stripped-ID `#tab-crossfade-ghost` auto-removed after `300ms` |
+| `.screen-push-in` / `.screen-push-out` & `.screen-pop-in` / `.screen-pop-out` | Gallery ↔ AR / Comparison navigation | Horizontal slide (`±28px`) paired with subtle scale-out (`0.97`) | `0.26s` / `0.24s` `cubic-bezier(0.22, 1, 0.36, 1)` | Triggered via `queueScreenTransition('push' \| 'pop')` |
+| `.quiz-push-in` / `.quiz-push-out` & `.quiz-pop-in` / `.quiz-pop-out` | Active Quiz entry (`Start` / `Try Again`), question advance (`Continue`), and Quiz exit | Horizontal slide (`±34px` / `±28px`) + scale (`0.95 ↔ 1` / `1 → 0.94`) | `0.28s` / `0.24s` | Dedicated scale-and-slide transition (`quizPush` / `quizPop`) |
 
 ---
 
@@ -25,12 +26,12 @@ Complete inventory of animations, transitions, physics curves, one-shot guards, 
 
 | Name / Class | Scope | Visual Effect | Duration & Easing | Implementation Notes |
 | --- | --- | --- | --- | --- |
-| `.duo-btn-primary:active`, `.duo-btn-secondary:active`, `.duo-btn-danger:active` | Modal, Quiz CTA, Reset All, Empty Collection buttons | Compresses sticker lip downward: `transform: translateY(2px); border-bottom-width: 2px;` | `120ms ease` | Tactile mechanical key press feel |
-| `.ar-btn-press:active` | `24` chunky bordered buttons & sticker cards across AR Lab, Collection (`[data-toggle-card]`, header actions, Compare), Comparison (Back, spoiler Takeaway card), Quiz (Back, 2×2 answer tiles), Progress (Celebrate), Help (Back) | `transform: translateY(2px); border-bottom-width: 2px !important;` | `120ms ease` | Replay button separates outer `absolute` centering wrapper from inner `.ar-btn-press` button |
-| `.ar-tap-press:active` | Lighter borderless controls: Bottom Tab Bar (`[data-nav]`), pin callout close, Reset pillar links, Parts/Help accordion headers, System Nav (`◁ ○ □` uses `active:scale-90`) | `transform: translateY(1.5px) scale(0.98)` | `120ms ease` | Subtle tactile feedback without border lip shifts |
+| `.duo-btn-primary:active`, `.duo-btn-secondary:active`, `.duo-btn-danger:active` | Modal, Quiz CTA, Reset All, Empty Gallery buttons | Compresses sticker lip downward: `transform: translateY(2px); border-bottom-width: 2px;` | `120ms ease` | Tactile mechanical key press feel |
+| `.ar-btn-press:active` | Chunky bordered buttons & sticker cards across AR Lab, Gallery (`[data-toggle-card]`, header actions, Compare), Comparison (Back, Takeaway box), Quiz (Back, 2×2 answer tiles), Progress (Celebrate), Help (Back) | `transform: translateY(2px); border-bottom-width: 2px !important;` | `120ms ease` | Takeaway separates outer `compare-reveal-in` wrapper from `.ar-btn-press` button so `forwards` fill never blocks `:active` |
+| `.ar-tap-press:active` | Borderless controls: Bottom Tab Bar (`[data-nav]`), borderless Save-bar actions (`Restart`, `Gallery`, `Toggle Hotspots`), pin callout close, Reset pillar links, Parts/Help accordion headers, System Nav (`◁ ○ □` uses `active:scale-90`) | `transform: translateY(1.5px) scale(0.98)` | `120ms ease` | Subtle tactile feedback without border lip shifts |
 | `.ar-restart-spin` (`@keyframes arRestartSpinCCW`) | Tapping Replay (`data-action="restart-exp"`) | Arrow icon rotates `0° → -376° → -360°` (counter-clockwise with slight overshoot settle) | `0.48s cubic-bezier(0.22, 1.15, 0.36, 1) both` | Gated by one-shot `state.animateRestartSpin` |
 | `.ar-pulse` (`@keyframes arPulse`) | Scan screen marker lock state (`state.scanDetecting`) | Dot pulses `scale(1) opacity(0.82) ↔ scale(1.18) opacity(0.35)` | `1.8s ease-in-out infinite` | Indicates live ARCore marker detection |
-| `.ar-fab-pulse` (`@keyframes fabGlow`) | Idle Parts FAB (`0/5` explored) & Snap Save shutter when `canSaveCurrent()` | Chestnut ring ripple `0 0 0 0 rgba(143,79,32,0.48) → 0 0 0 7px rgba(143,79,32,0)` | `2.0s ease-in-out infinite` | High-Fi mode only (disabled in Wireframe); Save shutter triggers `playCameraSnapSound()` and **Snap-to-Collection Fly-In** |
+| `.ar-fab-pulse` (`@keyframes fabGlow`) | Idle Parts FAB (`0/5` explored) & Snap Save shutter when `canSaveCurrent()` | Chestnut ring ripple `0 0 0 0 rgba(143,79,32,0.48) → 0 0 0 7px rgba(143,79,32,0)` | `2.0s ease-in-out infinite` | High-Fi mode only (disabled in Wireframe); Save shutter triggers `playCameraSnapSound()` and **Snap-to-Gallery Fly-In** |
 | **Snap Fly-In & Count Update** (`@keyframes snapFlashOut`, `snapFlyIntoCollection`, `arCatchBump`, `arBadgePop`) | Tapping Save (`act === 'snap-save'`) when `canSaveCurrent()` | Warm Ivory shutter flash (`0.16s`) + flying screen snapshot shrinks (`scale 1 → 0.08`) into `#ar-collection-btn` (`0.5s cubic-bezier(0.32, 0, 0.2, 1)`), followed by button catch-bump (`0.34s`) & count badge pop (`0.36s`) | `0.5s` fly + `0.36s` badge pop | `state.savedIds` updates after the `500ms` fly finishes; guarded by `snapInFlight` + `clearSnapAnim()` |
 
 ---
@@ -44,7 +45,7 @@ Complete inventory of animations, transitions, physics curves, one-shot guards, 
 | `.modal-pop-out` (`@keyframes modalPopOut`) | Closing Zoom Slider by tapping anchored `[ 🔍 ]` thumb | `opacity: 1, scale(1) → opacity: 0, scale(0.92)` anchored at `center ${aboveOffset + 20}px` | `0.17s ease-in forwards` | Uses `dataset.closing` guard + `170ms` unmount timeout in `finishZoom` |
 
 ### 4.1 Milestone / Badge Unlocked Celebration Choreography (`renderCelebrationModal`, `playCelebrationFanfare`)
-Triggers once on `modalAnim.celebration` (Quiz Mastery Badge `4/4`, All 5 Parts Explored, Collection Complete `6/6`, or Progress Celebrate preview):
+Triggers once on `modalAnim.celebration` (Quiz Mastery Badge `4/4`, All 5 Parts Explored, Gallery Complete `6/6`, or Progress Celebrate preview):
 - **Elastic Sticker Card (`.cel-card-pop` / `@keyframes celCardPop`):** Pops in from `scale(0.72) translateY(22px)` → `scale(1.05) translateY(-4px)` → `scale(0.98)` → `scale(1)` (`0.46s cubic-bezier(0.22, 1.35, 0.36, 1)`).
 - **Sunburst Halo & Shockwave (`.cel-rays-spin`, `.cel-ring-burst`):** 8-ray flat SVG sunburst rotates continuously (`14s linear infinite`) while a circular ring bursts outward (`scale(0.45 → 1.55)`, `opacity: 0.9 → 0`, `0.72s` at `0.14s` delay).
 - **Flat-Vector Confetti Burst (`.cel-confetti` / `@keyframes celConfettiBurst`):** `10` Earth/Botanical chips radiate outward along per-particle `--cx`, `--cy`, `--cr`, `--cd` vectors and settle slightly downward (`0.95s` staggered `0.15s–0.25s`).
@@ -67,7 +68,10 @@ Triggers once on `modalAnim.celebration` (Quiz Mastery Badge `4/4`, All 5 Parts 
 
 ## 6. Quiz Choreography & Web Audio Cues
 
-### 6.1 Active Question Feedback (`stage === 'playing'`)
+### 6.1 Quiz Intro, Question & Feedback (`confirm` / `review` / `playing`)
+- **First-Time Confirm & Return Review Stagger (`.quiz-hero-pop`, `.quiz-stagger-in`, `.quiz-scale-in`):** Unboxed filled Quiz/Trophy hero SVG pops in (`0.06s`), followed sequentially by title/subtitle (`0.18s`), info pills or attempt/best cards (`0.28s–0.44s`), and action buttons (`0.48s–0.60s`).
+- **Question Mask Reveal (`.quiz-question-mask` / `@keyframes quizQuestionMaskReveal`):** Question heading rises and unmasks upward (`clip-path: inset(0 0 100% 0) → inset(0)`, `0.48s` at `0.12s` delay).
+- **Answer Option Fade-Slide (`.quiz-opt-slide-in` / `@keyframes quizOptionFadeSlide`):** 2×2 option wrappers fade and slide up (`translateY(18px) → 0`, `0.38s` staggered `0.30s + idx * 0.08s`).
 - **Bottom Feedback Pop-Up (`.quiz-feedback-pop` / `@keyframes quizFeedbackPopUp`):** Drawer slides upward from `translateY(100%)` to `-4px` overshoot and settles at `0` (`0.32s cubic-bezier(0.22, 1.18, 0.36, 1)`), gated by `state.quizAnimateFeedback`.
 - **Incorrect Tile Error Shake (`.quiz-error-shake` / `@keyframes quizErrorShake`):** Horizontal shake (`0 → -6px → +6px → -4px → +4px → -2px → 0`, `0.38s ease-in-out`) on the wrong selected option tile.
 - **Feedback Audio (`playQuizFeedbackSound` via `AudioContext` `triangle` waves):**
@@ -90,15 +94,17 @@ Triggers once on `modalAnim.celebration` (Quiz Mastery Badge `4/4`, All 5 Parts 
 
 | Offset | Element / Cue | Effect & Timing |
 | --- | --- | --- |
-| `0.12s`, `0.36s`, `0.60s` | **Empty Hearts 1–3 (`.quiz-heart-pop`) + Audio (`playQuizOutOfLivesSound`)** | `26px` empty hearts pop/wobble (`0.42s`) synced to descending `triangle` notes (`392.00 Hz → 329.63 Hz → 261.63 Hz`) |
-| `1.06s → 1.44s` | **Out of Lives Message (`.quiz-scale-in`)** | Heading & question-progress text fade + scale in (`0.38s`) |
-| `1.48s → 1.82s` | **Action Buttons (`.quiz-actions-in`)** | **Try Again** & **Back to AR** buttons reveal (`0.34s ease-out`) |
+| `0.12s`, `0.36s`, `0.60s` | **Broken Hearts 1–3 (`renderQuizHeroIcon('heartOut')`, `.quiz-heart-pop`) + Audio (`playQuizOutOfLivesSound`)** | `52px`/`62px`/`52px` arched filled cracked hearts pop/wobble (`0.42s`) synced to descending `triangle` notes (`392.00 Hz → 329.63 Hz → 261.63 Hz`) |
+| `0.94s` | **Out of Lives Message (`.quiz-stagger-in`)** | Heading & question-progress text fade and slide in |
+| `1.12s`, `1.22s` | **Action Buttons (`.quiz-stagger-in`)** | **Try Again** & **Back to AR** buttons reveal sequentially |
 
 ---
 
-## 7. Progress & AR Simulation Motions
+## 7. Gallery, Comparison, Progress & AR Simulation Motions
+- **Gallery Staggered Intro (`state.animateCollectionIntro`):** Header & Compare row reveal (`0.06s`), followed by sequential `quiz-scale-in` across the 6 grid cards/locked slots (`0.12s + idx * 0.055s`).
+- **Comparison Slow Reveal & Bar Rise (`state.animateCompareIntro`, `.compare-reveal-in`, `.compare-bar-grow`, `.compare-bar-val-in`):** Condition Card A (`0.18s`), Condition Card B (`0.38s`), Metrics card (`0.60s`), Series A & B vertical bars rising from baseline (`scaleY(0 → 1)`, `0.64s` at `0.86s + idx * 0.14s` / `0.94s + idx * 0.14s`), numeric labels fading in (`1.18s+` / `1.26s+`), and Takeaway box (`1.48s`).
 - **Overall Completion Liquid Trophy (`renderProgressTrophy`, `.trophy-liquid-rise`, `.trophy-wave-front`, `.trophy-wave-back`):**
   - On switching to Progress (`state.animateProgressTrophy`), clipped golden liquid rises smoothly (`0.72s cubic-bezier(0.22, 1, 0.36, 1)`) from `68px` to `--trophy-y` (`7px` at `100%`, `70px` at `0%`).
   - Two continuous horizontal wave layers (`trophyWaveDrift`, `2.6s` front / `3.8s reverse` back) create a subtle liquid surface motion inside the glass vessel.
-- **Progress & Comparison Bars:** Progress pillar fills (`transition-all duration-300`), Quiz top progress bar (`transition-all duration-300`), and Comparison vertical bar heights (`transition-all`).
-- **AR Timeline & Zoom (`startPlaybackLoop`, `renderSeedlingSvg`):** `requestAnimationFrame` growth interpolation across Days `0–4` (`0.5× / 1× / 2×` speed), plus `transition-transform duration-150` zoom scaling on `#ar-seedling-svg` synced with zoom-aware hotspot pin coordinates.
+- **Progress & Comparison Bars:** Progress pillar fills (`transition-all duration-300`), Quiz top progress bar (`transition-all duration-300`), and Comparison vertical bar heights (`compare-bar-grow` on entry).
+- **AR Timeline & Zoom (`startPlaybackLoop`, `updateArPlaybackDom`, `renderSeedlingSvg`):** In-place `requestAnimationFrame` DOM growth interpolation across Days `0–4` (`0.5× / 1× / 2×` speed) keeping controls interactive for mid-animation pause, plus `transition-transform duration-150` zoom scaling on `#ar-seedling-svg` synced with zoom-aware hotspot pin coordinates.
