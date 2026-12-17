@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantGrowth AR — Visual Design System &amp; UI Wireframes (v2)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .ar-phone {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .ar-tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .wf-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(148, 163, 184, 0.14) 0px,
+        rgba(148, 163, 184, 0.14) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+    }
+    .ar-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .ar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 128, 0.35);
+      border-radius: 999px;
+    }
+    @keyframes arPulse {
+      0%, 100% { transform: scale(1); opacity: 0.82; }
+      50% { transform: scale(1.18); opacity: 0.35; }
+    }
+    .ar-pulse {
+      animation: arPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes fabGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+    }
+    .ar-fab-pulse {
+      animation: fabGlow 2s ease-in-out infinite;
+    }
+    input[type="range"].ar-vertical-slider {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      appearance: slider-vertical;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 min-w-0">
+
+    <!-- Studio Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">PlantGrowth AR · Design System &amp; UI Wireframes</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">UI_BRAINSTORM Spec · 11 Screens</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Teen-focused camera-style AR prototype with 3 expandable FABs, Conditions Collection (6 slots), Duolingo-style Quiz, Overall Progress &amp; WCAG AA-Normal tokens.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0 shrink-0" role="tablist" aria-label="Design System Sections">
+        <button data-tab="wireframes" class="tab-btn text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] transition">1. UI Wireframes &amp; Preview</button>
+        <button data-tab="contrast" class="tab-btn text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] transition">2. Color &amp; WCAG Contrast</button>
+        <button data-tab="tokens" class="tab-btn text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] transition">3. Font, Spacing &amp; Components</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: UI WIREFRAMES & INTERACTIVE PREVIEW -->
+    <section id="tab-wireframes" class="tab-panel grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 items-start min-w-0">
+
+      <!-- Left: Controls + Phone Stage -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-4 min-w-0">
+        <!-- Studio Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+            <button id="mode-wireframe" class="mode-btn text-xs font-semibold px-3 py-1.5 rounded-md transition">Wireframe Blueprint</button>
+            <button id="mode-styled" class="mode-btn text-xs font-semibold px-3 py-1.5 rounded-md transition">High-Fi Styled</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-[var(--muted-foreground)]">Camera Feed:</span>
+            <select id="camera-select" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+              <option value="bright">Bright Desk (White Stress)</option>
+              <option value="classroom" selected>Classroom Desk (Mid)</option>
+              <option value="dark">Dark Lab Bench</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Screen Switcher (11 Screens) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 ar-scroll" aria-label="Screens">
+          <button data-screen="scan" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">1. Scan</button>
+          <button data-screen="active" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">2. Active AR (HUD)</button>
+          <button data-screen="conditions" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">3. Conditions Modal</button>
+          <button data-screen="parts" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">4. Parts &amp; Callout</button>
+          <button data-screen="zoom" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">5. Zoom Slider</button>
+          <button data-screen="collection" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">6. Collection</button>
+          <button data-screen="compare" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">7. Comparison</button>
+          <button data-screen="quiz" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">8. Quiz</button>
+          <button data-screen="progress" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">9. Progress &amp; Badge</button>
+          <button data-screen="help" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">10. Help</button>
+          <button data-screen="system" class="screen-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)]">11. System States</button>
+        </div>
+
+        <!-- Phone Preview Stage -->
+        <div class="flex justify-center py-2">
+          <div class="ar-phone relative w-full max-w-[360px] aspect-[9/16] rounded-[28px] overflow-hidden shadow-2xl border-[6px] border-neutral-800 select-none" id="phone-frame">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Quick Hint Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+          <span>Interactive prototype: Test the camera Save gate, FAB expansions, pin callouts, Duolingo quiz &amp; reset confirmations.</span>
+          <button id="btn-reset-demo" class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border)] hover:opacity-80">Reset Demo State</button>
+        </div>
+      </div>
+
+      <!-- Right: Contextual Spec Inspector -->
+      <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 min-w-0">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <h2 id="spec-title" class="text-sm font-bold">Screen Spec</h2>
+          <span id="spec-badge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">AR HUD</span>
+        </div>
+
+        <p id="spec-summary" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+
+        <!-- Chrome Budget Meter -->
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">AR Viewport Budget</span>
+            <span id="spec-budget-val" class="font-mono ar-tabular"></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden border border-[var(--border)] flex">
+            <div id="spec-budget-chrome" class="h-full transition-all" style="background-color: #1B8558;"></div>
+            <div id="spec-budget-clear" class="h-full flex-1 bg-transparent"></div>
+          </div>
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+            <span id="spec-chrome-label">Chrome</span>
+            <span id="spec-clear-label">Clear Viewport</span>
+          </div>
+        </div>
+
+        <!-- Teen UX & Spacing -->
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Layout &amp; Teen UX Rationale</h3>
+          <ul id="spec-spacing-list" class="text-xs space-y-1 list-disc pl-4"></ul>
+        </div>
+
+        <!-- Typography -->
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Typography Roles</h3>
+          <ul id="spec-type-list" class="text-xs space-y-1 list-disc pl-4"></ul>
+        </div>
+
+        <!-- Components -->
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">UI Components</h3>
+          <div id="spec-prefabs" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Screen-specific Interactive Controls -->
+        <div id="spec-extra-controls" class="pt-3 border-t border-[var(--border)] space-y-2"></div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: COLOR & WCAG 2.1 CONTRAST -->
+    <section id="tab-contrast" class="tab-panel hidden space-y-4 min-w-0">
+
+      <!-- Interactive Camera Brightness WCAG Simulator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-sm font-bold">Live AR Camera Luminance &amp; WCAG 2.1 Contrast Simulator</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Simulates alpha-blended frosted HUD surfaces (<code class="font-mono">hudSurface 80%</code> &amp; <code class="font-mono">hudSurfaceElevated 91%</code>) over camera luminance from 0% (dark bench) to 100% (white paper).
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <label for="cam-luma-slider" class="text-xs font-semibold whitespace-nowrap">Camera Brightness</label>
+            <input id="cam-luma-slider" type="range" min="0" max="100" value="100" class="w-36 accent-[var(--primary)]" />
+            <span id="cam-luma-val" class="text-xs font-mono ar-tabular w-10 text-right">100%</span>
+          </div>
+        </div>
+
+        <div id="wcag-live-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Palette Swatches -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Surfaces, FAB Expansion Tints &amp; AA-Normal Ink Tokens</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Click chip to copy Hex</span>
+          </div>
+          <div id="palette-surfaces" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Semantic Accents, Health Ramp &amp; 5 Anatomy Pins</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Collection Health · Water · Light · Quiz</span>
+          </div>
+          <div id="palette-semantics" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Modal Static Contrast + Applied AA-Normal Refinements -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">Daylight Modal Contrast Matrix (Opaque Surfaces)</h3>
+          <div id="wcag-modal-table" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">Applied WCAG AA-Normal Upgrades (Active in High-Fi Mode)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">All 4 accessibility upgrades are active in the High-Fi Styled preview above so every label passes &ge; 4.5:1 AA Normal:</p>
+          <div id="wcag-refinements" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TYPOGRAPHY, SPACING & COMPONENTS -->
+    <section id="tab-tokens" class="tab-panel hidden space-y-4 min-w-0">
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-sm font-bold">Typography Scale — Plus Jakarta Sans (TMP SDFAA) / LiberationSans Fallback</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Mapped from <code class="font-mono">UITheme.cs</code> (<code class="font-mono">1080×1920</code> ref px) to logical mobile <code class="font-mono">sp</code> (<code class="font-mono">÷3</code> @ 360dp).</p>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono ar-tabular">
+            <span class="text-[var(--muted-foreground)]">Live tabular-nums:</span>
+            <span id="live-tabular-demo" class="font-semibold">Day 0 · 00% · 0:00 / 0:30</span>
+          </div>
+        </div>
+        <div id="type-scale-list" class="divide-y divide-[var(--border)]"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">4px / 8px Spacing Scale &amp; SafeArea Margins</h3>
+          <div id="spacing-ruler" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">96px Touch Target Ergonomics &amp; SafeArea Z-Order</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col items-center justify-center gap-2">
+              <div class="relative w-24 h-24 rounded-lg border-2 border-dashed border-emerald-500 flex items-center justify-center">
+                <span class="absolute top-1 left-1.5 text-xs font-mono text-emerald-500">96×96</span>
+                <div class="w-14 h-14 rounded-full border-2 border-emerald-400/50 flex items-center justify-center">
+                  <div class="w-9 h-9 rounded-full bg-white shadow flex items-center justify-center">
+                    <div class="w-6 h-6 rounded-full" style="background:#2F855A;"></div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-center text-[var(--muted-foreground)]">
+                Visual dot (<code class="font-mono">38px</code>) inside <code class="font-mono">96×96px</code> transparent raycast hit box.
+              </p>
+            </div>
+            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1 text-xs">
+              <div class="font-semibold mb-1">Updated SafeArea Z-Order (Back &rarr; Front)</div>
+              <ol class="list-decimal pl-4 space-y-0.5 text-[var(--muted-foreground)] font-mono">
+                <li>HotspotLayer &amp; Inline Pop-ups</li>
+                <li>ScanOverlay (4-Corner Reticle)</li>
+                <li>ActiveHud (Top Help + FAB Stack)</li>
+                <li>Expandable FAB Modals (Cond / Parts / Zoom)</li>
+                <li>Collapsible Status + Playback + Save Bar</li>
+                <li>Bottom App Tab Bar (AR | Quiz | Progress)</li>
+                <li>Full-Screen Flows (Collection / Compare / Quiz / Help)</li>
+                <li>System Dialogs &amp; Celebration Overlays</li>
+                <li>Status Toasts (Top/Floating)</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Brainstorm Component Gallery -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h3 class="text-sm font-bold">UI_BRAINSTORM Component Primitives</h3>
+        <div id="prefab-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <div id="copy-toast" class="fixed bottom-4 right-4 z-50 hidden px-3 py-2 rounded-lg text-xs font-semibold shadow-lg border border-[var(--border)] bg-[var(--card)]">
+      Copied to clipboard
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TOKENS, DATA & SCREEN SPECS (UI_BRAINSTORM.md + WCAG AA-Normal)
+    // =========================================================================
+    const TOKENS = {
+      hudSurface: { r: 16, g: 28, b: 22, a: 204 / 255, hex: '#101C16', alphaLabel: '80%', role: 'Base HUD glass & bottom bar' },
+      hudSurfaceElevated: { r: 24, g: 42, b: 33, a: 232 / 255, hex: '#182A21', alphaLabel: '91%', role: 'Elevated sheets, FABs & callouts' },
+      hudInk: { r: 244, g: 250, b: 245, a: 1, hex: '#F4FAF5', role: 'Primary HUD text & icons' },
+      hudMuted: { r: 168, g: 194, b: 177, a: 1, hex: '#A8C2B1', role: 'Subtitles, timers & ticks' },
+      emeraldHudText: { r: 74, g: 222, b: 128, a: 1, hex: '#4ADE80', role: 'AA-Normal HUD accent text (6.58:1)' },
+      emeraldCta: { r: 27, g: 133, b: 88, a: 1, hex: '#1B8558', role: 'AA-Normal filled primary CTA (4.55:1)' },
+      fabCondTint: { r: 23, g: 58, b: 49, a: 0.94, hex: '#173A31', alphaLabel: '94%', role: 'Conditions FAB expanded surface' },
+      fabPartsTint: { r: 26, g: 48, b: 38, a: 0.94, hex: '#1A3026', alphaLabel: '94%', role: 'Parts FAB expanded surface' },
+      modalCanvas: { r: 238, g: 244, b: 239, a: 1, hex: '#EEF4EF', role: 'Full-screen flow canvas' },
+      modalSurface: { r: 255, g: 255, b: 255, a: 1, hex: '#FFFFFF', role: 'Cards & quiz options' },
+      modalBorder: { r: 213, g: 227, b: 216, a: 1, hex: '#D5E3D8', role: 'Card borders & inactive slots' },
+      modalInk: { r: 19, g: 34, b: 25, a: 1, hex: '#132219', role: 'Primary reading ink' },
+      modalMuted: { r: 76, g: 99, b: 85, a: 1, hex: '#4C6355', role: 'Secondary reading ink' },
+      emerald: { r: 34, g: 160, b: 107, a: 1, hex: '#22A06B', role: 'Healthy growth & Series A bar' },
+      emeraldDark: { r: 22, g: 107, b: 71, a: 1, hex: '#166B47', role: 'Pressed state & tint ink' },
+      emeraldTint: { r: 220, g: 252, b: 231, a: 1, hex: '#DCFCE7', role: 'Healthy badge & correct answer' },
+      waterAccent: { r: 14, g: 165, b: 233, a: 1, hex: '#0EA5E9', role: 'Water slider & icon' },
+      waterDark: { r: 3, g: 105, b: 161, a: 1, hex: '#0369A1', role: 'Water chip ink' },
+      lightAccent: { r: 245, g: 158, b: 11, a: 1, hex: '#F59E0B', role: 'Light slider & warning accent' },
+      lightDark: { r: 180, g: 83, b: 9, a: 1, hex: '#B45309', role: 'Warning & stunted amber ink' },
+      quizAccent: { r: 99, g: 102, b: 241, a: 1, hex: '#6366F1', role: 'Quiz CTA & progress bar' },
+      quizDark: { r: 67, g: 56, b: 202, a: 1, hex: '#4338CA', role: 'Quiz score & badge ink' },
+      compareTeal: { r: 13, g: 148, b: 136, a: 1, hex: '#0D9488', role: 'Series B comparison bar' },
+      compareTealDark: { r: 17, g: 94, b: 89, a: 1, hex: '#115E59', role: 'AA-Normal Series B badge ink' },
+      dangerDark: { r: 185, g: 28, b: 28, a: 1, hex: '#B91C1C', role: 'AA-Normal danger ink' },
+      healthHealthy: { r: 34, g: 160, b: 107, a: 1, hex: '#22A06B', role: 'Collection health: Adequate' },
+      healthEtiolated: { r: 212, g: 184, b: 74, a: 1, hex: '#D4B84A', role: 'Collection health: No Light' },
+      healthStunted: { r: 217, g: 119, b: 6, a: 1, hex: '#D97706', role: 'Collection health: Excess Water' },
+      healthDormant: { r: 156, g: 163, b: 175, a: 1, hex: '#9CA3AF', role: 'Collection health: No Water' },
+      pinSeedCoat: { r: 183, g: 121, b: 31, a: 1, hex: '#B7791F', role: 'Pin 1: Seed coat' },
+      pinRadicle: { r: 192, g: 86, b: 33, a: 1, hex: '#C05621', role: 'Pin 2: Radicle / Primary root' },
+      pinLateral: { r: 128, g: 90, b: 213, a: 1, hex: '#805AD5', role: 'Pin 3: Lateral roots' },
+      pinHypocotyl: { r: 43, g: 108, b: 176, a: 1, hex: '#2B6CB0', role: 'Pin 4: Hypocotyl' },
+      pinCotyledons: { r: 47, g: 133, b: 90, a: 1, hex: '#2F855A', role: 'Pin 5: Cotyledons' }
+    };
+
+    const ALL_COMBOS = [
+      { id: 'Adequate_Adequate', water: 'Adequate', light: 'Adequate', label: 'Adequate Water · Adequate Light', health: '#22A06B', healthText: 'Thriving Sprout', day: 5, progress: 100, root: 35.2, stem: 56.7, open: 100, leafColor: '#85A64B', leafLabel: 'Green' },
+      { id: 'Adequate_NoLight', water: 'Adequate', light: 'NoLight', label: 'Adequate Water · No Light', health: '#D4B84A', healthText: 'Etiolated (Pale & Tall)', day: 5, progress: 100, root: 35.2, stem: 73.7, open: 40, leafColor: '#F4E8AB', leafLabel: 'Pale Yellow' },
+      { id: 'Excess_Adequate', water: 'Excess', light: 'Adequate', label: 'Excess Water · Adequate Light', health: '#D97706', healthText: 'Stunted Root Only', day: 5, progress: 50, root: 18.0, stem: 0, open: 0, leafColor: '#CBD5E1', leafLabel: 'Not Developed' },
+      { id: 'Excess_NoLight', water: 'Excess', light: 'NoLight', label: 'Excess Water · No Light', health: '#D97706', healthText: 'Stunted Root Only', day: 5, progress: 50, root: 18.0, stem: 0, open: 0, leafColor: '#CBD5E1', leafLabel: 'Not Developed' },
+      { id: 'NoWater_Adequate', water: 'NoWater', light: 'Adequate', label: 'No Water · Adequate Light', health: '#9CA3AF', healthText: 'Dormant Seed', day: 5, progress: 0, root: 0, stem: 0, open: 0, leafColor: '#CBD5E1', leafLabel: 'Not Developed' },
+      { id: 'NoWater_NoLight', water: 'NoWater', light: 'NoLight', label: 'No Water · No Light', health: '#9CA3AF', healthText: 'Dormant Seed', day: 5, progress: 0, root: 0, stem: 0, open: 0, leafColor: '#CBD5E1', leafLabel: 'Not Developed' }
+    ];
+
+    const HOTSPOTS = [
+      { id: 'SeedCoat', name: 'Seed coat', color: '#B7791F', x: 50, y: 58, minProgress: 0, desc: 'The protective outer layer of the seed. It absorbs water, swells, and splits open so the embryo can grow out. In dry conditions it remains intact and dormant.' },
+      { id: 'Root', name: 'Primary root', earlyName: 'Radicle', color: '#C05621', x: 48, y: 74, minProgress: 0.17, desc: 'The radicle emerges first from the seed coat and elongates into the primary root, anchoring the seedling and absorbing water.' },
+      { id: 'LateralRoots', name: 'Lateral roots', color: '#805AD5', x: 60, y: 69, minProgress: 0.36, desc: 'Side roots that branch from the primary root to increase surface area for absorbing water and dissolved minerals.' },
+      { id: 'Hypocotyl', name: 'Hypocotyl', color: '#2B6CB0', x: 46, y: 42, minProgress: 0.62, desc: 'The stem section below the cotyledons. It elongates upward; in darkness it grows 1.3× longer and paler while searching for light.' },
+      { id: 'Cotyledons', name: 'Cotyledons', color: '#2F855A', x: 48, y: 26, minProgress: 0.72, desc: 'The seed leaves storing early nutrients. Exposed to light they synthesize chlorophyll, turn green, and open fully.' }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        question: 'What does a mung bean seed need to take in first to start germinating?',
+        options: ['Water', 'Sunlight', 'Soil nutrients', 'Carbon dioxide'],
+        answer: 0,
+        explanation: 'Germination starts with seed hydration: the seed absorbs water, swells, and splits its seed coat.'
+      },
+      {
+        question: 'Which part is the first to emerge from the seed?',
+        options: ['Radicle (embryonic root)', 'Cotyledons', 'Hypocotyl', 'Lateral roots'],
+        answer: 0,
+        explanation: 'The radicle breaks through the seed coat first and grows downward to anchor the seedling.'
+      },
+      {
+        question: 'Why does Excess Water slow down and limit germination?',
+        options: [
+          'Waterlogged conditions reduce oxygen available to the seed',
+          'The seed coat becomes too hard to split',
+          'Too much water blocks sunlight from reaching the seed',
+          'Excess water makes cotyledons grow too fast'
+        ],
+        answer: 0,
+        explanation: 'Seeds require oxygen for cellular respiration; waterlogging restricts oxygen and stalls growth at root emergence.'
+      },
+      {
+        question: 'How does a seedling grown with No Light look compared with one grown in light?',
+        options: [
+          'Taller and thinner with a pale yellow stem and smaller cotyledons',
+          'Shorter with dark green leaves',
+          'Identical to a light-grown seedling',
+          'It never germinates at all'
+        ],
+        answer: 0,
+        explanation: 'Seeds can germinate in darkness using stored food, but etiolate: elongating rapidly with pale yellow cotyledons.'
+      }
+    ];
+
+    const SCREEN_SPECS = {
+      scan: {
+        title: '1. Scan',
+        badge: 'First-Run Camera',
+        summary: 'Full-screen live camera feed with a 4-corner framing guide containing a low-opacity mung bean marker preview. The prompt underneath swaps to a live detecting indicator when recognizing the card.',
+        chromePx: 290,
+        spacing: ['Top-right Help button aligned to same slot as Active AR HUD', '4-corner square framing guide centered over viewport', 'Prompt swaps in-place to "Detecting marker..." during lock'],
+        type: ['Scan Prompt: 24px SemiBold (#F4FAF5)', 'Detecting Indicator: 24px SemiBold (#4ADE80)'],
+        prefabs: ['4-Corner Framing Guide', 'Low-Opacity Marker Preview', 'Prompt / Detecting Swap', 'Top-Right Help']
+      },
+      active: {
+        title: '2. Active AR (HUD)',
+        badge: 'Camera-Style HUD',
+        summary: 'Camera-inspired AR workspace: collapsible Stage/Day/Condition strip, Playback bar, 3-control Save bar (Collection thumbnail | Center Snap | Hotspots toggle), 3 right-edge FABs, and Bottom App Tab Bar.',
+        chromePx: 620,
+        spacing: ['Collapsible status strip directly above Playback bar', 'Save bar: thumb-friendly bottom camera layout with pulsing cue on new discovery', 'Bottom Tab Bar gates Quiz until first Save (Snap) completes'],
+        type: ['Status Strip: 22px SemiBold tabular-nums', 'Save Prompt: 21px SemiBold (#4ADE80)', 'FAB Badges: 20px Bold'],
+        prefabs: ['Collapsible Status Strip', 'Playback Bar', 'Camera Save Bar (3-btn)', '3 Right-Edge FABs', 'Bottom App Tab Bar']
+      },
+      conditions: {
+        title: '3. Environment Conditions',
+        badge: 'FAB-Expanded Modal',
+        summary: 'Expands seamlessly from the Conditions FAB sharing its background hue (or lighter shade) and closes when tapping the FAB again. Discrete snapping sliders show biological effects and a Day 0 reset notice.',
+        chromePx: 650,
+        spacing: ['Shares FAB surface tint (#173A31 @ 94%) for visual continuity', 'Discrete snap stops: Water (3 levels) & Light (2 levels)', 'No already-snapped markers inside sliders (keeps experimentation unbiased)'],
+        type: ['Slider Title: 26px Bold', 'Biological Effect: 22px Regular (#A8C2B1)', 'Reset Notice: 21px (#F59E0B)'],
+        prefabs: ['FAB-Expanded Panel', 'Discrete Snap Slider (Water)', 'Discrete Snap Slider (Light)']
+      },
+      parts: {
+        title: '4. Parts & Inline Callout',
+        badge: 'Collection + Diegetic',
+        summary: 'Hotspots remain clickable regardless of discovery state, opening a fixed-width scrollable pop-up next to the pin. Tapping the Parts FAB expands the 5-slot Part Collection modal (empty vs. filled slots).',
+        chromePx: 640,
+        spacing: ['Fixed-width scrollable callout anchored beside selected pin', '5-slot collection: dashed empty slots vs. filled description cards', 'Parts FAB notification badge updates live (X/5) + checkmark at 5/5'],
+        type: ['Callout Title: 26px Bold', 'Scrollable Body: 22px Regular', 'Slot Name: 23px SemiBold'],
+        prefabs: ['Inline Scrollable Callout', 'Parts FAB (Badge X/5)', '5-Slot Part Collection']
+      },
+      zoom: {
+        title: '5. Zoom Slider',
+        badge: 'Transformable FAB',
+        summary: 'Pressing the Zoom FAB once transforms it into the draggable thumb along a vertical 1.0×–3.0× slider for quick one-handed inspection. Pressing the FAB again collapses it.',
+        chromePx: 620,
+        spacing: ['1-tap expansion converts FAB directly into vertical slider thumb', '1.0× to 3.0× continuous scale with live readout', '1-handed right-thumb vertical drag ergonomics'],
+        type: ['Zoom Readout: 22px Bold tabular-nums'],
+        prefabs: ['Transformable Zoom FAB', 'Vertical 1.0×–3.0× Track']
+      },
+      collection: {
+        title: '6. Conditions Collection',
+        badge: 'Gallery Flow (X/6)',
+        summary: 'Gallery-style collection displaying X/6 progress with locked/empty slots. Saved cards show condition tags and a plant icon shaded by plant health. Selecting 2 unlocks top-right Compare.',
+        chromePx: 1920,
+        spacing: ['Empty state prompts user to collect a condition (no empty plant card)', 'Select any 2 cards to enable top-right Compare button', 'Delete / Clear guarded by confirmation dialog'],
+        type: ['Header: 36px Bold (#132219)', 'Progress X/6: 22px SemiBold (#4C6355)', 'Tags: 22px SemiBold'],
+        prefabs: ['X/6 Slot Grid', 'Health-Shaded Plant Icon', '2-Select Compare Gate', 'Empty Prompt Card']
+      },
+      compare: {
+        title: '7. Comparison',
+        badge: 'Side-by-Side',
+        summary: 'Clean, focused side-by-side comparison of 2 selected conditions using paired horizontal bars, cotyledon leaf color swatches, and a takeaway conclusion (summary cards & disclaimer omitted per brainstorm).',
+        chromePx: 1920,
+        spacing: ['Back button returns directly to Conditions Collection', '4 paired metric bars scaled to pair maximum', 'Leaf color swatch + takeaway conclusion card'],
+        type: ['Metric Label: 24px SemiBold', 'Values: 22px tabular-nums', 'Conclusion: 24px Regular'],
+        prefabs: ['Paired Metric Bars', 'Leaf Color Swatch', 'Takeaway Card']
+      },
+      quiz: {
+        title: '8. Quiz',
+        badge: 'Duolingo-Style',
+        summary: 'Opened from the Bottom Tab Bar (unlocked after first Save). Duolingo-style question flow with progress bar, instant explanations, mid-quiz exit confirm, and a star/badge summary with last & best scores.',
+        chromePx: 1920,
+        spacing: ['Exit button mid-session triggers confirmation dialog', 'Instant bottom explanation banner + Continue button', 'Summary calculates star rating from correct answers + time taken'],
+        type: ['Question: 28px Bold', 'Options: 24px SemiBold', 'Summary Metrics: tabular-nums'],
+        prefabs: ['Segmented Progress Bar', '4-Option Cards', 'Star/Badge Summary', 'Best Score Tracker']
+      },
+      progress: {
+        title: '9. Overall Progress & Badge',
+        badge: 'Milestones',
+        summary: 'Unified milestone dashboard tracking Quiz Badge/Best Score, Parts (X/5), and Conditions (X/6), with individual or reset-all controls (confirmation-guarded) and Celebration Dialog.',
+        chromePx: 1920,
+        spacing: ['3 milestone pillars in single scannable view', 'Per-pillar Reset & Reset All guarded by confirmation dialog', 'Celebration Dialog triggers on Quiz badge, 5/5 Parts, or 6/6 Conditions'],
+        type: ['Pillar Title: 26px Bold', 'Milestone Count: 24px Bold tabular-nums'],
+        prefabs: ['3-Pillar Progress Cards', 'Reset Controls', 'Badge Celebration Dialog']
+      },
+      help: {
+        title: '10. Help',
+        badge: 'Accordion Guide',
+        summary: 'Top-left Close/Back button, reference mung bean marker preview, and step-by-step instructions where each step pairs an illustrative SVG figure with an expandable <details> accordion.',
+        chromePx: 1920,
+        spacing: ['Top-left Back/Close button (consistent modal exit)', 'Reference marker card preview at top', 'Expandable <details> accordions prevent walls of text for teens'],
+        type: ['Step Summary: 24px SemiBold', 'Accordion Body: 22px Regular'],
+        prefabs: ['Top-Left Back', 'Marker Reference Card', 'Figure + <details> Accordion']
+      },
+      system: {
+        title: '11. System & Edge States',
+        badge: 'Error & Permission',
+        summary: 'Covers first-run camera permission prompt, detailed Settings-path popup on denial (quits on "I understand"), unsupported AR device popup (quits on "I understand"), and centered Tracking Lost framing prompt.',
+        chromePx: 620,
+        spacing: ['Tracking Lost centers warning inside 4-corner guide & locks controls', 'Permission Denied gives exact Settings path before closing', 'Routine "I understand" dismisses without spawning redundant toast'],
+        type: ['Dialog Title: 30px Bold', 'Settings Path Steps: 22px Regular'],
+        prefabs: ['Centered Tracking Prompt', 'Permission Request Modal', 'Settings Guide Modal', 'Unsupported Exit Modal']
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'wireframes',
+      mode: 'styled',
+      screen: 'active',
+      camera: 'classroom',
+      // Simulation state
+      playing: false,
+      progress: 1.0,
+      speed: 1,
+      water: 'Adequate',
+      light: 'Adequate',
+      // HUD UI state
+      statusCollapsed: false,
+      hotspotsVisible: true,
+      selectedPin: 'Cotyledons',
+      partsModalOpen: true,
+      zoomExpanded: false,
+      zoomLevel: 1.4,
+      scanDetecting: false,
+      // Progression & Unlock Gate
+      savedIds: ['Adequate_Adequate', 'Adequate_NoLight'],
+      selectedCompareIds: ['Adequate_Adequate', 'Adequate_NoLight'],
+      exploredParts: new Set(['SeedCoat', 'Cotyledons']),
+      // Quiz state
+      quizIndex: 0,
+      quizSelected: 0,
+      quizCorrect: 1,
+      quizStartMs: Date.now(),
+      quizShowSummary: false,
+      quizLastStats: { correct: 4, total: 4, seconds: 28, score: 940, stars: 3 },
+      quizBestScore: 940,
+      quizBadgeEarned: true,
+      // Overlays
+      confirmDialog: null, // { title, message, confirmLabel, onConfirm }
+      celebrationDialog: null, // { title, subtitle }
+      pendingPartsCelebration: false,
+      condSnapshot: null,
+      toastText: '',
+      systemSubState: 'trackingLost', // 'trackingLost' | 'permRequest' | 'permDenied' | 'unsupported' | 'appExited'
+      helpMarkerExpanded: true
+    };
+
+    let playRaf = null;
+    let lastTick = 0;
+    let toastTimer = null;
+
+    // =========================================================================
+    // 3. HELPERS (WCAG Math, Biology, Toasts)
+    // =========================================================================
+    function srgbToLinear(c) {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    function luminance(rgb) {
+      return 0.2126 * srgbToLinear(rgb.r) + 0.7152 * srgbToLinear(rgb.g) + 0.0722 * srgbToLinear(rgb.b);
+    }
+    function blendOver(fg, bg, alpha) {
+      return {
+        r: Math.round(fg.r * alpha + bg.r * (1 - alpha)),
+        g: Math.round(fg.g * alpha + bg.g * (1 - alpha)),
+        b: Math.round(fg.b * alpha + bg.b * (1 - alpha))
+      };
+    }
+    function contrastRatio(c1, c2) {
+      const l1 = luminance(c1);
+      const l2 = luminance(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function wcagBadge(ratio) {
+      if (ratio >= 7) return { label: 'AAA', bg: '#DCFCE7', fg: '#166B47' };
+      if (ratio >= 4.5) return { label: 'AA Normal', bg: '#DCFCE7', fg: '#166B47' };
+      if (ratio >= 3.0) return { label: 'AA Large', bg: '#FEF3C7', fg: '#B45309' };
+      return { label: 'Fail <3:1', bg: '#FEE2E2', fg: '#B91C1C' };
+    }
+
+    function currentComboId() {
+      return `${state.water}_${state.light}`;
+    }
+
+    function getBiologyMetrics() {
+      const t = state.progress * 30;
+      const r = state.water === 'NoWater' ? 0 : state.water === 'Excess' ? 0.5 : 1.0;
+      const cap = state.water === 'NoWater' ? 0 : state.water === 'Excess' ? 0.6 : 1.0;
+      const growth = Math.min(cap, (t * r) / 30);
+      const day = Math.min(4, Math.floor(state.progress * 4 + 0.0001));
+      const elapsed = Math.round(t);
+
+      let stageTitle = 'Seed Hydration';
+      let stageDesc = 'The seed absorbs water, swells, and softens its protective seed coat.';
+      if (state.water === 'NoWater') {
+        stageTitle = 'Seed at Rest';
+        stageDesc = 'Without water, the dry seed stays dormant and cannot begin germination.';
+      } else if (growth >= 0.66) {
+        stageTitle = 'Sprout Formation';
+        stageDesc = state.light === 'NoLight'
+          ? 'In darkness, the hypocotyl stretches taller while cotyledons stay pale yellow and partially closed.'
+          : 'The hypocotyl lifts upward and the cotyledons open into green young seed leaves.';
+      } else if (growth >= 0.33) {
+        stageTitle = 'Root Development';
+        stageDesc = 'The primary root lengthens and lateral roots branch out to absorb water and minerals.';
+      } else if (growth >= 0.16) {
+        stageTitle = 'Radicle Emergence';
+        stageDesc = 'The embryonic root (radicle) breaks through the seed coat and grows downward.';
+      }
+
+      return { t, growth, day, elapsed, stageTitle, stageDesc };
+    }
+
+    function showActionToast(msg) {
+      state.toastText = msg;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        state.toastText = '';
+        if (state.activeTab === 'wireframes') renderPhone();
+      }, 2100);
+    }
+
+    function canSaveCurrent() {
+      return state.progress >= 0.999 && !state.savedIds.includes(currentComboId());
+    }
+
+    function collectionUnlocked() {
+      return state.savedIds.length > 0;
+    }
+
+    function maybeFlushPartsCelebration() {
+      if (state.pendingPartsCelebration && state.selectedPin === null) {
+        state.pendingPartsCelebration = false;
+        state.celebrationDialog = {
+          title: 'All 5 Parts Explored!',
+          subtitle: 'You discovered every anatomical part of the mung bean seedling.'
+        };
+      }
+    }
+
+    // =========================================================================
+    // 4. INLINE SVG ICONS & DYNAMIC SEEDLING
+    // =========================================================================
+    function iconSvg(name, size = 14, color = 'currentColor') {
+      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"`;
+      switch (name) {
+        case 'leaf': return `<svg ${s}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
+        case 'compare': return `<svg ${s}><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="8" width="7" height="12" rx="1.5"/></svg>`;
+        case 'quiz': return `<svg ${s}><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`;
+        case 'help': return `<svg ${s}><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+        case 'play': return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><polygon points="6,4 20,12 6,20"/></svg>`;
+        case 'pause': return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+        case 'reset': return `<svg ${s}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
+        case 'camera': return `<svg ${s}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+        case 'gallery': return `<svg ${s}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+        case 'eye': return `<svg ${s}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+        case 'eyeOff': return `<svg ${s}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>`;
+        case 'water': return `<svg ${s}><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+        case 'waterOff': return `<svg ${s}><path d="M12 2.69l5.66 5.66a8 8 0 0 1-1.27 9.88"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+        case 'waterExcess': return `<svg ${s}><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>`;
+        case 'sun': return `<svg ${s}><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+        case 'moon': return `<svg ${s}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+        case 'hotspot': return `<svg ${s}><circle cx="12" cy="12" r="3" fill="${color}"/><circle cx="12" cy="12" r="8"/></svg>`;
+        case 'zoom': return `<svg ${s}><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+        case 'sliders': return `<svg ${s}><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>`;
+        case 'trophy': return `<svg ${s}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
+        case 'star': return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" stroke="${color}" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        case 'lock': return `<svg ${s}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+        case 'trash': return `<svg ${s}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`;
+        case 'back': return `<svg ${s}><polyline points="15 18 9 12 15 6"/></svg>`;
+        case 'close': return `<svg ${s}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+        case 'check': return `<svg ${s}><polyline points="20 6 9 17 4 12"/></svg>`;
+        case 'warn': return `<svg ${s}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+        case 'chevron': return `<svg ${s}><polyline points="6 9 12 15 18 9"/></svg>`;
+        default: return '';
+      }
+    }
+
+    function renderSeedlingSvg(metrics, wf) {
+      const g = metrics.growth;
+      const noLight = state.light === 'NoLight';
+      const zoom = 0.72 + (state.zoomLevel - 1) * 0.25;
+      const rootLen = g > 0.12 ? Math.min(1, (g - 0.12) / 0.55) * 44 : 0;
+      const latAlpha = g > 0.32 ? Math.min(1, (g - 0.32) / 0.45) : 0;
+      const stemBase = g > 0.5 ? Math.min(1, (g - 0.5) / 0.5) : 0;
+      const stemLen = stemBase * (noLight ? 72 : 55);
+      const leafExpand = g > 0.68 ? Math.min(1, (g - 0.68) / 0.32) : 0;
+      const leafAngle = leafExpand * (noLight ? 24 : 58);
+      const leafColor = wf ? 'none' : (noLight ? '#F4E8AB' : '#85A64B');
+      const stemColor = wf ? 'none' : (noLight ? '#F6F0C8' : '#E7EED8');
+      const strokeColor = wf ? '#64748B' : '#3F5A45';
+      const seedY = 148;
+      const stemTopY = seedY - stemLen;
+
+      return `
+        <svg id="ar-seedling-svg" viewBox="0 0 200 220" class="w-52 h-56 transition-transform duration-150" style="transform: scale(${zoom});">
+          <ellipse cx="100" cy="154" rx="52" ry="11" fill="${wf ? 'none' : 'rgba(16,28,22,0.35)'}" stroke="${wf ? '#94A3B8' : 'rgba(255,255,255,0.22)'}" stroke-dasharray="${wf ? '4 3' : 'none'}" />
+          ${rootLen > 0 ? `<path d="M 100 ${seedY + 4} Q 96 ${seedY + 4 + rootLen * 0.5} 102 ${seedY + 4 + rootLen}" fill="none" stroke="${wf ? '#64748B' : '#E8DCC8'}" stroke-width="${wf ? 2 : 4.5}" stroke-linecap="round" />` : ''}
+          ${latAlpha > 0 ? `<g opacity="${latAlpha}"><path d="M 99 ${seedY + 14} Q 112 ${seedY + 18} ${100 + 22 * latAlpha} ${seedY + 26}" fill="none" stroke="${wf ? '#64748B' : '#DFD3BE'}" stroke-width="2" stroke-linecap="round"/><path d="M 99 ${seedY + 22} Q 86 ${seedY + 26} ${100 - 19 * latAlpha} ${seedY + 34}" fill="none" stroke="${wf ? '#64748B' : '#DFD3BE'}" stroke-width="2" stroke-linecap="round"/></g>` : ''}
+          ${stemLen > 0 ? `<path d="M 100 ${seedY - 2} Q 95 ${(seedY + stemTopY) / 2} 100 ${stemTopY}" fill="none" stroke="${wf ? '#64748B' : stemColor}" stroke-width="${wf ? 2 : 6}" stroke-linecap="round" />` : ''}
+          ${leafExpand > 0 ? `<g transform="translate(100, ${stemTopY})"><ellipse cx="-14" cy="-4" rx="${15 * (0.4 + 0.6 * leafExpand)}" ry="${7 * (0.5 + 0.5 * leafExpand)}" transform="rotate(${-leafAngle})" fill="${leafColor}" stroke="${strokeColor}" stroke-width="1.5" /><ellipse cx="14" cy="-4" rx="${15 * (0.4 + 0.6 * leafExpand)}" ry="${7 * (0.5 + 0.5 * leafExpand)}" transform="rotate(${leafAngle})" fill="${leafColor}" stroke="${strokeColor}" stroke-width="1.5" /></g>` : ''}
+          <g transform="translate(100, ${seedY})"><ellipse cx="0" cy="0" rx="${12 + g * 2}" ry="${9 + g * 1.5}" fill="${wf ? 'none' : '#557A46'}" stroke="${wf ? '#475569' : '#2D4225'}" stroke-width="1.8" /></g>
+        </svg>`;
+    }
+
+    // =========================================================================
+    // 5. PHONE SCREEN RENDERER (11 SCREENS + OVERLAYS)
+    // =========================================================================
+    function cameraBg(wf) {
+      if (wf) return 'background: #F8FAFC; color: #0F172A;';
+      if (state.camera === 'bright') return 'background: radial-gradient(circle at 50% 42%, #F3F4F6 0%, #D1D5DB 60%, #9CA3AF 100%);';
+      if (state.camera === 'dark') return 'background: radial-gradient(circle at 50% 42%, #29322C 0%, #161D19 65%, #0D120F 100%);';
+      return 'background: radial-gradient(circle at 50% 42%, #6E7F73 0%, #46544A 65%, #2D3730 100%);';
+    }
+
+    function glassCss(wf, elevated = false, customBg = null) {
+      if (wf) return `background:${elevated ? '#F1F5F9' : '#FFFFFF'}; border:1.5px ${elevated ? 'solid' : 'dashed'} #64748B; color:#0F172A;`;
+      const bg = customBg || (elevated ? 'rgba(24,42,33,0.91)' : 'rgba(16,28,22,0.82)');
+      return `background:${bg}; border:1px solid rgba(255,255,255,0.16); color:#F4FAF5; backdrop-filter:blur(8px);`;
+    }
+
+    function renderBottomTabBar(wf, activeTab) {
+      const unlocked = collectionUnlocked();
+      const bg = wf ? 'background:#FFFFFF;border-top:1.5px solid #475569;color:#0F172A;' : 'background:rgba(16,28,22,0.94);border-top:1px solid rgba(255,255,255,0.14);color:#F4FAF5;';
+      const items = [
+        { id: 'active', label: 'AR Lab', icon: 'leaf', locked: false },
+        { id: 'quiz', label: 'Quiz', icon: 'quiz', locked: !unlocked },
+        { id: 'progress', label: 'Progress', icon: 'trophy', locked: false }
+      ];
+      return `
+        <div class="relative z-30 grid grid-cols-3 px-2 py-1.5" style="${bg}">
+          ${items.map(it => {
+            const isAct = activeTab === it.id;
+            const col = it.locked ? (wf ? '#94A3B8' : '#64748B') : (isAct ? (wf ? '#0F172A' : '#4ADE80') : (wf ? '#475569' : '#A8C2B1'));
+            return `
+              <button data-nav="${it.locked ? 'locked-quiz' : it.id}" class="flex flex-col items-center justify-center gap-0.5 py-0.5 rounded-lg text-xs ${isAct ? 'font-bold' : 'font-medium'}" style="color:${col};">
+                <span class="flex items-center gap-1">${iconSvg(it.icon, 13, 'currentColor')}${it.locked ? iconSvg('lock', 10, 'currentColor') : ''}</span>
+                <span>${it.label}</span>
+              </button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderFramingReticle(wf, labelHtml, showMarkerGhost = false) {
+      const c = wf ? '#334155' : '#22A06B';
+      return `
+        <div class="flex flex-col items-center justify-center gap-2.5">
+          <div class="w-36 h-36 relative flex items-center justify-center">
+            <div class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] rounded-tl-xl" style="border-color:${c};"></div>
+            <div class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] rounded-tr-xl" style="border-color:${c};"></div>
+            <div class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] rounded-bl-xl" style="border-color:${c};"></div>
+            <div class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] rounded-br-xl" style="border-color:${c};"></div>
+            ${showMarkerGhost ? `
+              <div class="w-24 h-24 rounded-xl border border-dashed flex flex-col items-center justify-center gap-1 opacity-35" style="border-color:${wf ? '#475569' : '#F4FAF5'}; background:${wf ? '#E2E8F0' : 'rgba(255,255,255,0.12)'};">
+                ${iconSvg('leaf', 26, wf ? '#334155' : '#F4FAF5')}
+                <span class="text-xs font-mono">Marker</span>
+              </div>
+            ` : ''}
+          </div>
+          ${labelHtml}
+        </div>`;
+    }
+
+    function renderPhone() {
+      const phone = document.getElementById('phone-frame');
+      const wf = state.mode === 'wireframe';
+      const s = state.screen;
+      let html = '';
+
+      if (s === 'collection') html = renderCollectionScreen(wf);
+      else if (s === 'compare') html = renderCompareScreen(wf);
+      else if (s === 'quiz') html = renderQuizScreen(wf);
+      else if (s === 'progress') html = renderProgressScreen(wf);
+      else if (s === 'help') html = renderHelpScreen(wf);
+      else html = renderArWorkspace(wf);
+
+      // Global Overlays: Toast, Confirmation Dialog, Celebration Dialog
+      if (state.toastText) {
+        html += `
+          <div class="pointer-events-none absolute top-14 inset-x-0 z-50 flex justify-center px-4">
+            <span class="px-3 py-1.5 rounded-full text-xs font-semibold shadow-lg" style="${wf ? 'background:#0F172A;color:#FFFFFF;' : 'background:#166B47;color:#FFFFFF;border:1px solid rgba(255,255,255,0.2);'}">${state.toastText}</span>
+          </div>`;
+      }
+      if (state.confirmDialog) html += renderConfirmModal(wf, state.confirmDialog);
+      if (state.celebrationDialog) html += renderCelebrationModal(wf, state.celebrationDialog);
+
+      phone.innerHTML = `<div class="relative w-full h-full flex flex-col overflow-hidden">${html}</div>`;
+      bindPhoneEvents();
+    }
+
+    function renderWaterGlyph(wf, level) {
+      const wFill = wf
+        ? (level === 'NoWater' ? 'none' : level === 'Adequate' ? '#CBD5E1' : '#334155')
+        : (level === 'NoWater' ? 'none' : level === 'Adequate' ? 'rgba(56,189,248,0.45)' : '#38BDF8');
+      const wStroke = wf
+        ? (level === 'NoWater' ? '#94A3B8' : '#334155')
+        : (level === 'NoWater' ? '#94A3B8' : '#38BDF8');
+      const wTitle = `Water: ${level === 'NoWater' ? 'No Water' : level}`;
+      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${wFill}" stroke="${wStroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" title="${wTitle}"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+    }
+
+    function renderLightGlyph(wf, level) {
+      const lFill = wf
+        ? (level === 'NoLight' ? 'none' : '#334155')
+        : (level === 'NoLight' ? 'none' : '#FBBF24');
+      const lStroke = wf
+        ? (level === 'NoLight' ? '#64748B' : '#0F172A')
+        : (level === 'NoLight' ? '#64748B' : '#FDE68A');
+      const lTitle = `Light: ${level === 'NoLight' ? 'No Light' : 'Adequate'}`;
+      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${lStroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" title="${lTitle}"><circle cx="12" cy="12" r="4.2" fill="${lFill}"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+    }
+
+    function renderConditionIcons(wf) {
+      return `<span class="inline-flex items-center gap-1.5 shrink-0">${renderWaterGlyph(wf, state.water)}${renderLightGlyph(wf, state.light)}</span>`;
+    }
+
+    function renderArWorkspace(wf) {
+      const s = state.screen;
+      const metrics = getBiologyMetrics();
+      const isScan = s === 'scan';
+      const isLost = s === 'system' && state.systemSubState === 'trackingLost';
+      const isSysModal = s === 'system' && state.systemSubState !== 'trackingLost';
+      const showCondModal = s === 'conditions';
+      const showPartsModal = s === 'parts' && state.partsModalOpen;
+      const showZoomSlider = s === 'zoom' || state.zoomExpanded;
+      const savable = canSaveCurrent();
+      const colUnlocked = collectionUnlocked();
+      const latestCombo = ALL_COMBOS.find(c => c.id === state.savedIds[state.savedIds.length - 1]);
+      const mutedCol = wf ? '#475569' : '#A8C2B1';
+      const emeraldLink = wf ? '#0F172A' : '#4ADE80';
+
+      let out = `<div class="relative flex-1 flex flex-col justify-between p-2.5 overflow-hidden" style="${cameraBg(wf)}">`;
+
+      if (wf) {
+        out += `<div class="pointer-events-none absolute inset-2 border border-dashed border-sky-400/70 rounded-2xl z-0"></div>`;
+      }
+
+      // Top Bar (Persistent Top-Right Help on Scan & AR)
+      out += `
+        <div class="relative z-30 flex items-center justify-between gap-2">
+          ${isScan ? `<span></span>` : `
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5" style="${glassCss(wf, false)}">
+              <span class="w-2 h-2 rounded-full" style="background:${isLost ? '#F59E0B' : (wf ? '#334155' : '#4ADE80')};"></span>
+              <span>${isLost ? 'Marker not detected' : 'Marker detected'}</span>
+            </span>
+          `}
+          <button data-action="open-help" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="${glassCss(wf, true)}" title="Help">
+            ${iconSvg('help', 15, 'currentColor')}
+          </button>
+        </div>`;
+
+      // Center Area: Scan Reticle OR 3D Seedling + Hotspots + Right FAB Stack
+      if (isScan) {
+        const promptHtml = state.scanDetecting
+          ? `<span class="px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5" style="${glassCss(wf, true)}"><span class="w-2 h-2 rounded-full ar-pulse" style="background:#4ADE80;"></span> Detecting mung bean marker...</span>`
+          : `<span class="px-3 py-1 rounded-full text-xs font-medium text-center" style="${glassCss(wf, false)}">Point camera at mung bean marker card</span>`;
+
+        out += `
+          <div class="relative z-20 flex-1 flex items-center justify-center">
+            ${renderFramingReticle(wf, promptHtml, true)}
+          </div>`;
+      } else {
+        // 3D Seedling
+        out += `
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10" style="padding-bottom:68px;">
+            ${renderSeedlingSvg(metrics, wf)}
+          </div>`;
+
+        // Tracking Lost centered framing guide
+        if (isLost) {
+          out += `
+            <div class="relative z-30 flex-1 flex items-center justify-center pointer-events-none">
+              ${renderFramingReticle(wf, `<span class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-lg" style="background:#FEF3C7;color:#B45309;border:1px solid #F59E0B;">${iconSvg('warn', 14, '#B45309')} Marker lost — align card to resume</span>`, false)}
+            </div>`;
+        } else {
+          // Hotspot Pins & Inline Scrollable Callout
+          if (state.hotspotsVisible) {
+            out += `<div class="absolute inset-0 z-20 pointer-events-none">`;
+            HOTSPOTS.forEach(pin => {
+              if (metrics.growth < pin.minProgress) return;
+              const isSel = state.selectedPin === pin.id;
+              const isFound = state.exploredParts.has(pin.id);
+              const label = (pin.id === 'Root' && metrics.t < 10) ? pin.earlyName : pin.name;
+              out += `
+                <button data-pin="${pin.id}" class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center" style="left:${pin.x}%;top:${pin.y - 6}%;">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center ${wf ? 'border border-dashed border-slate-500' : ''}">
+                    <span class="w-4 h-4 rounded-full bg-white shadow flex items-center justify-center" style="transform:scale(${isSel ? 1.25 : 1});border:1.5px solid ${isFound ? '#166B47' : '#475569'};">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background:${wf ? '#334155' : pin.color};"></span>
+                    </span>
+                  </span>
+                </button>`;
+              if (isSel) {
+                const popTop = Math.min(44, Math.max(12, pin.y - 14));
+                out += `
+                  <div class="pointer-events-auto absolute left-3 w-48 rounded-xl p-2 shadow-xl space-y-1" style="top:${popTop}%; ${glassCss(wf, true)}">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-bold truncate" style="color:${wf ? '#0F172A' : '#4ADE80'};">${label}</span>
+                      <button data-action="close-pin" class="p-0.5">${iconSvg('close', 11, mutedCol)}</button>
+                    </div>
+                    <div class="max-h-16 overflow-y-auto ar-scroll text-xs leading-snug pr-1" style="color:${wf ? '#334155' : '#F4FAF5'};">
+                      ${pin.desc}
+                    </div>
+                  </div>`;
+              }
+            });
+            out += `</div>`;
+          }
+
+          // Right-Edge FAB Stack (+ Expandable Modals)
+          if (showPartsModal) {
+            out += `<div data-action="dismiss-parts-modal" class="absolute inset-0 z-20 cursor-default"></div>`;
+          }
+          out += `
+            <div class="relative z-30 flex-1 flex items-center justify-end pointer-events-none">
+              <div class="flex items-center gap-2 pointer-events-auto">
+                ${showCondModal ? renderConditionsFabModal(wf) : ''}
+                ${showPartsModal ? renderPartsFabModal(wf) : ''}
+
+                <div class="flex flex-col items-center gap-2">
+                  <!-- Parts FAB with badge -->
+                  <button data-action="toggle-parts-modal" class="relative w-10 h-10 rounded-full flex items-center justify-center shadow-lg ${!wf && state.exploredParts.size === 0 ? 'ar-fab-pulse' : ''}" style="${showPartsModal && !wf ? 'background:#1A3026;border:1.5px solid #4ADE80;color:#4ADE80;' : glassCss(wf, true)}" title="Parts Collection">
+                    ${iconSvg('hotspot', 16, 'currentColor')}
+                    <span class="absolute -top-1 -right-1 px-1 min-w-[18px] h-4 rounded-full text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.exploredParts.size === 5 ? '#1B8558' : (wf ? '#334155' : '#0EA5E9')};color:#FFFFFF;">
+                      ${state.exploredParts.size === 5 ? '✓' : state.exploredParts.size}
+                    </span>
+                  </button>
+
+                  <!-- Zoom FAB (expands in place between Parts and Environment Conditions) -->
+                  ${showZoomSlider ? renderZoomFabSlider(wf) : `
+                    <button data-action="toggle-zoom-fab" class="w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="${glassCss(wf, true)}" title="Zoom">
+                      ${iconSvg('zoom', 16, 'currentColor')}
+                    </button>
+                  `}
+
+                  <!-- Environment Conditions FAB -->
+                  <button data-action="toggle-cond-modal" class="w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="${showCondModal && !wf ? 'background:#173A31;border:1.5px solid #4ADE80;color:#4ADE80;' : glassCss(wf, true, wf ? null : 'rgba(23,58,49,0.92)')}" title="Environment Conditions">
+                    ${iconSvg('sliders', 16, 'currentColor')}
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // Bottom Stack: Collapsible Stage Details -> Playback Bar -> Camera Save Bar
+        out += `<div class="relative z-30 space-y-1.5 ${isLost ? 'opacity-40 pointer-events-none' : ''}">`;
+
+        // Collapsible Stage Details Panel (Collapsed: Day + Shaded Condition Icons | Expanded: Day + Stage Name + Icons + Description)
+        out += `
+          <button data-action="toggle-status-strip" class="w-full text-left rounded-xl px-2.5 py-1.5 space-y-1" style="${glassCss(wf, false)}">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold truncate ar-tabular">${state.statusCollapsed ? `Day ${metrics.day}` : `Day ${metrics.day} · ${metrics.stageTitle}`}</span>
+                ${renderConditionIcons(wf)}
+              </div>
+              <span class="shrink-0 transition-transform" style="transform:rotate(${state.statusCollapsed ? '180deg' : '0deg'});color:${mutedCol};">${iconSvg('chevron', 13, 'currentColor')}</span>
+            </div>
+            ${!state.statusCollapsed ? `<p class="text-xs leading-snug" style="color:${mutedCol};">${metrics.stageDesc}</p>` : ''}
+          </button>`;
+
+        // Playback Bar + Camera Save Bar
+        out += `
+          <div class="rounded-2xl p-2 space-y-1.5" style="${glassCss(wf, false)}">
+            <!-- Playback Bar (Day 0-4 Notches, No Time Indicator) -->
+            <div class="flex items-center gap-1.5">
+              <button data-action="toggle-play" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="${wf ? 'background:#E2E8F0;color:#0F172A;' : 'background:#1B8558;color:#FFFFFF;'}">
+                ${iconSvg(state.playing ? 'pause' : 'play', 11, 'currentColor')}
+              </button>
+              <button data-action="restart-exp" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="${glassCss(wf, true)}" title="Restart">
+                ${iconSvg('reset', 12, 'currentColor')}
+              </button>
+              <div class="flex-1 flex flex-col gap-0.5 min-w-0">
+                <input id="ar-timeline-scrubber" type="range" min="0" max="1" step="0.01" value="${state.progress}" class="w-full h-1.5 accent-emerald-500 cursor-pointer" />
+                <div class="flex justify-between px-1 text-xs leading-none ar-tabular" style="color:${mutedCol};">
+                  ${[0, 1, 2, 3, 4].map(d => `<span class="flex flex-col items-center"><span class="w-px h-1 mb-0.5" style="background:${mutedCol};"></span><span>${d}</span></span>`).join('')}
+                </div>
+              </div>
+              <button data-action="cycle-speed" class="px-1.5 py-0.5 rounded text-xs font-bold ar-tabular shrink-0" style="${glassCss(wf, true)}">${state.speed}&times;</button>
+            </div>
+
+            ${savable ? `<div class="text-center text-xs font-semibold" style="color:${emeraldLink};">New condition ready! Tap Save to collect.</div>` : ''}
+
+            <!-- Camera-Style 3-Control Save Bar (Collection & Pins clustered closer to center Save) -->
+            <div class="flex items-center justify-center gap-4 pt-0.5">
+              <!-- Side 1: Conditions Collection Thumbnail -->
+              <button data-action="open-collection" class="h-9 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold" style="${!colUnlocked ? 'opacity:0.45;' : ''} ${glassCss(wf, true)}">
+                ${latestCombo ? `<span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${wf ? '#334155' : latestCombo.health};"></span>` : iconSvg('gallery', 13, 'currentColor')}
+                <span class="ar-tabular">${colUnlocked ? `${state.savedIds.length}/6` : 'Locked'}</span>
+              </button>
+
+              <!-- Center: Camera Shutter Save Button -->
+              <button data-action="snap-save" class="w-11 h-11 rounded-full flex items-center justify-center border-2 transition ${savable && !wf ? 'ar-fab-pulse' : ''}" style="${savable ? (wf ? 'background:#0F172A;color:#FFF;border-color:#475569;' : 'background:#1B8558;color:#FFF;border-color:#DCFCE7;') : 'background:rgba(148,163,184,0.28);color:#94A3B8;border-color:rgba(148,163,184,0.4);'}" title="Save (Snap) Condition">
+                ${iconSvg('camera', 17, 'currentColor')}
+              </button>
+
+              <!-- Side 2: View/Hide Hotspots -->
+              <button data-action="toggle-hotspots" class="h-9 px-2.5 rounded-xl flex items-center gap-1 text-xs font-semibold" style="${glassCss(wf, true)}">
+                ${iconSvg(state.hotspotsVisible ? 'eye' : 'eyeOff', 13, 'currentColor')}
+                <span>Pins</span>
+              </button>
+            </div>
+          </div>`;
+
+        out += `</div>`;
+      }
+
+      if (isSysModal) {
+        out += renderSystemPopups(wf);
+      }
+
+      out += `</div>`;
+      if (!isScan) out += renderBottomTabBar(wf, 'active');
+      return out;
+    }
+
+    function renderConditionsFabModal(wf) {
+      const waterSteps = ['NoWater', 'Adequate', 'Excess'];
+      const lightSteps = ['NoLight', 'Adequate'];
+      const wIdx = waterSteps.indexOf(state.water);
+      const lIdx = lightSteps.indexOf(state.light);
+      const wPct = wIdx * 50;
+      const lPct = lIdx * 100;
+      const railCol = wf ? '#CBD5E1' : 'rgba(255,255,255,0.22)';
+      const wFillCol = wf ? '#334155' : '#38BDF8';
+      const lFillCol = wf ? '#334155' : '#FBBF24';
+      const thumbBase = wf
+        ? 'background:#FFFFFF;border:2px solid #0F172A;color:#0F172A;'
+        : 'background:#101C16;border:1.5px solid rgba(255,255,255,0.45);';
+
+      return `
+        <div class="w-56 rounded-2xl p-2.5 space-y-2.5 shadow-2xl" style="${glassCss(wf, true, wf ? null : 'rgba(23,58,49,0.96)')}">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold">Conditions</div>
+            <div class="text-xs font-medium" style="color:${wf ? '#475569' : '#FDE68A'};">Changing resets timeline to Day 0.</div>
+          </div>
+
+          <!-- Water Notched Icon-Thumb Slider -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold">
+              <span style="color:${wf ? '#0F172A' : '#38BDF8'};">Water:</span>
+              <span>${state.water === 'NoWater' ? 'None' : state.water}</span>
+            </div>
+            <div id="cond-water-track" class="relative h-7 flex items-center cursor-pointer touch-none mx-1">
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:${railCol};">
+                <div class="h-full rounded-full" style="width:${wPct}%;background:${wFillCol};"></div>
+              </div>
+              ${[0, 50, 100].map(p => `<span class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-3 rounded-full" style="left:${p}%;background:${railCol};"></span>`).join('')}
+              <div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full flex items-center justify-center shadow" style="left:${wPct}%; ${thumbBase}">
+                ${renderWaterGlyph(wf, state.water)}
+              </div>
+            </div>
+          </div>
+
+          <!-- Light Notched Icon-Thumb Slider -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold">
+              <span style="color:${wf ? '#0F172A' : '#FBBF24'};">Light:</span>
+              <span>${state.light === 'NoLight' ? 'No Light' : 'Adequate'}</span>
+            </div>
+            <div id="cond-light-track" class="relative h-7 flex items-center cursor-pointer touch-none mx-1">
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:${railCol};">
+                <div class="h-full rounded-full" style="width:${lPct}%;background:${lFillCol};"></div>
+              </div>
+              ${[0, 100].map(p => `<span class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-3 rounded-full" style="left:${p}%;background:${railCol};"></span>`).join('')}
+              <div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full flex items-center justify-center shadow" style="left:${lPct}%; ${thumbBase}">
+                ${renderLightGlyph(wf, state.light)}
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-0.5 flex gap-2">
+            <button data-action="cancel-cond-modal" class="flex-1 py-1.5 rounded-full text-xs font-semibold" style="${wf ? 'background:#FFFFFF;border:1px solid #475569;color:#0F172A;' : 'background:rgba(255,255,255,0.12);color:#F4FAF5;'}">Cancel</button>
+            <button data-action="toggle-cond-modal" class="flex-1 py-1.5 rounded-full text-xs font-semibold" style="${wf ? 'background:#0F172A;color:#FFFFFF;' : 'background:#1B8558;color:#FFFFFF;'}">Done</button>
+          </div>
+        </div>`;
+    }
+
+    function renderPartsFabModal(wf) {
+      return `
+        <div class="w-56 max-h-60 overflow-y-auto ar-scroll rounded-2xl p-2.5 space-y-1.5 shadow-2xl" style="${glassCss(wf, true, wf ? null : 'rgba(26,48,38,0.96)')}">
+          <div class="text-xs font-bold">Parts (${state.exploredParts.size}/5)</div>
+          ${HOTSPOTS.map(p => {
+            const found = state.exploredParts.has(p.id);
+            return found ? `
+              <div class="rounded-xl p-1.5 space-y-0.5" style="background:${wf ? '#FFFFFF' : 'rgba(255,255,255,0.08)'};border:1px solid ${wf ? '#64748B' : 'rgba(255,255,255,0.14)'};">
+                <div class="flex items-center gap-1.5 text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full" style="background:${wf ? '#334155' : p.color};"></span>
+                  <span>${p.name}</span>
+                </div>
+                <p class="text-xs leading-tight line-clamp-2" style="color:${wf ? '#475569' : '#A8C2B1'};">${p.desc}</p>
+              </div>` : `
+              <div class="rounded-xl p-2 border border-dashed text-xs flex items-center justify-between" style="border-color:${wf ? '#94A3B8' : 'rgba(255,255,255,0.22)'};color:${wf ? '#64748B' : '#A8C2B1'};">
+                <span>Undiscovered Part</span>
+                <span>Tap pin</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderZoomFabSlider(wf) {
+      const norm = Math.max(0, Math.min(1, (state.zoomLevel - 1) / 2));
+      const topPx = Math.round((1 - norm) * 104);
+      const railBg = wf ? '#CBD5E1' : 'rgba(255,255,255,0.22)';
+      const fillBg = wf ? '#334155' : '#4ADE80';
+      const thumbStyle = wf
+        ? 'background:#E2E8F0;border:2px solid #0F172A;color:#0F172A;'
+        : 'background:#1B8558;border:2px solid #DCFCE7;color:#FFFFFF;';
+      return `
+        <div id="zoom-inplace-track" class="relative w-10 h-36 rounded-full shadow-2xl touch-none cursor-pointer" style="${glassCss(wf, true)}" title="Drag vertically to zoom · Tap icon to close">
+          <!-- End-cap ticks (3.0x top / 1.0x bottom) -->
+          <span class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 w-3 h-0.5 rounded-full" style="background:${railBg};"></span>
+          <span class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 w-3 h-0.5 rounded-full" style="background:${railBg};"></span>
+
+          <!-- Vertical Rail & Active Fill -->
+          <div class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-5 bottom-5 w-1.5 rounded-full overflow-hidden" style="background:${railBg};">
+            <div id="zoom-inplace-fill" class="absolute bottom-0 inset-x-0 rounded-full" style="height:${Math.round(norm * 100)}%;background:${fillBg};"></div>
+          </div>
+
+          <!-- Draggable [ 🔍 ] Thumb + Live Readout -->
+          <div id="zoom-inplace-thumb" class="absolute left-0 w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="top:${topPx}px; ${thumbStyle}">
+            ${iconSvg('zoom', 15, 'currentColor')}
+            <span id="zoom-inplace-badge" class="pointer-events-none absolute right-12 px-2 py-0.5 rounded-full text-xs font-bold ar-tabular whitespace-nowrap shadow" style="${glassCss(wf, true)}">${state.zoomLevel.toFixed(1)}&times;</span>
+          </div>
+        </div>`;
+    }
+
+    function renderCollectionScreen(wf) {
+      const canvasBg = wf ? '#F8FAFC' : '#EEF4EF';
+      const ink = wf ? '#0F172A' : '#132219';
+      const muted = wf ? '#475569' : '#4C6355';
+      const border = wf ? '#64748B' : '#D5E3D8';
+      const savedSet = new Set(state.savedIds);
+      const canCompare = state.selectedCompareIds.length === 2;
+
+      return `
+        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
+          <div class="px-3 py-2.5 flex items-center justify-between border-b" style="border-color:${border};">
+            <div class="flex items-center gap-2">
+              <button data-action="go-ar" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
+              <div>
+                <div class="text-sm font-bold leading-tight">Conditions Collection</div>
+                <div class="text-xs ar-tabular" style="color:${muted};">${state.savedIds.length}/6 collected · Pick 2 to compare</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              ${state.savedIds.length > 0 ? `<button data-action="ask-clear-collection" class="p-1.5 rounded-lg" style="color:${wf ? '#0F172A' : '#B91C1C'};" title="Clear All">${iconSvg('trash', 14, 'currentColor')}</button>` : ''}
+              <button data-action="open-compare" class="px-2.5 py-1 rounded-full text-xs font-semibold ${canCompare ? '' : 'opacity-40 pointer-events-none'}" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#1B8558;color:#FFF;'}">Compare</button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2">
+            ${state.savedIds.length === 0 ? `
+              <div class="rounded-2xl p-4 text-center space-y-2" style="background:#FFFFFF;border:1.5px dashed ${border};">
+                <div class="text-sm font-bold">No Conditions Collected Yet</div>
+                <p class="text-xs" style="color:${muted};">Finish growing a mung bean in AR and tap the camera Save button to collect your first condition.</p>
+                <button data-action="go-ar" class="px-4 py-1.5 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;color:#0F172A;' : 'background:#1B8558;color:#FFF;'}">Back to AR Lab</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-2">
+                ${ALL_COMBOS.map(c => {
+                  const isSaved = savedSet.has(c.id);
+                  const isSel = state.selectedCompareIds.includes(c.id);
+                  if (!isSaved) {
+                    return `
+                      <div class="rounded-2xl p-2.5 border border-dashed flex flex-col items-center justify-center text-center gap-1 min-h-[86px]" style="border-color:${border};color:${muted};">
+                        ${iconSvg('lock', 14, 'currentColor')}
+                        <span class="text-xs font-medium">Locked Slot</span>
+                      </div>`;
+                  }
+                  return `
+                    <div class="relative rounded-2xl p-2.5 space-y-1.5 transition" style="background:#FFFFFF;border:${isSel ? `2px solid ${wf ? '#0F172A' : '#1B8558'}` : `1px solid ${border}`};">
+                      <button data-toggle-card="${c.id}" class="w-full text-left space-y-1">
+                        <div class="flex items-center justify-between">
+                          <span class="w-7 h-7 rounded-xl flex items-center justify-center" style="background:${wf ? '#E2E8F0' : c.health};color:#FFFFFF;">${iconSvg('leaf', 14, wf ? '#0F172A' : '#FFFFFF')}</span>
+                          <span class="text-xs font-bold" style="color:${isSel ? (wf ? '#0F172A' : '#1B8558') : muted};">${isSel ? 'Selected' : 'Tap'}</span>
+                        </div>
+                        <div class="text-xs font-bold leading-tight">${c.water === 'NoWater' ? 'No Water' : c.water} · ${c.light === 'NoLight' ? 'No Light' : 'Light'}</div>
+                        <div class="text-xs" style="color:${muted};">${c.healthText}</div>
+                      </button>
+                      <button data-delete-card="${c.id}" class="absolute top-2 right-2 opacity-60 hover:opacity-100" title="Delete">${iconSvg('close', 12, muted)}</button>
+                    </div>`;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+        ${renderBottomTabBar(wf, 'active')}`;
+    }
+
+    function renderCompareScreen(wf) {
+      const a = ALL_COMBOS.find(c => c.id === state.selectedCompareIds[0]) || ALL_COMBOS[0];
+      const b = ALL_COMBOS.find(c => c.id === state.selectedCompareIds[1]) || ALL_COMBOS[1];
+      const canvasBg = wf ? '#F8FAFC' : '#EEF4EF';
+      const ink = wf ? '#0F172A' : '#132219';
+      const muted = wf ? '#475569' : '#4C6355';
+      const border = wf ? '#64748B' : '#D5E3D8';
+      const maxRoot = Math.max(a.root, b.root, 1);
+      const maxStem = Math.max(a.stem, b.stem, 1);
+      const rows = [
+        { label: 'Growth Progress', av: `${a.progress}%`, bv: `${b.progress}%`, ap: a.progress, bp: b.progress },
+        { label: 'Primary Root Length', av: `${a.root.toFixed(1)} mm`, bv: `${b.root.toFixed(1)} mm`, ap: (a.root / maxRoot) * 100, bp: (b.root / maxRoot) * 100 },
+        { label: 'Hypocotyl Length', av: `${a.stem.toFixed(1)} mm`, bv: `${b.stem.toFixed(1)} mm`, ap: (a.stem / maxStem) * 100, bp: (b.stem / maxStem) * 100 },
+        { label: 'Cotyledon Opening', av: `${a.open}%`, bv: `${b.open}%`, ap: a.open, bp: b.open }
+      ];
+
+      return `
+        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
+          <div class="px-3 py-2.5 flex items-center gap-2 border-b" style="border-color:${border};">
+            <button data-action="open-collection" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
+            <div class="text-sm font-bold">Comparison</div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl p-2 space-y-1" style="background:#FFFFFF;border:1px solid ${border};">
+                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full" style="background:${wf ? '#E2E8F0' : '#DCFCE7'};color:${wf ? '#0F172A' : '#166B47'};">A · ${a.water}</span>
+                <div class="flex items-center gap-1.5 text-xs" style="color:${muted};">
+                  <span class="w-3 h-3 rounded-full border border-black/20" style="background:${wf ? '#CBD5E1' : a.leafColor};"></span>
+                  <span>Leaf: ${a.leafLabel}</span>
+                </div>
+              </div>
+              <div class="rounded-xl p-2 space-y-1" style="background:#FFFFFF;border:1px solid ${border};">
+                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full" style="background:${wf ? '#E2E8F0' : '#CCFBF1'};color:${wf ? '#0F172A' : '#115E59'};">B · ${b.light === 'NoLight' ? 'No Light' : b.water}</span>
+                <div class="flex items-center gap-1.5 text-xs" style="color:${muted};">
+                  <span class="w-3 h-3 rounded-full border border-black/20" style="background:${wf ? '#CBD5E1' : b.leafColor};"></span>
+                  <span>Leaf: ${b.leafLabel}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-3 space-y-2.5" style="background:#FFFFFF;border:1px solid ${border};">
+              ${rows.map(r => `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs"><span class="font-semibold">${r.label}</span><span class="ar-tabular" style="color:${muted};">${r.av} vs ${r.bv}</span></div>
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:#E5ECE7;"><div class="h-full rounded-full" style="width:${r.ap}%;background:${wf ? '#334155' : '#22A06B'};"></div></div>
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:#E5ECE7;"><div class="h-full rounded-full" style="width:${r.bp}%;background:${wf ? '#94A3B8' : '#0D9488'};"></div></div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="rounded-2xl p-3 space-y-1" style="background:${wf ? '#FFFFFF' : '#DCFCE7'};border:1.5px solid ${wf ? '#64748B' : '#22A06B'};">
+              <div class="text-xs font-bold" style="color:${wf ? '#0F172A' : '#166B47'};">Takeaway Conclusion</div>
+              <p class="text-xs leading-snug">Comparing <strong>${a.label}</strong> against <strong>${b.label}</strong> highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderQuizScreen(wf) {
+      const canvasBg = wf ? '#F8FAFC' : '#EEF4EF';
+      const ink = wf ? '#0F172A' : '#132219';
+      const muted = wf ? '#475569' : '#4C6355';
+      const border = wf ? '#64748B' : '#D5E3D8';
+      const q = QUIZ_QUESTIONS[state.quizIndex];
+
+      let body = '';
+      if (state.quizShowSummary) {
+        const st = state.quizLastStats;
+        body = `
+          <div class="rounded-2xl p-4 text-center space-y-2" style="background:${wf ? '#FFFFFF' : '#EEF2FF'};border:1.5px solid ${wf ? '#475569' : '#6366F1'};">
+            <div class="flex justify-center gap-1">
+              ${[1, 2, 3].map(n => iconSvg('star', 22, n <= st.stars ? (wf ? '#0F172A' : '#F59E0B') : '#CBD5E1')).join('')}
+            </div>
+            <div class="text-xl font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#4338CA'};">${st.score} pts</div>
+            <div class="text-xs font-semibold" style="color:${muted};">${st.correct}/${st.total} Correct · ${st.seconds}s</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl p-2.5 text-center" style="background:#FFFFFF;border:1px solid ${border};">
+              <div class="text-xs" style="color:${muted};">Last Run</div>
+              <div class="text-sm font-bold ar-tabular">${st.score}</div>
+            </div>
+            <div class="rounded-xl p-2.5 text-center" style="background:#FFFFFF;border:1px solid ${border};">
+              <div class="text-xs" style="color:${muted};">Best Score</div>
+              <div class="text-sm font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#166B47'};">${state.quizBestScore}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button data-action="quiz-retry" class="py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;border:1px solid #334155;' : 'background:#6366F1;color:#FFF;'}">Try Again</button>
+            <button data-action="go-ar" class="py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#FFF;border:1px solid #334155;' : 'background:#1B8558;color:#FFF;'}">Back to AR</button>
+          </div>`;
+      } else {
+        const answered = state.quizSelected !== null;
+        const right = state.quizSelected === q.answer;
+        body = `
+          <div class="rounded-2xl p-3" style="background:#FFFFFF;border:1px solid ${border};">
+            <div class="text-xs font-bold leading-snug">${q.question}</div>
+          </div>
+          <div class="space-y-1.5">
+            ${q.options.map((opt, idx) => {
+              let st = `background:#FFFFFF;border:1px solid ${border};color:${ink};`;
+              if (answered && idx === q.answer) st = wf ? 'background:#E2E8F0;border:2px solid #0F172A;' : 'background:#DCFCE7;border:1.5px solid #22A06B;color:#166B47;';
+              else if (answered && idx === state.quizSelected) st = wf ? 'background:#F1F5F9;border:2px dashed #0F172A;' : 'background:#FEE2E2;border:1.5px solid #DC2626;color:#B91C1C;';
+              return `<button data-quiz-opt="${idx}" class="w-full text-left rounded-xl px-2.5 py-2 flex items-center gap-2 text-xs font-medium" style="${st}"><span class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background:#EEF4EF;">${String.fromCharCode(65 + idx)}</span><span>${opt}</span></button>`;
+            }).join('')}
+          </div>
+          ${answered ? `
+            <div class="rounded-2xl p-2.5 space-y-1" style="background:${wf ? '#FFF' : (right ? '#DCFCE7' : '#FEE2E2')};border:1px solid ${wf ? '#475569' : (right ? '#22A06B' : '#DC2626')};">
+              <div class="text-xs font-bold" style="color:${wf ? '#0F172A' : (right ? '#166B47' : '#B91C1C')};">${right ? 'Correct!' : 'Not quite'}</div>
+              <p class="text-xs leading-snug">${q.explanation}</p>
+            </div>
+            <button data-action="quiz-next" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;border:1.5px solid #334155;' : 'background:#6366F1;color:#FFF;'}">${state.quizIndex < QUIZ_QUESTIONS.length - 1 ? 'Next Question' : 'See Badge & Score'}</button>
+          ` : ''}`;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
+          <div class="px-3 py-2.5 space-y-2 border-b" style="border-color:${border};">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold">Mung Bean Quiz</span>
+              <button data-action="${state.quizShowSummary ? 'go-ar' : 'ask-exit-quiz'}" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('close', 13, ink)}</button>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background:${border};">
+              <div class="h-full rounded-full transition-all" style="width:${((state.quizIndex + (state.quizShowSummary ? 1 : 0.4)) / QUIZ_QUESTIONS.length) * 100}%;background:${wf ? '#334155' : '#6366F1'};"></div>
+            </div>
+          </div>
+          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">${body}</div>
+        </div>
+        ${renderBottomTabBar(wf, 'quiz')}`;
+    }
+
+    function renderProgressScreen(wf) {
+      const canvasBg = wf ? '#F8FAFC' : '#EEF4EF';
+      const ink = wf ? '#0F172A' : '#132219';
+      const muted = wf ? '#475569' : '#4C6355';
+      const border = wf ? '#64748B' : '#D5E3D8';
+
+      const pillars = [
+        { id: 'conditions', title: 'Conditions Collected', val: `${state.savedIds.length} / 6`, pct: (state.savedIds.length / 6) * 100, color: '#1B8558' },
+        { id: 'parts', title: 'Plant Parts Explored', val: `${state.exploredParts.size} / 5`, pct: (state.exploredParts.size / 5) * 100, color: '#0EA5E9' },
+        { id: 'quiz', title: 'Quiz Mastery', val: state.quizBadgeEarned ? `Badge · Best ${state.quizBestScore}` : 'Not Completed', pct: state.quizBadgeEarned ? 100 : 0, color: '#6366F1' }
+      ];
+
+      return `
+        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
+          <div class="px-3 py-2.5 flex items-center justify-between border-b" style="border-color:${border};">
+            <div class="text-sm font-bold">Overall Progress</div>
+            <button data-action="preview-celebration" class="px-2.5 py-1 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;' : 'background:#FEF3C7;color:#B45309;'}">Test Celebration</button>
+          </div>
+          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
+            ${pillars.map(p => `
+              <div class="rounded-2xl p-3 space-y-2" style="background:#FFFFFF;border:1px solid ${border};">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold">${p.title}</span>
+                  <span class="text-xs font-bold ar-tabular" style="color:${wf ? ink : p.color};">${p.val}</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden" style="background:#E5ECE7;">
+                  <div class="h-full rounded-full" style="width:${p.pct}%;background:${wf ? '#334155' : p.color};"></div>
+                </div>
+                <div class="flex justify-end">
+                  <button data-reset-pillar="${p.id}" class="text-xs font-semibold" style="color:${wf ? ink : '#B91C1C'};">Reset ${p.id}</button>
+                </div>
+              </div>
+            `).join('')}
+            <button data-reset-pillar="all" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;border:1px solid #334155;' : 'background:#FEE2E2;color:#B91C1C;'}">Reset All Progress</button>
+          </div>
+        </div>
+        ${renderBottomTabBar(wf, 'progress')}`;
+    }
+
+    function renderHelpScreen(wf) {
+      const canvasBg = wf ? '#F8FAFC' : '#EEF4EF';
+      const ink = wf ? '#0F172A' : '#132219';
+      const muted = wf ? '#475569' : '#4C6355';
+      const border = wf ? '#64748B' : '#D5E3D8';
+      const steps = [
+        { title: '1. Scan the Marker Card', icon: 'camera', body: 'Point your camera at the mung bean marker card inside the 4-corner framing guide until the 3D seedling appears.' },
+        { title: '2. Explore 3D Parts & Zoom', icon: 'hotspot', body: 'Drag to rotate, pinch or drag the Zoom FAB (1.0×–3.0×), and tap hotspot pins to discover all 5 plant parts.' },
+        { title: '3. Test Conditions & Save (Snap)', icon: 'sliders', body: 'Adjust Water and Light sliders, let the bean finish growing, then tap the center Save shutter button to collect.' },
+        { title: '4. Compare & Take Quiz', icon: 'compare', body: 'Select any 2 saved conditions in Collection to compare growth metrics, then test your knowledge in Quiz.' }
+      ];
+
+      return `
+        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
+          <div class="px-3 py-2.5 flex items-center gap-2 border-b" style="border-color:${border};">
+            <button data-action="go-ar" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
+            <div class="text-sm font-bold">AR Guide &amp; Help</div>
+          </div>
+          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
+            <div class="rounded-2xl p-2.5 flex items-center gap-2.5" style="background:#FFFFFF;border:1px solid ${border};">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:#EEF4EF;border:1px solid ${border};">${iconSvg('leaf', 22, wf ? '#334155' : '#1B8558')}</div>
+              <div>
+                <div class="text-xs font-bold">Reference Marker Card</div>
+                <div class="text-xs" style="color:${muted};">Keep flat &amp; well lit for instant tracking.</div>
+              </div>
+            </div>
+            ${steps.map((st, i) => `
+              <details ${i === 0 ? 'open' : ''} class="rounded-2xl p-2.5" style="background:#FFFFFF;border:1px solid ${border};">
+                <summary class="cursor-pointer flex items-center gap-2 text-xs font-bold list-none">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="background:${wf ? '#E2E8F0' : '#DCFCE7'};color:${wf ? '#0F172A' : '#166B47'};">${iconSvg(st.icon, 13, 'currentColor')}</span>
+                  <span class="flex-1">${st.title}</span>
+                  ${iconSvg('chevron', 13, muted)}
+                </summary>
+                <p class="text-xs leading-snug mt-2 pl-8" style="color:${muted};">${st.body}</p>
+              </details>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderSystemPopups(wf) {
+      const sub = state.systemSubState;
+      if (sub === 'appExited') {
+        return `
+          <div class="absolute inset-0 z-40 flex flex-col items-center justify-center p-4 text-center gap-3" style="background:#0F172A;color:#F8FAFC;">
+            <span class="text-sm font-bold">App Closed</span>
+            <p class="text-xs text-slate-300">User tapped "I understand" on the blocking modal.</p>
+            <button data-action="reopen-system" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">Reopen Preview</button>
+          </div>`;
+      }
+      let title = 'Camera Permission Required';
+      let body = 'PlantGrowth AR needs camera access to detect the mung bean marker card and project the 3D seedling.';
+      let actions = `
+        <button data-action="sys-allow" class="flex-1 py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#1B8558;color:#FFF;'}">Allow</button>
+        <button data-action="sys-deny" class="flex-1 py-2 rounded-full text-xs font-semibold" style="background:#EEF4EF;color:#132219;">Don't Allow</button>`;
+
+      if (sub === 'permDenied') {
+        title = 'Camera Access Denied';
+        body = 'To use AR, open Settings → Apps → PlantGrowth AR → Permissions → Camera → Allow while using the app.';
+        actions = `<button data-action="sys-exit" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#B91C1C;color:#FFF;'}">I understand</button>`;
+      } else if (sub === 'unsupported') {
+        title = 'AR Not Supported';
+        body = 'This device does not support ARCore camera tracking required for PlantGrowth AR.';
+        actions = `<button data-action="sys-exit" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#B91C1C;color:#FFF;'}">I understand</button>`;
+      }
+
+      return `
+        <div class="absolute inset-0 z-40 flex items-center justify-center p-4" style="background:rgba(10,20,15,0.72);">
+          <div class="w-full rounded-2xl p-3.5 space-y-2.5 shadow-xl" style="background:#FFFFFF;color:#132219;border:1.5px solid #D5E3D8;">
+            <div class="text-sm font-bold">${title}</div>
+            <p class="text-xs leading-snug" style="color:#4C6355;">${body}</p>
+            <div class="flex gap-2 pt-1">${actions}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderConfirmModal(wf, dlg) {
+      return `
+        <div class="absolute inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(10,20,15,0.72);">
+          <div class="w-full rounded-2xl p-3.5 space-y-2.5 shadow-2xl" style="background:#FFFFFF;color:#132219;border:1.5px solid #D5E3D8;">
+            <div class="text-sm font-bold">${dlg.title}</div>
+            <p class="text-xs leading-snug" style="color:#4C6355;">${dlg.message}</p>
+            <div class="flex gap-2 pt-1">
+              <button data-action="confirm-cancel" class="flex-1 py-2 rounded-full text-xs font-semibold" style="background:#EEF4EF;color:#132219;">Cancel</button>
+              <button data-action="confirm-ok" class="flex-1 py-2 rounded-full text-xs font-semibold" style="background:#B91C1C;color:#FFFFFF;">${dlg.confirmLabel}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCelebrationModal(wf, cel) {
+      return `
+        <div class="absolute inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(10,20,15,0.76);">
+          <div class="w-full rounded-2xl p-4 text-center space-y-2.5 shadow-2xl" style="background:#FFFFFF;color:#132219;border:2px solid #22A06B;">
+            <div class="flex justify-center">${iconSvg('trophy', 28, wf ? '#0F172A' : '#F59E0B')}</div>
+            <div class="text-sm font-bold">${cel.title}</div>
+            <p class="text-xs leading-snug" style="color:#4C6355;">${cel.subtitle}</p>
+            <button data-action="close-celebration" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#1B8558;color:#FFF;'}">Awesome!</button>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 6. BIND PHONE EVENTS & SPEC INSPECTOR
+    // =========================================================================
+    function bindPhoneEvents() {
+      const scrub = document.getElementById('ar-timeline-scrubber');
+      if (scrub) scrub.addEventListener('input', e => { state.playing = false; state.progress = parseFloat(e.target.value); renderPhone(); });
+
+      const zoomTrack = document.getElementById('zoom-inplace-track');
+      if (zoomTrack) {
+        let dragging = false;
+        let moved = false;
+        let startY = 0;
+        let startOnThumb = false;
+
+        const updateFromClientY = (clientY) => {
+          const rect = zoomTrack.getBoundingClientRect();
+          const travel = Math.max(1, rect.height - 40);
+          const raw = (clientY - (rect.top + 20)) / travel;
+          const norm = 1 - Math.max(0, Math.min(1, raw));
+          state.zoomLevel = +(1 + norm * 2).toFixed(1);
+          const thumbEl = document.getElementById('zoom-inplace-thumb');
+          const fillEl = document.getElementById('zoom-inplace-fill');
+          const badgeEl = document.getElementById('zoom-inplace-badge');
+          const svgEl = document.getElementById('ar-seedling-svg');
+          if (thumbEl) thumbEl.style.top = `${Math.round((1 - norm) * travel)}px`;
+          if (fillEl) fillEl.style.height = `${Math.round(norm * 100)}%`;
+          if (badgeEl) badgeEl.textContent = `${state.zoomLevel.toFixed(1)}×`;
+          if (svgEl) svgEl.style.transform = `scale(${0.72 + (state.zoomLevel - 1) * 0.25})`;
+        };
+
+        zoomTrack.addEventListener('pointerdown', e => {
+          dragging = true;
+          moved = false;
+          startY = e.clientY;
+          startOnThumb = !!e.target.closest('#zoom-inplace-thumb');
+          if (zoomTrack.setPointerCapture) zoomTrack.setPointerCapture(e.pointerId);
+        });
+        zoomTrack.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          if (!moved && Math.abs(e.clientY - startY) > 4) moved = true;
+          if (moved) updateFromClientY(e.clientY);
+        });
+        const finishZoom = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          if (!moved && startOnThumb) {
+            state.zoomExpanded = false;
+            if (state.screen === 'zoom') state.screen = 'active';
+            renderPhone();
+            renderSpecInspector();
+            return;
+          }
+          if (!moved && !startOnThumb) updateFromClientY(e.clientY);
+          renderPhone();
+        };
+        zoomTrack.addEventListener('pointerup', finishZoom);
+        zoomTrack.addEventListener('pointercancel', finishZoom);
+      }
+
+      const bindNotchedTrack = (id, steps, getVal, setVal) => {
+        const track = document.getElementById(id);
+        if (!track) return;
+        let active = false;
+        const applyX = (clientX) => {
+          const rect = track.getBoundingClientRect();
+          const norm = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+          const idx = Math.round(norm * (steps.length - 1));
+          const next = steps[idx];
+          if (next !== getVal()) {
+            setVal(next);
+            state.playing = false;
+            state.progress = 0;
+            renderPhone();
+          }
+        };
+        track.addEventListener('pointerdown', e => {
+          active = true;
+          if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+          applyX(e.clientX);
+        });
+        track.addEventListener('pointermove', e => { if (active) applyX(e.clientX); });
+        const stop = () => { active = false; };
+        track.addEventListener('pointerup', stop);
+        track.addEventListener('pointercancel', stop);
+      };
+      bindNotchedTrack('cond-water-track', ['NoWater', 'Adequate', 'Excess'], () => state.water, v => { state.water = v; });
+      bindNotchedTrack('cond-light-track', ['NoLight', 'Adequate'], () => state.light, v => { state.light = v; });
+
+      document.querySelectorAll('[data-pin]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-pin');
+        const wasNew = !state.exploredParts.has(id);
+        state.exploredParts.add(id);
+        state.selectedPin = state.selectedPin === id ? null : id;
+        if (wasNew) {
+          showActionToast(`Part Discovered (${state.exploredParts.size}/5)`);
+          if (state.exploredParts.size === 5) {
+            state.pendingPartsCelebration = true;
+          }
+        }
+        maybeFlushPartsCelebration();
+        renderPhone();
+      }));
+
+      document.querySelectorAll('[data-toggle-card]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-toggle-card');
+        if (state.selectedCompareIds.includes(id)) state.selectedCompareIds = state.selectedCompareIds.filter(x => x !== id);
+        else if (state.selectedCompareIds.length < 2) state.selectedCompareIds.push(id);
+        else state.selectedCompareIds = [state.selectedCompareIds[1], id];
+        renderPhone();
+      }));
+
+      document.querySelectorAll('[data-delete-card]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-delete-card');
+        state.confirmDialog = {
+          title: 'Delete Saved Condition?',
+          message: 'Remove this saved experiment from your Conditions Collection?',
+          confirmLabel: 'Delete',
+          onConfirm: () => {
+            state.savedIds = state.savedIds.filter(x => x !== id);
+            state.selectedCompareIds = state.selectedCompareIds.filter(x => x !== id);
+            showActionToast('Condition Deleted');
+          }
+        };
+        renderPhone();
+      }));
+
+      document.querySelectorAll('[data-quiz-opt]').forEach(b => b.addEventListener('click', () => {
+        if (state.quizSelected !== null) return;
+        const idx = parseInt(b.getAttribute('data-quiz-opt'), 10);
+        state.quizSelected = idx;
+        if (idx === QUIZ_QUESTIONS[state.quizIndex].answer) state.quizCorrect++;
+        renderPhone();
+      }));
+
+      document.querySelectorAll('[data-reset-pillar]').forEach(b => b.addEventListener('click', () => {
+        const p = b.getAttribute('data-reset-pillar');
+        state.confirmDialog = {
+          title: `Reset ${p === 'all' ? 'All Progress' : p}?`,
+          message: 'This clears your saved milestones and cannot be undone.',
+          confirmLabel: 'Reset',
+          onConfirm: () => {
+            if (p === 'conditions' || p === 'all') { state.savedIds = []; state.selectedCompareIds = []; }
+            if (p === 'parts' || p === 'all') { state.exploredParts = new Set(); state.selectedPin = null; state.pendingPartsCelebration = false; }
+            if (p === 'quiz' || p === 'all') { state.quizBadgeEarned = false; state.quizBestScore = 0; }
+            showActionToast('Progress Reset');
+          }
+        };
+        renderPhone();
+      }));
+
+      document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+        const nav = b.getAttribute('data-nav');
+        if (nav === 'locked-quiz') { showActionToast('Save 1 condition first to unlock Quiz'); renderPhone(); return; }
+        setScreen(nav);
+      }));
+
+      document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => {
+        const act = b.getAttribute('data-action');
+        if (act === 'open-help') { setScreen('help'); return; }
+        if (act === 'go-ar') { setScreen('active'); return; }
+        if (act === 'open-collection') {
+          if (!collectionUnlocked()) { showActionToast('Save 1 condition first'); renderPhone(); return; }
+          setScreen('collection'); return;
+        }
+        if (act === 'open-compare') { setScreen('compare'); return; }
+        if (act === 'toggle-status-strip') state.statusCollapsed = !state.statusCollapsed;
+        else if (act === 'toggle-hotspots') { state.hotspotsVisible = !state.hotspotsVisible; showActionToast(state.hotspotsVisible ? 'Hotspots Visible' : 'Hotspots Hidden'); }
+        else if (act === 'toggle-parts-modal') { state.partsModalOpen = !state.partsModalOpen; state.screen = state.partsModalOpen ? 'parts' : 'active'; renderSpecInspector(); }
+        else if (act === 'dismiss-parts-modal') { state.partsModalOpen = false; if (state.screen === 'parts') state.screen = 'active'; renderSpecInspector(); }
+        else if (act === 'toggle-cond-modal') {
+          if (state.screen === 'conditions') {
+            state.condSnapshot = null;
+            state.screen = 'active';
+          } else {
+            state.condSnapshot = { water: state.water, light: state.light, progress: state.progress };
+            state.screen = 'conditions';
+          }
+          renderSpecInspector();
+        } else if (act === 'cancel-cond-modal') {
+          if (state.condSnapshot) {
+            state.water = state.condSnapshot.water;
+            state.light = state.condSnapshot.light;
+            state.progress = state.condSnapshot.progress;
+            state.playing = false;
+            state.condSnapshot = null;
+          }
+          state.screen = 'active';
+          renderSpecInspector();
+        }
+        else if (act === 'toggle-zoom-fab') { state.zoomExpanded = !state.zoomExpanded; state.screen = state.zoomExpanded ? 'zoom' : 'active'; renderSpecInspector(); }
+        else if (act === 'close-pin') { state.selectedPin = null; maybeFlushPartsCelebration(); }
+        else if (act === 'toggle-play') {
+          if (state.progress >= 0.999) state.progress = 0;
+          state.playing = !state.playing;
+          if (state.playing) startPlaybackLoop();
+        } else if (act === 'restart-exp') { state.playing = false; state.progress = 0; showActionToast('Restarted to Day 0'); }
+        else if (act === 'cycle-speed') { state.speed = state.speed === 0.5 ? 1 : state.speed === 1 ? 2 : 0.5; showActionToast(`Speed ${state.speed}×`); }
+        else if (act === 'snap-save') {
+          if (!canSaveCurrent()) { showActionToast(state.progress < 0.999 ? 'Grow to Day 5 before saving' : 'Already Collected'); renderPhone(); return; }
+          const cid = currentComboId();
+          state.savedIds.push(cid);
+          if (state.selectedCompareIds.length < 2) state.selectedCompareIds.push(cid);
+          showActionToast(`Condition Saved (${state.savedIds.length}/6)`);
+          if (state.savedIds.length === 6) {
+            state.celebrationDialog = { title: 'Collection Complete (6/6)!', subtitle: 'You explored every Water × Light combination.' };
+          }
+        } else if (act === 'ask-clear-collection') {
+          state.confirmDialog = {
+            title: 'Clear All Conditions?',
+            message: 'Remove all saved experiments from your collection?',
+            confirmLabel: 'Clear All',
+            onConfirm: () => { state.savedIds = []; state.selectedCompareIds = []; showActionToast('Collection Cleared'); }
+          };
+        } else if (act === 'ask-exit-quiz') {
+          state.confirmDialog = {
+            title: 'Leave Quiz Session?',
+            message: 'Your current quiz progress will be lost.',
+            confirmLabel: 'Exit Quiz',
+            onConfirm: () => { state.quizIndex = 0; state.quizSelected = null; state.quizCorrect = 0; setScreen('active'); }
+          };
+        } else if (act === 'quiz-next') {
+          if (state.quizIndex < QUIZ_QUESTIONS.length - 1) { state.quizIndex++; state.quizSelected = null; }
+          else {
+            const secs = Math.max(8, Math.round((Date.now() - state.quizStartMs) / 1000));
+            const score = Math.max(100, state.quizCorrect * 220 + Math.max(0, 120 - secs * 2));
+            const stars = state.quizCorrect === 4 ? 3 : state.quizCorrect >= 3 ? 2 : 1;
+            state.quizLastStats = { correct: state.quizCorrect, total: 4, seconds: secs, score, stars };
+            if (score > state.quizBestScore) state.quizBestScore = score;
+            state.quizBadgeEarned = true;
+            state.quizShowSummary = true;
+            if (state.quizCorrect === 4) state.celebrationDialog = { title: 'Quiz Mastery Badge!', subtitle: `Perfect 4/4 score (${score} pts).` };
+          }
+        } else if (act === 'quiz-retry') {
+          state.quizIndex = 0; state.quizSelected = null; state.quizCorrect = 0; state.quizStartMs = Date.now(); state.quizShowSummary = false;
+        } else if (act === 'preview-celebration') {
+          state.celebrationDialog = { title: 'Milestone Unlocked!', subtitle: 'Badge Celebration dialog triggers at Quiz mastery, 5/5 Parts, or 6/6 Conditions.' };
+        } else if (act === 'confirm-ok') {
+          const fn = state.confirmDialog && state.confirmDialog.onConfirm;
+          state.confirmDialog = null;
+          if (fn) fn();
+        } else if (act === 'confirm-cancel') { state.confirmDialog = null; }
+        else if (act === 'close-celebration') { state.celebrationDialog = null; }
+        else if (act === 'sys-allow') { setScreen('scan'); return; }
+        else if (act === 'sys-deny') { state.systemSubState = 'permDenied'; renderSpecInspector(); }
+        else if (act === 'sys-exit') { state.systemSubState = 'appExited'; }
+        else if (act === 'reopen-system') { state.systemSubState = 'permRequest'; renderSpecInspector(); }
+        renderPhone();
+      }));
+    }
+
+    function startPlaybackLoop() {
+      if (playRaf) cancelAnimationFrame(playRaf);
+      lastTick = performance.now();
+      function step(now) {
+        if (!state.playing) return;
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+        state.progress = Math.min(1, state.progress + (dt * state.speed) / 30);
+        if (state.progress >= 1) state.playing = false;
+        renderPhone();
+        if (state.playing) playRaf = requestAnimationFrame(step);
+      }
+      playRaf = requestAnimationFrame(step);
+    }
+
+    function renderSpecInspector() {
+      const spec = SCREEN_SPECS[state.screen];
+      document.getElementById('spec-title').textContent = spec.title;
+      document.getElementById('spec-badge').textContent = spec.badge;
+      document.getElementById('spec-summary').textContent = spec.summary;
+
+      const chromePct = Math.round((spec.chromePx / 1920) * 100);
+      const clearPct = 100 - chromePct;
+      document.getElementById('spec-budget-val').textContent = `${spec.chromePx} / 1920 px (${chromePct}% chrome)`;
+      document.getElementById('spec-budget-chrome').style.width = `${chromePct}%`;
+      document.getElementById('spec-chrome-label').textContent = `UI Chrome (${chromePct}%)`;
+      document.getElementById('spec-clear-label').textContent = clearPct > 0 ? `Clear AR (${clearPct}%)` : 'Full-Screen Flow';
+
+      document.getElementById('spec-spacing-list').innerHTML = spec.spacing.map(x => `<li>${x}</li>`).join('');
+      document.getElementById('spec-type-list').innerHTML = spec.type.map(x => `<li>${x}</li>`).join('');
+      document.getElementById('spec-prefabs').innerHTML = spec.prefabs.map(p =>
+        `<span class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">${p}</span>`
+      ).join('');
+
+      const extra = document.getElementById('spec-extra-controls');
+      if (state.screen === 'scan') {
+        extra.innerHTML = `
+          <div class="text-xs font-semibold">Scan State Toggle</div>
+          <button id="btn-toggle-detect" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">
+            ${state.scanDetecting ? 'Show Default Scan Prompt' : 'Simulate "Detecting marker..."'}
+          </button>`;
+        document.getElementById('btn-toggle-detect').addEventListener('click', () => {
+          state.scanDetecting = !state.scanDetecting;
+          renderSpecInspector(); renderPhone();
+        });
+      } else if (state.screen === 'system') {
+        extra.innerHTML = `
+          <div class="text-xs font-semibold">System Sub-State</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${[
+              ['trackingLost', 'Tracking Lost'],
+              ['permRequest', 'Camera Permission'],
+              ['permDenied', 'Permission Denied'],
+              ['unsupported', 'AR Unsupported']
+            ].map(([k, lbl]) => `
+              <button data-sys="${k}" class="text-left text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] ${state.systemSubState === k ? 'font-bold bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)]'}">${lbl}</button>
+            `).join('')}
+          </div>`;
+        extra.querySelectorAll('[data-sys]').forEach(b => b.addEventListener('click', () => {
+          state.systemSubState = b.getAttribute('data-sys');
+          renderSpecInspector(); renderPhone();
+        }));
+      } else {
+        extra.innerHTML = `
+          <div class="text-xs font-semibold">First-Snap Gate &amp; Quick Presets</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btn-fresh-launch" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-semibold">Simulate Fresh Launch (0/6 Locked)</button>
+            <button id="btn-ready-save" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)]">Test Savable Excess Water</button>
+          </div>`;
+        document.getElementById('btn-fresh-launch').addEventListener('click', () => {
+          state.savedIds = []; state.selectedCompareIds = []; state.exploredParts = new Set(); state.pendingPartsCelebration = false;
+          state.quizBadgeEarned = false; state.water = 'Adequate'; state.light = 'Adequate';
+          state.progress = 1.0; setScreen('active'); showActionToast('Fresh Launch: Collection & Quiz Locked');
+        });
+        document.getElementById('btn-ready-save').addEventListener('click', () => {
+          state.water = 'Excess'; state.light = 'Adequate'; state.progress = 1.0;
+          state.savedIds = state.savedIds.filter(x => x !== 'Excess_Adequate');
+          setScreen('active');
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 2 & TAB 3 RENDERERS
+    // =========================================================================
+    function renderContrastTab() {
+      const lumaPct = parseInt(document.getElementById('cam-luma-slider').value, 10);
+      document.getElementById('cam-luma-val').textContent = `${lumaPct}%`;
+      const v = Math.round((lumaPct / 100) * 255);
+      const camBg = { r: v, g: v, b: v };
+      const hudBg = blendOver(TOKENS.hudSurface, camBg, TOKENS.hudSurface.a);
+      const hudElevBg = blendOver(TOKENS.hudSurfaceElevated, camBg, TOKENS.hudSurfaceElevated.a);
+
+      const livePairs = [
+        { name: 'hudInk (#F4FAF5) on hudSurface', fg: TOKENS.hudInk, bg: hudBg, sample: 'Sprout Formation · Day 5' },
+        { name: 'hudMuted (#A8C2B1) on hudSurface', fg: TOKENS.hudMuted, bg: hudBg, sample: '0:30 · Playback Speed 1×' },
+        { name: 'emeraldHudText (#4ADE80) on hudElev', fg: TOKENS.emeraldHudText, bg: hudElevBg, sample: 'New condition! Tap Save' },
+        { name: 'white on emeraldCta (#1B8558)', fg: TOKENS.modalSurface, bg: TOKENS.emeraldCta, sample: 'Save (Snap) / Back to AR' },
+        { name: 'lightAccent (#F59E0B) on hudElev', fg: TOKENS.lightAccent, bg: hudElevBg, sample: 'Light Level Slider' },
+        { name: 'lightDark (#B45309) on warningTint', fg: TOKENS.lightDark, bg: { r: 254, g: 243, b: 199 }, sample: 'Marker lost — align card' }
+      ];
+
+      document.getElementById('wcag-live-grid').innerHTML = livePairs.map(p => {
+        const ratio = contrastRatio(p.fg, p.bg);
+        const b = wcagBadge(ratio);
+        return `
+          <div class="rounded-xl p-3 border border-[var(--border)] flex flex-col justify-between gap-2" style="background:rgb(${p.bg.r},${p.bg.g},${p.bg.b}); color:rgb(${p.fg.r},${p.fg.g},${p.fg.b});">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">${p.name}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ar-tabular shrink-0" style="background:${b.bg};color:${b.fg};">${ratio.toFixed(2)}:1 · ${b.label}</span>
+            </div>
+            <div class="text-xs opacity-95">${p.sample}</div>
+          </div>`;
+      }).join('');
+
+      const surfEl = document.getElementById('palette-surfaces');
+      if (!surfEl.dataset.built) {
+        surfEl.dataset.built = '1';
+        surfEl.innerHTML = ['hudSurface', 'hudSurfaceElevated', 'fabCondTint', 'fabPartsTint', 'emeraldHudText', 'emeraldCta', 'modalCanvas', 'modalSurface', 'modalInk', 'modalMuted']
+          .map(k => swatchCard(k, TOKENS[k])).join('');
+        document.getElementById('palette-semantics').innerHTML = ['healthHealthy', 'healthEtiolated', 'healthStunted', 'healthDormant', 'waterAccent', 'lightAccent', 'quizAccent', 'compareTealDark', 'dangerDark', 'pinSeedCoat', 'pinRadicle', 'pinLateral', 'pinHypocotyl', 'pinCotyledons']
+          .map(k => swatchCard(k, TOKENS[k])).join('');
+
+        const modalRows = [
+          { name: 'modalInk (#132219) on modalSurface (#FFFFFF)', ratio: contrastRatio(TOKENS.modalInk, TOKENS.modalSurface) },
+          { name: 'modalMuted (#4C6355) on modalSurface (#FFFFFF)', ratio: contrastRatio(TOKENS.modalMuted, TOKENS.modalSurface) },
+          { name: 'emeraldDark (#166B47) on emeraldTint (#DCFCE7)', ratio: contrastRatio(TOKENS.emeraldDark, TOKENS.emeraldTint) },
+          { name: 'compareTealDark (#115E59) on #CCFBF1', ratio: contrastRatio(TOKENS.compareTealDark, { r: 204, g: 251, b: 241 }) },
+          { name: 'dangerDark (#B91C1C) on #FEE2E2', ratio: contrastRatio(TOKENS.dangerDark, { r: 254, g: 226, b: 226 }) },
+          { name: 'quizDark (#4338CA) on #EEF2FF', ratio: contrastRatio(TOKENS.quizDark, { r: 238, g: 242, b: 255 }) }
+        ];
+        document.getElementById('wcag-modal-table').innerHTML = modalRows.map(r => {
+          const b = wcagBadge(r.ratio);
+          return `<div class="flex items-center justify-between gap-2 text-xs p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"><span class="truncate">${r.name}</span><span class="font-bold px-2 py-0.5 rounded-full ar-tabular shrink-0" style="background:${b.bg};color:${b.fg};">${r.ratio.toFixed(2)}:1 · ${b.label}</span></div>`;
+        }).join('');
+
+        const refinements = [
+          { title: '1. HUD Emerald Accent Ink', was: '#22A06B (3.45:1)', now: '#4ADE80 (6.58:1 AA)', desc: 'Applied to discovery prompt & active FAB labels over dark glass.' },
+          { title: '2. Primary Filled CTA', was: '#FFFFFF on #22A06B (3.33:1)', now: '#FFFFFF on #1B8558 (4.55:1 AA)', desc: 'Applied to camera Save shutter, Compare, and Back to AR CTAs.' },
+          { title: '3. Series B Badge Ink', was: '#0D9488 on #CCFBF1 (3.32:1)', now: '#115E59 on #CCFBF1 (6.73:1 AA)', desc: 'Applied to Comparison Experiment B pills while keeping #0D9488 bars.' },
+          { title: '4. Danger Pill & Reset Ink', was: '#DC2626 on #FEE2E2 (3.95:1)', now: '#B91C1C on #FEE2E2 (5.16:1 AA)', desc: 'Applied to Reset Progress, Delete, and Incorrect Quiz feedback.' }
+        ];
+        document.getElementById('wcag-refinements').innerHTML = refinements.map(rf => `
+          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1 font-semibold"><span>${rf.title}</span><span class="font-mono text-emerald-500">${rf.was} &rarr; ${rf.now}</span></div>
+            <p class="text-[var(--muted-foreground)]">${rf.desc}</p>
+          </div>`).join('');
+
+        document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => {
+          const hex = btn.getAttribute('data-copy');
+          if (navigator.clipboard) navigator.clipboard.writeText(hex).catch(() => {});
+          const t = document.getElementById('copy-toast');
+          t.textContent = `Copied ${hex}`;
+          t.classList.remove('hidden');
+          setTimeout(() => t.classList.add('hidden'), 1400);
+        }));
+      }
+    }
+
+    function swatchCard(name, tok) {
+      const alphaTxt = tok.alphaLabel ? ` · ${tok.alphaLabel}` : '';
+      return `
+        <button data-copy="${tok.hex}" class="text-left p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] flex items-center gap-2.5 hover:opacity-85 transition">
+          <span class="w-8 h-8 rounded-lg shrink-0 border border-black/15" style="background:${tok.hex};opacity:${tok.a ?? 1};"></span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">${name}</span>
+            <span class="block text-xs font-mono text-[var(--muted-foreground)] truncate">${tok.hex}${alphaTxt}</span>
+          </span>
+        </button>`;
+    }
+
+    function renderTokensTab() {
+      const el = document.getElementById('type-scale-list');
+      if (el.dataset.built) return;
+      el.dataset.built = '1';
+
+      const scale = [
+        { role: 'Hero Score', px: 54, sp: '18sp (28sp hero)', weight: 700, sample: '940 pts · 3 Stars', use: 'Quiz Summary badge/star & composite score' },
+        { role: 'Title', px: 44, sp: '14.7sp (22sp)', weight: 700, sample: 'Conditions Collection', use: 'Collection, Comparison, Quiz, Progress headers' },
+        { role: 'Heading', px: 34, sp: '11.3sp (17sp)', weight: 700, sample: 'Sprout Formation · Day 5', use: 'Collapsible status strip & modal dialog titles' },
+        { role: 'Body', px: 28, sp: '9.3sp (14sp)', weight: 600, sample: 'New condition ready! Tap Save.', use: 'Quiz options, Help accordions, primary CTAs' },
+        { role: 'Label', px: 24, sp: '8.0sp (12sp)', weight: 600, sample: 'Adequate Water · 1.4× Zoom', use: 'Bottom tabs, FAB badges, condition tags' },
+        { role: 'Caption', px: 21, sp: '7.0sp (12sp min)', weight: 400, sample: 'Changing conditions resets timeline to Day 0.', use: 'Slider biology hints, toast notifications' }
+      ];
+      el.innerHTML = scale.map(s => `
+        <div class="py-3 grid grid-cols-1 md:grid-cols-[180px_1fr] gap-2 items-center">
+          <div><div class="text-xs font-bold">${s.role}</div><div class="text-xs font-mono text-[var(--muted-foreground)]">${s.px}px &middot; ${s.sp}</div></div>
+          <div><div class="truncate" style="font-size:${Math.max(12, Math.round(s.px * 0.5))}px;font-weight:${s.weight};">${s.sample}</div><div class="text-xs text-[var(--muted-foreground)]">${s.use}</div></div>
+        </div>`).join('');
+
+      const spaces = [
+        { tok: 'space-1', px: 4, note: 'Tab icon-to-label & tight badge gap' },
+        { tok: 'space-2', px: 8, note: 'FAB vertical gap & save-bar button spacing' },
+        { tok: 'elementGap', px: 12, note: 'Status strip, playback bar & card gap' },
+        { tok: 'space-4', px: 16, note: 'Collection 2-column grid gutter' },
+        { tok: 'cardPadding', px: 24, note: 'HUD safe-area margins & modal card pad' }
+      ];
+      document.getElementById('spacing-ruler').innerHTML = spaces.map(sp => `
+        <div class="flex items-center gap-3 text-xs">
+          <span class="w-24 font-mono shrink-0">${sp.tok}</span>
+          <span class="w-10 font-mono text-right ar-tabular shrink-0">${sp.px}px</span>
+          <div class="h-2.5 rounded-full" style="width:${sp.px * 4}px;background:#1B8558;"></div>
+          <span class="text-[var(--muted-foreground)] truncate">${sp.note}</span>
+        </div>`).join('');
+
+      const gallery = [
+        { name: 'Camera Save Bar', note: '3-ctrl bottom bar', preview: `<div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl" style="background:#101C16;color:#FFF;"><span class="text-xs px-1.5 py-0.5 rounded bg-white/15">2/6</span><span class="w-7 h-7 rounded-full flex items-center justify-center border border-emerald-200" style="background:#1B8558;">${iconSvg('camera', 12, '#FFF')}</span><span class="text-xs px-1.5 py-0.5 rounded bg-white/15">Pins</span></div>` },
+        { name: 'Expandable FAB', note: 'Badge + tint match', preview: `<div class="relative w-9 h-9 rounded-full flex items-center justify-center text-white" style="background:#1A3026;border:1px solid #4ADE80;">${iconSvg('hotspot', 15, '#4ADE80')}<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full text-xs flex items-center justify-center bg-sky-500">2</span></div>` },
+        { name: 'Vertical Zoom Thumb', note: '1.0×–3.0×', preview: `<div class="flex items-center gap-2"><div class="w-2 h-10 rounded-full bg-white/20 flex items-center justify-center"><span class="w-4 h-4 rounded-full bg-emerald-500 border border-white"></span></div><span class="text-xs font-mono">1.4×</span></div>` },
+        { name: 'Health Collection Slot', note: 'Health-shaded leaf', preview: `<div class="px-2.5 py-1.5 rounded-xl bg-white text-slate-900 border flex items-center gap-2 text-xs"><span class="w-5 h-5 rounded-lg flex items-center justify-center" style="background:#D4B84A;">${iconSvg('leaf', 11, '#FFF')}</span><span>No Light</span></div>` },
+        { name: 'Discrete Snap Slider', note: 'Water / Light', preview: `<div class="w-28 space-y-1"><div class="flex justify-between text-xs text-sky-400"><span>None</span><span>Ok</span><span>Max</span></div><div class="h-1.5 rounded-full bg-sky-500/40 relative"><span class="w-3.5 h-3.5 rounded-full bg-sky-400 absolute -top-1 left-1/2 -translate-x-1/2"></span></div></div>` },
+        { name: 'Inline Pin Callout', note: 'Fixed scrollable', preview: `<div class="w-32 p-1.5 rounded-lg text-xs text-white" style="background:#182A21;border:1px solid rgba(255,255,255,0.2);"><div class="font-bold text-emerald-400">Cotyledons</div><div class="truncate opacity-80">Seed leaves store food...</div></div>` },
+        { name: 'Bottom App Tab Bar', note: 'AR | Quiz | Progress', preview: `<div class="flex gap-3 px-3 py-1 rounded-lg text-xs text-white" style="background:#101C16;"><span class="text-emerald-400 font-bold">AR</span><span>Quiz</span><span>Prog</span></div>` },
+        { name: 'Help Accordion', note: 'Figure + <details>', preview: `<div class="px-2.5 py-1.5 rounded-xl bg-white text-slate-900 border text-xs font-semibold flex items-center gap-1.5">${iconSvg('leaf', 12, '#1B8558')} 1. Scan Card &blacktriangledown;</div>` }
+      ];
+      document.getElementById('prefab-gallery').innerHTML = gallery.map(g => `
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold truncate">${g.name}</span><span class="text-[var(--muted-foreground)] shrink-0">${g.note}</span></div>
+          <div class="flex items-center justify-center py-1">${g.preview}</div>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // 8. STUDIO NAVIGATION & INIT
+    // =========================================================================
+    function setTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.getAttribute('data-tab') === tab;
+        b.style.background = active ? 'var(--primary)' : 'transparent';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      if (tab === 'contrast') renderContrastTab();
+      if (tab === 'tokens') renderTokensTab();
+    }
+
+    function setScreen(screen) {
+      if (screen === 'conditions' && state.screen !== 'conditions') {
+        state.condSnapshot = { water: state.water, light: state.light, progress: state.progress };
+      } else if (screen !== 'conditions') {
+        state.condSnapshot = null;
+      }
+      state.screen = screen;
+      if (screen === 'parts') state.partsModalOpen = true;
+      else if (screen !== 'parts') state.partsModalOpen = false;
+      state.zoomExpanded = (screen === 'zoom');
+      document.querySelectorAll('.screen-btn').forEach(b => {
+        const active = b.getAttribute('data-screen') === screen;
+        b.style.background = active ? 'var(--primary)' : 'transparent';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      renderPhone();
+      renderSpecInspector();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const wfBtn = document.getElementById('mode-wireframe');
+      const stBtn = document.getElementById('mode-styled');
+      wfBtn.style.background = mode === 'wireframe' ? 'var(--primary)' : 'transparent';
+      wfBtn.style.color = mode === 'wireframe' ? 'var(--primary-foreground)' : 'var(--foreground)';
+      stBtn.style.background = mode === 'styled' ? 'var(--primary)' : 'transparent';
+      stBtn.style.color = mode === 'styled' ? 'var(--primary-foreground)' : 'var(--foreground)';
+      renderPhone();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
+    document.querySelectorAll('.screen-btn').forEach(b => b.addEventListener('click', () => setScreen(b.getAttribute('data-screen'))));
+    document.getElementById('mode-wireframe').addEventListener('click', () => setMode('wireframe'));
+    document.getElementById('mode-styled').addEventListener('click', () => setMode('styled'));
+    document.getElementById('camera-select').addEventListener('change', e => { state.camera = e.target.value; renderPhone(); });
+    document.getElementById('cam-luma-slider').addEventListener('input', renderContrastTab);
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state.playing = false;
+      state.progress = 1.0;
+      state.water = 'Adequate';
+      state.light = 'Adequate';
+      state.zoomLevel = 1.4;
+      state.savedIds = ['Adequate_Adequate', 'Adequate_NoLight'];
+      state.selectedCompareIds = ['Adequate_Adequate', 'Adequate_NoLight'];
+      state.exploredParts = new Set(['SeedCoat', 'Cotyledons']);
+      state.selectedPin = 'Cotyledons';
+      state.pendingPartsCelebration = false;
+      state.confirmDialog = null;
+      state.celebrationDialog = null;
+      state.quizBestScore = 940;
+      state.quizBadgeEarned = true;
+      setScreen('active');
+    });
+
+    let demoSec = 0;
+    setInterval(() => {
+      const el = document.getElementById('live-tabular-demo');
+      if (!el || state.activeTab !== 'tokens') return;
+      demoSec = (demoSec + 1) % 31;
+      const d = Math.min(5, Math.floor((demoSec / 30) * 5));
+      const pct = String(Math.round((demoSec / 30) * 100)).padStart(2, '0');
+      el.textContent = `Day ${d} · ${pct}% · 0:${String(demoSec).padStart(2, '0')} / 0:30`;
+    }, 650);
+
+    setTab('wireframes');
+    setMode('styled');
+    setScreen('active');
+  </script>
+</body>
+</html>
