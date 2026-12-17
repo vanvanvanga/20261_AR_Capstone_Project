@@ -62,29 +62,88 @@
 
 ## 3. User journey
 
-Screens: Scan, Active AR (HUD), Environment Conditions (modal), Parts (modal), Zoom (modal) Collection, Comparison, Quiz, Help
+### Screen Map
 
-- On launch, the user is presented with the Scan screen, used to scan for the marker.
-- The Help icon is placed on the top right of the Scan screen. Pressing it opens the Help screen.
-- After marker is detected, the Active AR HUD appears on top of the scan screen.
-- The user views the AR bean model on the scan screen, explore hotspots, play back the growth, and set environment conditions.
-- After the first "save state" the user does, the Conditions Collection and Quiz buttons become available/enabled.
-- On the Active AR HUD, the user explore parts and snaps different "Conditions" of the tree to fill the collection, as well as answer all quiz questions correctly to get a badge.
+- **Core AR Views:** `Scan`, `Active AR (HUD)`
+- **Expandable FAB Modals / Controls:** `Environment Conditions`, `Parts (Part Collection)`, `Zoom`
+- **Full-Screen Flows:** `Conditions Collection`, `Comparison`, `Quiz`, `Overall Progress`, `Help`
+- **System & Feedback States:** `Camera Permission / Unsupported Device`, `Tracking Lost`, `Inline Hotspot Callout`, `Badge Celebration`, `Confirmation Dialogs & Toasts`
+
+### Core Journey Flow
+
+1. **First-Run Permission Check:** App requests camera permission on first launch (with exit pop-up on denial or unsupported hardware).
+2. **Launch & Scan:** Opens on `Scan` to frame and detect the mung bean marker; top-right `Help` opens the guide anytime.
+3. **Enter Active AR:** Marker detection overlays `Active AR (HUD)` on the live camera feed with the 3D seedling.
+4. **Experiment Loop:** User manipulates the 3D bean (rotate, pan, zoom), plays/scrubs growth, taps hotspots to collect parts, and adjusts Water/Light in `Environment Conditions`.
+5. **First Snap (Unlock Gate):** Finishing a growth run and tapping **Save (Snap)** stores the condition snapshot and unlocks `Conditions Collection` and `Quiz`.
+6. **Collect, Compare & Master:** User snaps Water × Light runs (`6/6`), compares any 2 in `Comparison`, discovers all `5/5` parts, completes Duolingo-style `Quiz` sessions for stars/badges, and manages milestones in `Overall Progress`.
 
 ## 4. Screen description
 
-- The Scan screen has:
-  - A top right "Help" button, which opens the Help screen.
-- The HUD has:
-  - The AR bean model projected on top of the marker. User can rotate, pan, etc. the model. Hotspots appear as the model goes through stages of growth.
-  - A 2-button bar ("Save bar") at the bottom, like that of a camera app. The "Save" button in the middle (like a camera "snap" button) saves the current conditions to the Conditions Collection screen, and becomes available if the bean in the current condition has finished growing and the current condition has not been explored before. Next to one side of the Save button is the Conditions Collection button, which has a thumbnail preview of the most recently snapped state (or an icon if that is not possible), like that of a camera app's button to open the photo gallery. Next to the other side is the View/Hide hotspots button.
-  - Above the Save bar is the Playback bar. It has a seekable timeline of the plant's growth, Autoplay button, Restart button, Playback speed button. Interacting with this bar affects the AR bean model.
-  - A "Parts" button, being a floating action button. Pressing this opens the "Part Collection" modal, which shows how many parts of the bean has been explored, their descriptions. The button icon has a small number which shows how many parts have been explored and whether all parts have been explored by a small number, like a typical app icon's notification indicator.
-  - A "Zoom" button, also a floating action button. Pressing this opens the "Zoom" modal, which allows users to control the model zoom level more quickly.
-  - An "Environment Conditions" buttons, also a floating action button. Pressing this opens the "Environment Conditions" modal, which allows the user to set the water and light condition.
-- On the Environment Conditions modal: Each of these should be a slider, with the slided icon on the slider indicating what's being changed (water or light), and "snap" to pre-defined levels, (e.g. for water: no water, adequate, excessive).
+### 1. Scan
 
-- The Conditions Collection screen: Has a list of saved "conditions", and a "Compare" button on top right. Selecting 2 conditions enables the Compare button, which opens the Comparison screen, which compares those 2 conditions. The Comparison screen has a go back button that goes back to the previous Conditions Collection screen. The Conditions Collection screen has a go back button that goes back to the Snap screen.
+- **UI Elements:** Full-screen camera feed; 4-corner square framing guide with a low-opacity target marker preview inside; short prompt underneath that swaps to a detecting indicator while recognizing a marker; top-right `Help` button.
+- **Transition:** Auto-transitions to `Active AR (HUD)` on marker detection.
 
-- The Help screen:
-  - List what to do, step by step, with an illustrative figure for each. Each step's description is enclosed in an accordion/"details" component.
+### 2. Active AR (HUD)
+
+- **AR Viewport:** 3D mung bean anchored to marker with rotate/pan/zoom gestures and stage-based hotspot pins (clickable regardless of discovered state).
+- **Top Chrome:** Top-right `Help` button (same position as `Scan`).
+- **Collapsible Status Strip (above Playback Bar):** Displays current `Stage`, `Day`, and `Condition`; collapsible.
+- **Playback Bar (above Save Bar):** Seekable growth timeline, `Play/Pause` (Autoplay), `Restart`, and `Playback Speed` toggle; directly drives the 3D growth state.
+- **Camera-Style Save Bar (bottom, 3 controls):**
+  - **Center — `Save` (Snap):** Camera-shutter-style button enabled only when the current condition has finished growing and has not yet been saved; greyed out when disabled; pulses with a short prompt when a new savable condition is discovered; confirms saves with a toast.
+  - **Side 1 — `Conditions Collection`:** Gallery-style button showing a thumbnail of the latest snapped state (or fallback icon); unlocked after the first save.
+  - **Side 2 — `View/Hide Hotspots`:** Toggles hotspot pin visibility on the 3D model.
+- **Bottom Tab Bar:** Switches between top-level app screens, hosting `Quiz` (unlocked after first save) and `Overall Progress`.
+- **Floating Action Buttons (FABs):**
+  - **`Parts`:** Shows an icon notification badge with explored count (e.g., `2/5`) and completion indicator; opens `Parts (Part Collection)` modal.
+  - **`Zoom`:** Expands into a vertical `1.0×–3.0×` zoom slider.
+  - **`Environment Conditions`:** Expands into the `Environment Conditions` modal.
+- **Onboarding Attention Cues:** Subtle pulsing animations on buttons draw initial attention without a blocking tutorial.
+
+### 3. Environment Conditions (Modal)
+
+- **Behavior & Styling:** Expands from the `Environment Conditions` FAB sharing its background color (or a lighter shade) and closes when tapping the FAB again.
+- **Controls:** Discrete snapping sliders for **Water** (`No Water`, `Adequate`, `Excessive`) and **Light** (`No Light`, `Adequate`), each with a sliding thumb icon showing the active parameter.
+- **Feedback:** Displays a short biological effect per level and a reset-to-Day-0 notice when changing conditions; does not mark already-snapped combinations.
+
+### 4. Parts (Part Collection Modal) & Inline Hotspot Callout
+
+- **Inline Hotspot Callout:** All hotspots remain clickable regardless of discovery state; tapping a pin opens a pop-up next to the hotspot showing the part description inside a fixed-width scrollable container (or a short summary if the description is long).
+- **`Parts` Modal:** Lists all 5 parts (`Seed coat`, `Radicle / Primary root`, `Lateral roots`, `Hypocotyl`, `Cotyledons`) using empty slots for undiscovered parts and filled slots with descriptions for discovered parts; toggles closed via the `Parts` FAB.
+
+### 5. Zoom (Expandable FAB Slider)
+
+- **Controls & Behavior:** Pressing the `Zoom` FAB once transforms it into the draggable thumb on a vertical `1.0×–3.0×` slider; pressing the FAB again collapses it back to a button.
+
+### 6. Conditions Collection
+
+- **UI Elements:** `X/6` collection progress with locked/empty slots; saved snapshot cards displaying condition tags and a plant icon shaded by plant health color; empty collection prompts the user to collect a new condition (no "empty plant" card state).
+- **Actions:** Top-right `Compare` button (enabled when 2 items are selected); delete/clear saved items with confirmation; `Back` returns to `Active AR (HUD)`.
+
+### 7. Comparison
+
+- **UI Elements:** Side-by-side comparison of 2 selected conditions using paired metric bars (`Growth Progress`, `Primary Root Length`, `Hypocotyl Length`, `Cotyledon Opening`), cotyledon leaf color swatches, and a takeaway conclusion (omits separate summary cards and simulation disclaimer).
+- **Navigation:** `Back` returns to `Conditions Collection`.
+
+### 8. Quiz
+
+- **Flow:** Opened from the `Quiz` button on the bottom tab bar; follows a Duolingo-style session structure with progress bar, 4-option questions, instant answer explanations, and mid-quiz exit confirmation.
+- **Summary View:** Displays a top badge/star rating based on accuracy and completion time, alongside last-attempt metrics (time, correct count, composite score) and best score.
+
+### 9. Overall Progress & Badge Celebration
+
+- **Celebration Dialog:** Triggers when earning the `Quiz` badge or reaching `5/5` parts or `6/6` conditions.
+- **Unified Progress Screen:** Tracks all three progression pillars (`Quiz`, `Parts`, `Conditions`) and allows resetting one or all three milestones (with confirmation).
+
+### 10. Help
+
+- **UI Elements:** Top-left `Close / Back` button; reference preview of the mung bean marker card; step-by-step instructions pairing an illustrative figure with a collapsible accordion (`<details>`) per step.
+
+### 11. System States, Dialogs & Feedback
+
+- **Camera Permission & AR Compatibility:** Requests camera permission via pop-up on first launch; denied permission displays a pop-up with detailed Settings navigation steps and quits when dismissed (`"I understand"`); unsupported devices display an incompatibility pop-up that quits on `"I understand"`.
+- **Tracking Lost:** Shows a warning prompt/toast centered inside the framing guide and locks interactive controls while preserving experiment progress until tracking resumes.
+- **Confirmation Dialogs:** Required for destructive or progress-losing actions (deleting/clearing saved snapshots, resetting achievements, exiting mid-quiz).
+- **Status Toasts:** Shown for all meaningful user-triggered actions (e.g., `"Condition Saved"`, `"Already Collected"`), excluding routine navigation or dismissals (`Back`, `Close`, `"I understand"`).
