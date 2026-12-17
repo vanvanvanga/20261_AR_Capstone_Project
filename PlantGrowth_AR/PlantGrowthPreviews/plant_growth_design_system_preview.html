@@ -48,6 +48,21 @@
       direction: rtl;
       appearance: slider-vertical;
     }
+    @keyframes quizStarPop {
+      0% { opacity: 0; transform: scale(0.25) rotate(-28deg) translateY(8px); }
+      65% { opacity: 1; transform: scale(1.22) rotate(8deg) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg) translateY(0); }
+    }
+    @keyframes quizSummaryReveal {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .quiz-star-pop {
+      animation: quizStarPop 0.48s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+    }
+    .quiz-reveal {
+      animation: quizSummaryReveal 0.38s ease-out 0.85s both;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -322,8 +337,8 @@
       lightDark: { r: 180, g: 83, b: 9, a: 1, hex: '#B45309', role: 'Warning & stunted amber ink' },
       quizAccent: { r: 99, g: 102, b: 241, a: 1, hex: '#6366F1', role: 'Quiz CTA & progress bar' },
       quizDark: { r: 67, g: 56, b: 202, a: 1, hex: '#4338CA', role: 'Quiz score & badge ink' },
-      compareTeal: { r: 13, g: 148, b: 136, a: 1, hex: '#0D9488', role: 'Series B comparison bar' },
-      compareTealDark: { r: 17, g: 94, b: 89, a: 1, hex: '#115E59', role: 'AA-Normal Series B badge ink' },
+      compareRose: { r: 219, g: 39, b: 119, a: 1, hex: '#DB2777', role: 'Series B comparison bar (complementary rose-magenta)' },
+      compareRoseDark: { r: 190, g: 24, b: 93, a: 1, hex: '#BE185D', role: 'AA-Normal Series B badge & bar label ink' },
       dangerDark: { r: 185, g: 28, b: 28, a: 1, hex: '#B91C1C', role: 'AA-Normal danger ink' },
       healthHealthy: { r: 34, g: 160, b: 107, a: 1, hex: '#22A06B', role: 'Collection health: Adequate' },
       healthEtiolated: { r: 212, g: 184, b: 74, a: 1, hex: '#D4B84A', role: 'Collection health: No Light' },
@@ -448,20 +463,20 @@
       compare: {
         title: '7. Comparison',
         badge: 'Side-by-Side',
-        summary: 'Clean, focused side-by-side comparison of 2 selected conditions using paired horizontal bars, cotyledon leaf color swatches, and a takeaway conclusion (summary cards & disclaimer omitted per brainstorm).',
+        summary: 'Side-by-side comparison of 2 selected conditions showing Water & Light icons with explicit text labels, a grouped vertical bar chart with A/B legend across 4 growth metrics, leaf color swatches, and a spoiler-style tap-to-reveal Takeaway Conclusion.',
         chromePx: 1920,
-        spacing: ['Back button returns directly to Conditions Collection', '4 paired metric bars scaled to pair maximum', 'Leaf color swatch + takeaway conclusion card'],
-        type: ['Metric Label: 24px SemiBold', 'Values: 22px tabular-nums', 'Conclusion: 24px Regular'],
-        prefabs: ['Paired Metric Bars', 'Leaf Color Swatch', 'Takeaway Card']
+        spacing: ['Back button returns directly to Conditions Collection', 'Condition cards pair Water & Light icons with explicit state text', 'Grouped vertical bar chart with A/B legend + tap-to-reveal spoiler takeaway'],
+        type: ['Condition State: 24px SemiBold', 'Chart Values: 24px Bold tabular-nums', 'Conclusion: 24px Regular'],
+        prefabs: ['Icon+Text Condition Cards', 'Grouped Vertical Bar Chart + Legend', 'Spoiler Takeaway Card']
       },
       quiz: {
         title: '8. Quiz',
         badge: 'Duolingo-Style',
-        summary: 'Opened from the Bottom Tab Bar (unlocked after first Save). Duolingo-style question flow with progress bar, instant explanations, mid-quiz exit confirm, and a star/badge summary with last & best scores.',
+        summary: 'First-time entry shows a confirmation view before starting. Active session uses Duolingo-style chrome (no top title, Back button + progress bar + 3 lives), a 2×2 answer grid without A/B/C/D tags, bottom-docked feedback prompt, Out of Lives state, and Badge/Star Summary.',
         chromePx: 1920,
-        spacing: ['Exit button mid-session triggers confirmation dialog', 'Instant bottom explanation banner + Continue button', 'Summary calculates star rating from correct answers + time taken'],
-        type: ['Question: 28px Bold', 'Options: 24px SemiBold', 'Summary Metrics: tabular-nums'],
-        prefabs: ['Segmented Progress Bar', '4-Option Cards', 'Star/Badge Summary', 'Best Score Tracker']
+        spacing: ['First-time confirmation card before entering Quiz', '2×2 answer tile grid with zero A/B/C/D badges', 'Bottom-docked feedback drawer appears after tapping an answer'],
+        type: ['Question: 28px Bold', '2×2 Answer Tiles: 24px SemiBold', 'Summary Metrics: tabular-nums'],
+        prefabs: ['Confirmation View', 'Back + Progress + 3 Lives Bar', '2×2 Answer Grid', 'Bottom Feedback Drawer']
       },
       progress: {
         title: '9. Overall Progress & Badge',
@@ -512,20 +527,27 @@
       selectedPin: 'Cotyledons',
       partsModalOpen: true,
       zoomExpanded: false,
+      zoomTrackAbovePx: null,
       zoomLevel: 1.4,
       scanDetecting: false,
       // Progression & Unlock Gate
       savedIds: ['Adequate_Adequate', 'Adequate_NoLight'],
       selectedCompareIds: ['Adequate_Adequate', 'Adequate_NoLight'],
+      compareTakeawayRevealed: false,
+      collectionDeleteMode: false,
+      deleteSelectedIds: [],
       exploredParts: new Set(['SeedCoat', 'Cotyledons']),
       // Quiz state
+      quizStage: 'confirm', // 'confirm' | 'playing' | 'outOfLives' | 'summary'
+      quizConfirmedOnce: false,
+      quizLives: 3,
       quizIndex: 0,
-      quizSelected: 0,
-      quizCorrect: 1,
+      quizSelected: null,
+      quizCorrect: 0,
       quizStartMs: Date.now(),
-      quizShowSummary: false,
       quizLastStats: { correct: 4, total: 4, seconds: 28, score: 940, stars: 3 },
       quizBestScore: 940,
+      quizBestCorrect: 4,
       quizBadgeEarned: true,
       // Overlays
       confirmDialog: null, // { title, message, confirmLabel, onConfirm }
@@ -574,6 +596,10 @@
       return `${state.water}_${state.light}`;
     }
 
+    function condCode(item) {
+      return `${item.water === 'NoWater' ? 'N' : item.water === 'Adequate' ? 'A' : 'E'}${item.light === 'NoLight' ? 'N' : 'A'}`;
+    }
+
     function getBiologyMetrics() {
       const t = state.progress * 30;
       const r = state.water === 'NoWater' ? 0 : state.water === 'Excess' ? 0.5 : 1.0;
@@ -620,6 +646,11 @@
       return state.savedIds.length > 0;
     }
 
+    function computeZoomAbovePx(level) {
+      const norm = Math.max(0, Math.min(1, (level - 1) / 2));
+      return 20 + Math.round((1 - norm) * 64);
+    }
+
     function maybeFlushPartsCelebration() {
       if (state.pendingPartsCelebration && state.selectedPin === null) {
         state.pendingPartsCelebration = false;
@@ -653,10 +684,13 @@
         case 'sun': return `<svg ${s}><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
         case 'moon': return `<svg ${s}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
         case 'hotspot': return `<svg ${s}><circle cx="12" cy="12" r="3" fill="${color}"/><circle cx="12" cy="12" r="8"/></svg>`;
+        case 'hotspotOff': return `<svg ${s}><circle cx="12" cy="12" r="3" fill="${color}"/><circle cx="12" cy="12" r="8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>`;
         case 'zoom': return `<svg ${s}><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
         case 'sliders': return `<svg ${s}><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>`;
         case 'trophy': return `<svg ${s}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
         case 'star': return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" stroke="${color}" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        case 'heart': return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+        case 'heartEmpty': return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
         case 'lock': return `<svg ${s}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
         case 'trash': return `<svg ${s}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`;
         case 'back': return `<svg ${s}><polyline points="15 18 9 12 15 6"/></svg>`;
@@ -664,6 +698,8 @@
         case 'check': return `<svg ${s}><polyline points="20 6 9 17 4 12"/></svg>`;
         case 'warn': return `<svg ${s}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
         case 'chevron': return `<svg ${s}><polyline points="6 9 12 15 18 9"/></svg>`;
+        case 'clock': return `<svg ${s}><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>`;
+        case 'sparkles': return `<svg ${s}><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>`;
         default: return '';
       }
     }
@@ -780,24 +816,24 @@
       bindPhoneEvents();
     }
 
-    function renderWaterGlyph(wf, level) {
+    function renderWaterGlyph(wf, level, onLight = false) {
       const wFill = wf
         ? (level === 'NoWater' ? 'none' : level === 'Adequate' ? '#CBD5E1' : '#334155')
-        : (level === 'NoWater' ? 'none' : level === 'Adequate' ? 'rgba(56,189,248,0.45)' : '#38BDF8');
+        : (level === 'NoWater' ? 'none' : level === 'Adequate' ? (onLight ? 'rgba(14,165,233,0.35)' : 'rgba(56,189,248,0.45)') : (onLight ? '#0284C7' : '#38BDF8'));
       const wStroke = wf
         ? (level === 'NoWater' ? '#94A3B8' : '#334155')
-        : (level === 'NoWater' ? '#94A3B8' : '#38BDF8');
+        : (level === 'NoWater' ? '#94A3B8' : (onLight ? '#0284C7' : '#38BDF8'));
       const wTitle = `Water: ${level === 'NoWater' ? 'No Water' : level}`;
       return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${wFill}" stroke="${wStroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" title="${wTitle}"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
     }
 
-    function renderLightGlyph(wf, level) {
+    function renderLightGlyph(wf, level, onLight = false) {
       const lFill = wf
         ? (level === 'NoLight' ? 'none' : '#334155')
-        : (level === 'NoLight' ? 'none' : '#FBBF24');
+        : (level === 'NoLight' ? 'none' : (onLight ? '#F59E0B' : '#FBBF24'));
       const lStroke = wf
         ? (level === 'NoLight' ? '#64748B' : '#0F172A')
-        : (level === 'NoLight' ? '#64748B' : '#FDE68A');
+        : (level === 'NoLight' ? '#64748B' : (onLight ? '#D97706' : '#FDE68A'));
       const lTitle = `Light: ${level === 'NoLight' ? 'No Light' : 'Adequate'}`;
       return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${lStroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" title="${lTitle}"><circle cx="12" cy="12" r="4.2" fill="${lFill}"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
     }
@@ -902,30 +938,38 @@
           if (showPartsModal) {
             out += `<div data-action="dismiss-parts-modal" class="absolute inset-0 z-20 cursor-default"></div>`;
           }
+          const zoomAbove = showZoomSlider
+            ? (state.zoomTrackAbovePx !== null ? state.zoomTrackAbovePx : computeZoomAbovePx(state.zoomLevel))
+            : 0;
+          const zoomBelow = showZoomSlider ? (144 - (zoomAbove + 40)) : 0;
+          const partsTop = showZoomSlider ? (-zoomAbove - 48) : -48;
+          const condTop = showZoomSlider ? (40 + zoomBelow + 8) : 48;
+
           out += `
             <div class="relative z-30 flex-1 flex items-center justify-end pointer-events-none">
-              <div class="flex items-center gap-2 pointer-events-auto">
-                ${showCondModal ? renderConditionsFabModal(wf) : ''}
-                ${showPartsModal ? renderPartsFabModal(wf) : ''}
+              <div class="flex items-center pointer-events-auto">
+                <!-- Anchored FAB Column: Zoom stays at top:0 while slider shifts around it -->
+                <div id="zoom-fab-anchor" class="relative w-10 h-10">
+                  ${showCondModal ? renderConditionsFabModal(wf, condTop) : ''}
+                  ${showPartsModal ? renderPartsFabModal(wf, partsTop) : ''}
 
-                <div class="flex flex-col items-center gap-2">
                   <!-- Parts FAB with badge -->
-                  <button data-action="toggle-parts-modal" class="relative w-10 h-10 rounded-full flex items-center justify-center shadow-lg ${!wf && state.exploredParts.size === 0 ? 'ar-fab-pulse' : ''}" style="${showPartsModal && !wf ? 'background:#1A3026;border:1.5px solid #4ADE80;color:#4ADE80;' : glassCss(wf, true)}" title="Parts Collection">
+                  <button data-action="toggle-parts-modal" class="absolute left-0 w-10 h-10 rounded-full flex items-center justify-center shadow-lg ${!wf && state.exploredParts.size === 0 ? 'ar-fab-pulse' : ''}" style="top:${partsTop}px; ${showPartsModal && !wf ? 'background:#1A3026;border:1.5px solid #4ADE80;color:#4ADE80;' : glassCss(wf, true)}" title="Parts Collection">
                     ${iconSvg('hotspot', 16, 'currentColor')}
                     <span class="absolute -top-1 -right-1 px-1 min-w-[18px] h-4 rounded-full text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.exploredParts.size === 5 ? '#1B8558' : (wf ? '#334155' : '#0EA5E9')};color:#FFFFFF;">
                       ${state.exploredParts.size === 5 ? '✓' : state.exploredParts.size}
                     </span>
                   </button>
 
-                  <!-- Zoom FAB (expands in place between Parts and Environment Conditions) -->
-                  ${showZoomSlider ? renderZoomFabSlider(wf) : `
-                    <button data-action="toggle-zoom-fab" class="w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="${glassCss(wf, true)}" title="Zoom">
+                  <!-- Zoom FAB (stays in place; slider shifts around it) -->
+                  ${showZoomSlider ? renderZoomFabSlider(wf, zoomAbove) : `
+                    <button data-action="toggle-zoom-fab" class="absolute left-0 top-0 w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="${glassCss(wf, true)}" title="Zoom">
                       ${iconSvg('zoom', 16, 'currentColor')}
                     </button>
                   `}
 
                   <!-- Environment Conditions FAB -->
-                  <button data-action="toggle-cond-modal" class="w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="${showCondModal && !wf ? 'background:#173A31;border:1.5px solid #4ADE80;color:#4ADE80;' : glassCss(wf, true, wf ? null : 'rgba(23,58,49,0.92)')}" title="Environment Conditions">
+                  <button data-action="toggle-cond-modal" class="absolute left-0 w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="top:${condTop}px; ${showCondModal && !wf ? 'background:#173A31;border:1.5px solid #4ADE80;color:#4ADE80;' : glassCss(wf, true, wf ? null : 'rgba(23,58,49,0.92)')}" title="Environment Conditions">
                     ${iconSvg('sliders', 16, 'currentColor')}
                   </button>
                 </div>
@@ -952,43 +996,52 @@
         // Playback Bar + Camera Save Bar
         out += `
           <div class="rounded-2xl p-2 space-y-1.5" style="${glassCss(wf, false)}">
-            <!-- Playback Bar (Day 0-4 Notches, No Time Indicator) -->
-            <div class="flex items-center gap-1.5">
-              <button data-action="toggle-play" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="${wf ? 'background:#E2E8F0;color:#0F172A;' : 'background:#1B8558;color:#FFFFFF;'}">
-                ${iconSvg(state.playing ? 'pause' : 'play', 11, 'currentColor')}
-              </button>
-              <button data-action="restart-exp" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="${glassCss(wf, true)}" title="Restart">
-                ${iconSvg('reset', 12, 'currentColor')}
-              </button>
-              <div class="flex-1 flex flex-col gap-0.5 min-w-0">
-                <input id="ar-timeline-scrubber" type="range" min="0" max="1" step="0.01" value="${state.progress}" class="w-full h-1.5 accent-emerald-500 cursor-pointer" />
-                <div class="flex justify-between px-1 text-xs leading-none ar-tabular" style="color:${mutedCol};">
+            <!-- Playback Bar (Day 0-4 Notches with Day unit label, No Time Indicator) -->
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <button data-action="toggle-play" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="${wf ? 'background:#E2E8F0;color:#0F172A;' : 'background:#1B8558;color:#FFFFFF;'}">
+                  ${iconSvg(state.playing ? 'pause' : 'play', 11, 'currentColor')}
+                </button>
+                <input id="ar-timeline-scrubber" type="range" min="0" max="1" step="0.01" value="${state.progress}" class="flex-1 min-w-0 h-1.5 accent-emerald-500 cursor-pointer" />
+                <button data-action="cycle-speed" class="w-7 py-0.5 rounded text-xs font-bold ar-tabular text-center shrink-0" style="${glassCss(wf, true)}">${state.speed}&times;</button>
+              </div>
+              <div class="flex items-end gap-1.5 text-xs leading-none ar-tabular" style="color:${mutedCol};">
+                <span class="w-7 text-center font-semibold whitespace-nowrap shrink-0">Day</span>
+                <div class="flex-1 flex justify-between px-1 min-w-0">
                   ${[0, 1, 2, 3, 4].map(d => `<span class="flex flex-col items-center"><span class="w-px h-1 mb-0.5" style="background:${mutedCol};"></span><span>${d}</span></span>`).join('')}
                 </div>
+                <span class="w-7 shrink-0"></span>
               </div>
-              <button data-action="cycle-speed" class="px-1.5 py-0.5 rounded text-xs font-bold ar-tabular shrink-0" style="${glassCss(wf, true)}">${state.speed}&times;</button>
             </div>
 
             ${savable ? `<div class="text-center text-xs font-semibold" style="color:${emeraldLink};">New condition ready! Tap Save to collect.</div>` : ''}
 
-            <!-- Camera-Style 3-Control Save Bar (Collection & Pins clustered closer to center Save) -->
-            <div class="flex items-center justify-center gap-4 pt-0.5">
-              <!-- Side 1: Conditions Collection Thumbnail -->
-              <button data-action="open-collection" class="h-9 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold" style="${!colUnlocked ? 'opacity:0.45;' : ''} ${glassCss(wf, true)}">
-                ${latestCombo ? `<span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${wf ? '#334155' : latestCombo.health};"></span>` : iconSvg('gallery', 13, 'currentColor')}
-                <span class="ar-tabular">${colUnlocked ? `${state.savedIds.length}/6` : 'Locked'}</span>
+            <!-- Camera-Style Save Bar: Restart anchored far-left under Play/Pause | Collection + Save + Hotspots centered -->
+            <div class="relative flex items-center justify-center pt-0.5">
+              <!-- Restart button on leftmost edge, vertically aligned with Play/Pause (w-7) -->
+              <button data-action="restart-exp" class="absolute left-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="${glassCss(wf, true)}" title="Restart">
+                ${iconSvg('reset', 12, 'currentColor')}
               </button>
 
-              <!-- Center: Camera Shutter Save Button -->
-              <button data-action="snap-save" class="w-11 h-11 rounded-full flex items-center justify-center border-2 transition ${savable && !wf ? 'ar-fab-pulse' : ''}" style="${savable ? (wf ? 'background:#0F172A;color:#FFF;border-color:#475569;' : 'background:#1B8558;color:#FFF;border-color:#DCFCE7;') : 'background:rgba(148,163,184,0.28);color:#94A3B8;border-color:rgba(148,163,184,0.4);'}" title="Save (Snap) Condition">
-                ${iconSvg('camera', 17, 'currentColor')}
-              </button>
+              <div class="flex items-center justify-center gap-3">
+                <!-- Side 1: Conditions Collection Icon + Top Notification Count -->
+                <button data-action="open-collection" class="relative w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="${!colUnlocked ? 'opacity:0.45;' : ''} ${glassCss(wf, true)}" title="Conditions Collection">
+                  ${iconSvg('gallery', 16, latestCombo && !wf ? latestCombo.health : 'currentColor')}
+                  <span class="absolute -top-1 -right-1 px-1 min-w-[18px] h-4 rounded-full text-xs font-bold flex items-center justify-center ar-tabular" style="background:${state.savedIds.length === 6 ? '#1B8558' : (wf ? '#334155' : (colUnlocked ? '#0EA5E9' : '#64748B'))};color:#FFFFFF;">
+                    ${state.savedIds.length === 6 ? '✓' : state.savedIds.length}
+                  </span>
+                </button>
 
-              <!-- Side 2: View/Hide Hotspots -->
-              <button data-action="toggle-hotspots" class="h-9 px-2.5 rounded-xl flex items-center gap-1 text-xs font-semibold" style="${glassCss(wf, true)}">
-                ${iconSvg(state.hotspotsVisible ? 'eye' : 'eyeOff', 13, 'currentColor')}
-                <span>Pins</span>
-              </button>
+                <!-- Center: Camera Shutter Save Button -->
+                <button data-action="snap-save" class="w-11 h-11 rounded-full flex items-center justify-center border-2 transition shrink-0 ${savable && !wf ? 'ar-fab-pulse' : ''}" style="${savable ? (wf ? 'background:#0F172A;color:#FFF;border-color:#475569;' : 'background:#1B8558;color:#FFF;border-color:#DCFCE7;') : 'background:rgba(148,163,184,0.28);color:#94A3B8;border-color:rgba(148,163,184,0.4);'}" title="Save (Snap) Condition">
+                  ${iconSvg('camera', 17, 'currentColor')}
+                </button>
+
+                <!-- Side 2: View/Hide Hotspots 2-State Icon (On / Off with slash) -->
+                <button data-action="toggle-hotspots" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="${glassCss(wf, true)}" title="${state.hotspotsVisible ? 'Hide Hotspots' : 'Show Hotspots'}">
+                  ${iconSvg(state.hotspotsVisible ? 'hotspot' : 'hotspotOff', 16, 'currentColor')}
+                </button>
+              </div>
             </div>
           </div>`;
 
@@ -1004,7 +1057,7 @@
       return out;
     }
 
-    function renderConditionsFabModal(wf) {
+    function renderConditionsFabModal(wf, condTop) {
       const waterSteps = ['NoWater', 'Adequate', 'Excess'];
       const lightSteps = ['NoLight', 'Adequate'];
       const wIdx = waterSteps.indexOf(state.water);
@@ -1017,9 +1070,13 @@
       const thumbBase = wf
         ? 'background:#FFFFFF;border:2px solid #0F172A;color:#0F172A;'
         : 'background:#101C16;border:1.5px solid rgba(255,255,255,0.45);';
+      const triBg = wf ? '#F1F5F9' : '#173A31';
+      const triBorder = wf ? '#64748B' : 'rgba(255,255,255,0.16)';
 
       return `
-        <div class="w-56 rounded-2xl p-2.5 space-y-2.5 shadow-2xl" style="${glassCss(wf, true, wf ? null : 'rgba(23,58,49,0.96)')}">
+        <div class="absolute right-12 w-56 rounded-2xl p-2.5 space-y-2.5 shadow-2xl overflow-visible" style="bottom:${-condTop}px; ${glassCss(wf, true, wf ? null : 'rgba(23,58,49,0.96)')}">
+          <!-- Triangle Connector pointing to Environment Conditions FAB -->
+          <span class="pointer-events-none absolute -right-[6px] bottom-[14px] w-3 h-3 rotate-45" style="background:${triBg};border-top:1.5px solid ${triBorder};border-right:1.5px solid ${triBorder};"></span>
           <div class="space-y-0.5">
             <div class="text-xs font-bold">Conditions</div>
             <div class="text-xs font-medium" style="color:${wf ? '#475569' : '#FDE68A'};">Changing resets timeline to Day 0.</div>
@@ -1066,49 +1123,59 @@
         </div>`;
     }
 
-    function renderPartsFabModal(wf) {
+    function renderPartsFabModal(wf, partsTop) {
+      const triBg = wf ? '#F1F5F9' : '#1A3026';
+      const triBorder = wf ? '#64748B' : 'rgba(255,255,255,0.16)';
+      const muted = wf ? '#475569' : '#A8C2B1';
       return `
-        <div class="w-56 max-h-60 overflow-y-auto ar-scroll rounded-2xl p-2.5 space-y-1.5 shadow-2xl" style="${glassCss(wf, true, wf ? null : 'rgba(26,48,38,0.96)')}">
-          <div class="text-xs font-bold">Parts (${state.exploredParts.size}/5)</div>
-          ${HOTSPOTS.map(p => {
-            const found = state.exploredParts.has(p.id);
-            return found ? `
-              <div class="rounded-xl p-1.5 space-y-0.5" style="background:${wf ? '#FFFFFF' : 'rgba(255,255,255,0.08)'};border:1px solid ${wf ? '#64748B' : 'rgba(255,255,255,0.14)'};">
-                <div class="flex items-center gap-1.5 text-xs font-bold">
-                  <span class="w-2 h-2 rounded-full" style="background:${wf ? '#334155' : p.color};"></span>
-                  <span>${p.name}</span>
-                </div>
-                <p class="text-xs leading-tight line-clamp-2" style="color:${wf ? '#475569' : '#A8C2B1'};">${p.desc}</p>
-              </div>` : `
-              <div class="rounded-xl p-2 border border-dashed text-xs flex items-center justify-between" style="border-color:${wf ? '#94A3B8' : 'rgba(255,255,255,0.22)'};color:${wf ? '#64748B' : '#A8C2B1'};">
-                <span>Undiscovered Part</span>
-                <span>Tap pin</span>
-              </div>`;
-          }).join('')}
+        <div class="absolute right-12 w-56 rounded-2xl shadow-2xl overflow-visible" style="top:${partsTop - 10}px; ${glassCss(wf, true, wf ? null : 'rgba(26,48,38,0.96)')}">
+          <!-- Triangle Connector pointing to Parts FAB -->
+          <span class="pointer-events-none absolute -right-[6px] top-[24px] w-3 h-3 rotate-45" style="background:${triBg};border-top:1.5px solid ${triBorder};border-right:1.5px solid ${triBorder};"></span>
+          <div class="max-h-56 overflow-y-auto ar-scroll p-2.5 space-y-1.5">
+            <div class="text-xs font-bold">Parts (${state.exploredParts.size}/5)</div>
+            ${HOTSPOTS.map(p => {
+              const found = state.exploredParts.has(p.id);
+              return found ? `
+                <details class="rounded-xl p-1.5" style="background:${wf ? '#FFFFFF' : 'rgba(255,255,255,0.08)'};border:1px solid ${wf ? '#64748B' : 'rgba(255,255,255,0.14)'};">
+                  <summary class="cursor-pointer list-none flex items-center justify-between gap-1.5 text-xs font-bold">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${wf ? '#334155' : p.color};"></span>
+                      <span class="truncate">${p.name}</span>
+                    </span>
+                    <span class="shrink-0" style="color:${muted};">${iconSvg('chevron', 12, 'currentColor')}</span>
+                  </summary>
+                  <p class="text-xs leading-snug mt-1.5" style="color:${muted};">${p.desc}</p>
+                </details>` : `
+                <div class="rounded-xl p-2 border border-dashed text-xs flex items-center" style="border-color:${wf ? '#94A3B8' : 'rgba(255,255,255,0.22)'};color:${muted};">
+                  <span>Undiscovered Part</span>
+                </div>`;
+            }).join('')}
+          </div>
         </div>`;
     }
 
-    function renderZoomFabSlider(wf) {
+    function renderZoomFabSlider(wf, aboveOffset) {
       const norm = Math.max(0, Math.min(1, (state.zoomLevel - 1) / 2));
-      const topPx = Math.round((1 - norm) * 104);
+      const topPx = 20 + Math.round((1 - norm) * 64);
       const railBg = wf ? '#CBD5E1' : 'rgba(255,255,255,0.22)';
       const fillBg = wf ? '#334155' : '#4ADE80';
+      const endLabelCol = wf ? '#334155' : '#A8C2B1';
       const thumbStyle = wf
         ? 'background:#E2E8F0;border:2px solid #0F172A;color:#0F172A;'
         : 'background:#1B8558;border:2px solid #DCFCE7;color:#FFFFFF;';
       return `
-        <div id="zoom-inplace-track" class="relative w-10 h-36 rounded-full shadow-2xl touch-none cursor-pointer" style="${glassCss(wf, true)}" title="Drag vertically to zoom · Tap icon to close">
-          <!-- End-cap ticks (3.0x top / 1.0x bottom) -->
-          <span class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 w-3 h-0.5 rounded-full" style="background:${railBg};"></span>
-          <span class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 w-3 h-0.5 rounded-full" style="background:${railBg};"></span>
+        <div id="zoom-inplace-track" class="absolute -left-0.5 w-11 h-36 rounded-full shadow-2xl touch-none cursor-pointer" style="top:${-aboveOffset}px; ${glassCss(wf, true)}" title="Drag vertically to zoom · Tap icon to close">
+          <!-- End labels (3.0x top / 1.0x bottom) -->
+          <span class="pointer-events-none absolute top-1 inset-x-0 text-center text-xs font-bold ar-tabular leading-none" style="color:${endLabelCol};">3.0&times;</span>
+          <span class="pointer-events-none absolute bottom-1 inset-x-0 text-center text-xs font-bold ar-tabular leading-none" style="color:${endLabelCol};">1.0&times;</span>
 
           <!-- Vertical Rail & Active Fill -->
-          <div class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-5 bottom-5 w-1.5 rounded-full overflow-hidden" style="background:${railBg};">
+          <div class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-1.5 rounded-full overflow-hidden" style="background:${railBg};">
             <div id="zoom-inplace-fill" class="absolute bottom-0 inset-x-0 rounded-full" style="height:${Math.round(norm * 100)}%;background:${fillBg};"></div>
           </div>
 
           <!-- Draggable [ 🔍 ] Thumb + Live Readout -->
-          <div id="zoom-inplace-thumb" class="absolute left-0 w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="top:${topPx}px; ${thumbStyle}">
+          <div id="zoom-inplace-thumb" class="absolute left-0.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg" style="top:${topPx}px; ${thumbStyle}">
             ${iconSvg('zoom', 15, 'currentColor')}
             <span id="zoom-inplace-badge" class="pointer-events-none absolute right-12 px-2 py-0.5 rounded-full text-xs font-bold ar-tabular whitespace-nowrap shadow" style="${glassCss(wf, true)}">${state.zoomLevel.toFixed(1)}&times;</span>
           </div>
@@ -1121,25 +1188,42 @@
       const muted = wf ? '#475569' : '#4C6355';
       const border = wf ? '#64748B' : '#D5E3D8';
       const savedSet = new Set(state.savedIds);
+      const delMode = state.collectionDeleteMode && state.savedIds.length > 0;
       const canCompare = state.selectedCompareIds.length === 2;
+      const delCount = state.deleteSelectedIds.length;
+      const allSelectedForDel = delCount === state.savedIds.length && delCount > 0;
+
+      const hasSaved = state.savedIds.length > 0;
+      const delBtnInactiveStyle = 'background:rgba(148,163,184,0.25);color:#94A3B8;pointer-events:none;';
+      const delEntryStyle = hasSaved
+        ? (wf ? 'background:#E2E8F0;color:#0F172A;' : 'background:#FEE2E2;color:#B91C1C;')
+        : delBtnInactiveStyle;
+      const delConfirmStyle = delCount > 0
+        ? (wf ? 'background:#0F172A;color:#FFF;' : 'background:#B91C1C;color:#FFF;')
+        : delBtnInactiveStyle;
 
       return `
         <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
-          <div class="px-3 py-2.5 flex items-center justify-between border-b" style="border-color:${border};">
-            <div class="flex items-center gap-2">
-              <button data-action="go-ar" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
-              <div>
-                <div class="text-sm font-bold leading-tight">Conditions Collection</div>
-                <div class="text-xs ar-tabular" style="color:${muted};">${state.savedIds.length}/6 collected · Pick 2 to compare</div>
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b" style="border-color:${border};">
+            ${delMode ? `
+              <div class="flex items-center gap-2 min-w-0">
+                <button data-action="exit-delete-mode" class="px-2 py-1 rounded-full text-xs font-semibold shrink-0" style="background:#FFF;border:1px solid ${border};color:${ink};">Cancel</button>
+                <div class="text-sm font-bold leading-tight truncate">Delete Conditions</div>
               </div>
-            </div>
-            <div class="flex items-center gap-1">
-              ${state.savedIds.length > 0 ? `<button data-action="ask-clear-collection" class="p-1.5 rounded-lg" style="color:${wf ? '#0F172A' : '#B91C1C'};" title="Clear All">${iconSvg('trash', 14, 'currentColor')}</button>` : ''}
-              <button data-action="open-compare" class="px-2.5 py-1 rounded-full text-xs font-semibold ${canCompare ? '' : 'opacity-40 pointer-events-none'}" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#1B8558;color:#FFF;'}">Compare</button>
-            </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-action="toggle-delete-all" class="px-2 py-1 rounded-full text-xs font-semibold" style="background:#FFF;border:1px solid ${border};color:${ink};">${allSelectedForDel ? 'None' : 'All'}</button>
+                <button data-action="confirm-multi-delete" class="px-2.5 py-1 rounded-full text-xs font-semibold ar-tabular" style="${delConfirmStyle}">Delete (${delCount})</button>
+              </div>
+            ` : `
+              <div class="flex items-center gap-2 min-w-0">
+                <button data-action="go-ar" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
+                <div class="text-sm font-bold leading-tight truncate">Conditions Collection</div>
+              </div>
+              <button data-action="enter-delete-mode" class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0" style="${delEntryStyle}">Edit...</button>
+            `}
           </div>
 
-          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2">
+          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
             ${state.savedIds.length === 0 ? `
               <div class="rounded-2xl p-4 text-center space-y-2" style="background:#FFFFFF;border:1.5px dashed ${border};">
                 <div class="text-sm font-bold">No Conditions Collected Yet</div>
@@ -1147,10 +1231,18 @@
                 <button data-action="go-ar" class="px-4 py-1.5 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;color:#0F172A;' : 'background:#1B8558;color:#FFF;'}">Back to AR Lab</button>
               </div>
             ` : `
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-medium ar-tabular" style="color:${muted};">
+                  ${delMode ? `${delCount} selected to delete` : `${state.savedIds.length}/6 collected · Pick 2 to compare`}
+                </div>
+                ${!delMode ? `
+                  <button data-action="open-compare" class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${canCompare ? '' : 'opacity-40 pointer-events-none'}" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#1B8558;color:#FFF;'}">Compare</button>
+                ` : ''}
+              </div>
               <div class="grid grid-cols-2 gap-2">
                 ${ALL_COMBOS.map(c => {
                   const isSaved = savedSet.has(c.id);
-                  const isSel = state.selectedCompareIds.includes(c.id);
+                  const isSel = delMode ? state.deleteSelectedIds.includes(c.id) : state.selectedCompareIds.includes(c.id);
                   if (!isSaved) {
                     return `
                       <div class="rounded-2xl p-2.5 border border-dashed flex flex-col items-center justify-center text-center gap-1 min-h-[86px]" style="border-color:${border};color:${muted};">
@@ -1158,17 +1250,31 @@
                         <span class="text-xs font-medium">Locked Slot</span>
                       </div>`;
                   }
+                  const selColor = delMode ? (wf ? '#0F172A' : '#B91C1C') : (wf ? '#0F172A' : '#1B8558');
                   return `
-                    <div class="relative rounded-2xl p-2.5 space-y-1.5 transition" style="background:#FFFFFF;border:${isSel ? `2px solid ${wf ? '#0F172A' : '#1B8558'}` : `1px solid ${border}`};">
-                      <button data-toggle-card="${c.id}" class="w-full text-left space-y-1">
-                        <div class="flex items-center justify-between">
-                          <span class="w-7 h-7 rounded-xl flex items-center justify-center" style="background:${wf ? '#E2E8F0' : c.health};color:#FFFFFF;">${iconSvg('leaf', 14, wf ? '#0F172A' : '#FFFFFF')}</span>
-                          <span class="text-xs font-bold" style="color:${isSel ? (wf ? '#0F172A' : '#1B8558') : muted};">${isSel ? 'Selected' : 'Tap'}</span>
+                    <div class="rounded-2xl p-2.5 transition" style="background:#FFFFFF;border:${isSel ? `2px solid ${selColor}` : `1px solid ${border}`};">
+                      <button data-toggle-card="${c.id}" class="w-full text-left space-y-1.5 select-none">
+                        <div class="flex items-center justify-between gap-1">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0" style="background:${wf ? '#E2E8F0' : c.health};color:#FFFFFF;">${iconSvg('leaf', 14, wf ? '#0F172A' : '#FFFFFF')}</span>
+                            <span class="text-xs font-bold tracking-tight ar-tabular">${condCode(c)}</span>
+                          </div>
+                          ${delMode ? `
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="${isSel ? `background:${selColor};color:#FFF;` : `border:1.5px solid ${border};background:#FFF;`}">
+                              ${isSel ? iconSvg('check', 11, 'currentColor') : ''}
+                            </span>
+                          ` : (isSel ? `
+                            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="background:${selColor};color:#FFF;">
+                              ${iconSvg('check', 11, 'currentColor')}
+                            </span>
+                          ` : '')}
                         </div>
-                        <div class="text-xs font-bold leading-tight">${c.water === 'NoWater' ? 'No Water' : c.water} · ${c.light === 'NoLight' ? 'No Light' : 'Light'}</div>
-                        <div class="text-xs" style="color:${muted};">${c.healthText}</div>
+                        <div class="inline-flex items-center gap-2 px-2 py-1 rounded-full" style="background:${wf ? '#F1F5F9' : '#EEF4EF'};border:1px solid ${border};">
+                          ${renderWaterGlyph(wf, c.water, true)}
+                          ${renderLightGlyph(wf, c.light, true)}
+                        </div>
+                        <div class="text-xs font-medium" style="color:${muted};">${c.healthText}</div>
                       </button>
-                      <button data-delete-card="${c.id}" class="absolute top-2 right-2 opacity-60 hover:opacity-100" title="Delete">${iconSvg('close', 12, muted)}</button>
                     </div>`;
                 }).join('')}
               </div>
@@ -1185,54 +1291,138 @@
       const ink = wf ? '#0F172A' : '#132219';
       const muted = wf ? '#475569' : '#4C6355';
       const border = wf ? '#64748B' : '#D5E3D8';
+      const colA = wf ? '#334155' : '#22A06B';
+      const colB = wf ? '#94A3B8' : '#DB2777';
+      const inkA = wf ? '#0F172A' : '#166B47';
+      const inkB = wf ? '#475569' : '#BE185D';
+      const revealed = state.compareTakeawayRevealed;
+
+      const waterText = (w) => w === 'NoWater' ? 'No water' : (w === 'Adequate' ? 'Adequate' : 'Excess');
+      const lightText = (l) => l === 'NoLight' ? 'No light' : 'Adequate';
+      const codeA = condCode(a);
+      const codeB = condCode(b);
+
       const maxRoot = Math.max(a.root, b.root, 1);
       const maxStem = Math.max(a.stem, b.stem, 1);
-      const rows = [
-        { label: 'Growth Progress', av: `${a.progress}%`, bv: `${b.progress}%`, ap: a.progress, bp: b.progress },
-        { label: 'Primary Root Length', av: `${a.root.toFixed(1)} mm`, bv: `${b.root.toFixed(1)} mm`, ap: (a.root / maxRoot) * 100, bp: (b.root / maxRoot) * 100 },
-        { label: 'Hypocotyl Length', av: `${a.stem.toFixed(1)} mm`, bv: `${b.stem.toFixed(1)} mm`, ap: (a.stem / maxStem) * 100, bp: (b.stem / maxStem) * 100 },
-        { label: 'Cotyledon Opening', av: `${a.open}%`, bv: `${b.open}%`, ap: a.open, bp: b.open }
+      const chartMetrics = [
+        { short: 'Growth', unit: '%', av: `${a.progress}`, bv: `${b.progress}`, ap: a.progress, bp: b.progress },
+        { short: 'Root', unit: 'mm', av: a.root.toFixed(1), bv: b.root.toFixed(1), ap: (a.root / maxRoot) * 100, bp: (b.root / maxRoot) * 100 },
+        { short: 'Stem', unit: 'mm', av: a.stem.toFixed(1), bv: b.stem.toFixed(1), ap: (a.stem / maxStem) * 100, bp: (b.stem / maxStem) * 100 },
+        { short: 'Open', unit: '%', av: `${a.open}`, bv: `${b.open}`, ap: a.open, bp: b.open }
       ];
 
+      const renderCondCard = (code, item, pillBg, pillInk) => `
+        <div class="rounded-xl p-2 space-y-1.5" style="background:#FFFFFF;border:1px solid ${border};">
+          <div>
+            <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full ar-tabular" style="background:${pillBg};color:${pillInk};">${code}</span>
+          </div>
+          <div class="space-y-1 text-xs font-medium">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="inline-flex shrink-0">${renderWaterGlyph(wf, item.water, true)}</span>
+              <span class="truncate">${waterText(item.water)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="inline-flex shrink-0">${renderLightGlyph(wf, item.light, true)}</span>
+              <span class="truncate">${lightText(item.light)}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs pt-0.5 border-t" style="border-color:${border};color:${muted};">
+            <span class="w-2.5 h-2.5 rounded-full border border-black/20 shrink-0" style="background:${wf ? '#CBD5E1' : item.leafColor};"></span>
+            <span class="truncate">Leaf: ${item.leafLabel}</span>
+          </div>
+        </div>`;
+
       return `
-        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
-          <div class="px-3 py-2.5 flex items-center gap-2 border-b" style="border-color:${border};">
-            <button data-action="open-collection" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
-            <div class="text-sm font-bold">Comparison</div>
+        <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
+          <div class="px-3 py-2.5 min-h-[44px] flex items-center gap-2 border-b shrink-0" style="border-color:${border};">
+            <button data-action="open-collection" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background:#FFF;border:1px solid ${border};">${iconSvg('back', 14, ink)}</button>
+            <div class="text-sm font-bold leading-tight">Comparison</div>
           </div>
 
           <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
-              <div class="rounded-xl p-2 space-y-1" style="background:#FFFFFF;border:1px solid ${border};">
-                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full" style="background:${wf ? '#E2E8F0' : '#DCFCE7'};color:${wf ? '#0F172A' : '#166B47'};">A · ${a.water}</span>
-                <div class="flex items-center gap-1.5 text-xs" style="color:${muted};">
-                  <span class="w-3 h-3 rounded-full border border-black/20" style="background:${wf ? '#CBD5E1' : a.leafColor};"></span>
-                  <span>Leaf: ${a.leafLabel}</span>
-                </div>
-              </div>
-              <div class="rounded-xl p-2 space-y-1" style="background:#FFFFFF;border:1px solid ${border};">
-                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full" style="background:${wf ? '#E2E8F0' : '#CCFBF1'};color:${wf ? '#0F172A' : '#115E59'};">B · ${b.light === 'NoLight' ? 'No Light' : b.water}</span>
-                <div class="flex items-center gap-1.5 text-xs" style="color:${muted};">
-                  <span class="w-3 h-3 rounded-full border border-black/20" style="background:${wf ? '#CBD5E1' : b.leafColor};"></span>
-                  <span>Leaf: ${b.leafLabel}</span>
-                </div>
-              </div>
+              ${renderCondCard(codeA, a, wf ? '#E2E8F0' : '#DCFCE7', wf ? '#0F172A' : '#166B47')}
+              ${renderCondCard(codeB, b, wf ? '#E2E8F0' : '#FCE7F3', wf ? '#0F172A' : '#BE185D')}
             </div>
 
+            <!-- Grouped Vertical Bar Chart with Legends -->
             <div class="rounded-2xl p-3 space-y-2.5" style="background:#FFFFFF;border:1px solid ${border};">
-              ${rows.map(r => `
-                <div class="space-y-1">
-                  <div class="flex justify-between text-xs"><span class="font-semibold">${r.label}</span><span class="ar-tabular" style="color:${muted};">${r.av} vs ${r.bv}</span></div>
-                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:#E5ECE7;"><div class="h-full rounded-full" style="width:${r.ap}%;background:${wf ? '#334155' : '#22A06B'};"></div></div>
-                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:#E5ECE7;"><div class="h-full rounded-full" style="width:${r.bp}%;background:${wf ? '#94A3B8' : '#0D9488'};"></div></div>
+              <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color:${border};">
+                <span class="text-xs font-bold">Metrics Comparison</span>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-sm" style="background:${colA};"></span>
+                    <span>${codeA}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-sm" style="background:${colB};"></span>
+                    <span>${codeB}</span>
+                  </span>
                 </div>
-              `).join('')}
+              </div>
+
+              <div>
+                <div class="relative h-28">
+                  <!-- Reference grid lines (100%, 50%, 0% baseline) -->
+                  <div class="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed" style="border-color:${border};opacity:0.6;"></div>
+                  <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed" style="border-color:${border};opacity:0.7;"></div>
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 border-b" style="border-color:${border};"></div>
+
+                  <div class="relative z-10 grid grid-cols-4 gap-1.5 h-full items-end">
+                    ${chartMetrics.map(m => {
+                      const aPx = m.ap > 0 ? Math.max(6, Math.round((m.ap / 100) * 82)) : 3;
+                      const bPx = m.bp > 0 ? Math.max(6, Math.round((m.bp / 100) * 82)) : 3;
+                      return `
+                        <div class="flex items-end justify-center gap-1 h-full">
+                          <div class="flex flex-col items-center justify-end h-full">
+                            <span class="text-xs font-bold ar-tabular leading-none mb-1" style="color:${inkA};">${m.av}</span>
+                            <div class="w-4 rounded-t-md transition-all" style="height:${aPx}px;background:${m.ap > 0 ? colA : '#CBD5E1'};"></div>
+                          </div>
+                          <div class="flex flex-col items-center justify-end h-full">
+                            <span class="text-xs font-bold ar-tabular leading-none mb-1" style="color:${inkB};">${m.bv}</span>
+                            <div class="w-4 rounded-t-md transition-all" style="height:${bPx}px;background:${m.bp > 0 ? colB : '#CBD5E1'};"></div>
+                          </div>
+                        </div>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5 pt-1.5 text-center">
+                  ${chartMetrics.map(m => `
+                    <div>
+                      <div class="text-xs font-semibold leading-tight">${m.short}</div>
+                      <div class="text-xs leading-tight" style="color:${muted};">(${m.unit})</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
             </div>
 
-            <div class="rounded-2xl p-3 space-y-1" style="background:${wf ? '#FFFFFF' : '#DCFCE7'};border:1.5px solid ${wf ? '#64748B' : '#22A06B'};">
-              <div class="text-xs font-bold" style="color:${wf ? '#0F172A' : '#166B47'};">Takeaway Conclusion</div>
-              <p class="text-xs leading-snug">Comparing <strong>${a.label}</strong> against <strong>${b.label}</strong> highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
-            </div>
+            <!-- Spoiler-Style Tap-to-Reveal Takeaway Conclusion -->
+            <button data-action="toggle-compare-takeaway" type="button" class="w-full text-left rounded-2xl p-3 space-y-1.5 transition" style="background:${wf ? '#FFFFFF' : '#DCFCE7'};border:1.5px ${revealed ? 'solid' : 'dashed'} ${wf ? '#64748B' : '#22A06B'};">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold" style="color:${wf ? '#0F172A' : '#166B47'};">Takeaway Conclusion</span>
+                ${revealed ? `
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold" style="color:${wf ? '#334155' : '#166B47'};">
+                    ${iconSvg('eyeOff', 12, 'currentColor')}
+                    <span>Hide</span>
+                  </span>
+                ` : ''}
+              </div>
+              ${revealed ? `
+                <p class="text-xs leading-snug">Comparing <strong>${codeA}</strong> (${a.label}) against <strong>${codeB}</strong> (${b.label}) highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
+              ` : `
+                <div class="relative rounded-xl overflow-hidden px-2 py-1.5">
+                  <p class="text-xs leading-snug blur-[5px] select-none opacity-45 pointer-events-none">Comparing ${codeA} against ${codeB} highlights how water triggers germination while light drives chlorophyll greening and compact stems.</p>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold shadow-sm" style="${wf ? 'background:#0F172A;color:#FFFFFF;' : 'background:#166B47;color:#FFFFFF;'}">
+                      ${iconSvg('eye', 13, 'currentColor')}
+                      <span>Tap to reveal takeaway</span>
+                    </span>
+                  </div>
+                </div>
+              `}
+            </button>
           </div>
         </div>`;
     }
@@ -1242,71 +1432,252 @@
       const ink = wf ? '#0F172A' : '#132219';
       const muted = wf ? '#475569' : '#4C6355';
       const border = wf ? '#64748B' : '#D5E3D8';
-      const q = QUIZ_QUESTIONS[state.quizIndex];
+      const stage = state.quizStage;
 
-      let body = '';
-      if (state.quizShowSummary) {
-        const st = state.quizLastStats;
-        body = `
-          <div class="rounded-2xl p-4 text-center space-y-2" style="background:${wf ? '#FFFFFF' : '#EEF2FF'};border:1.5px solid ${wf ? '#475569' : '#6366F1'};">
-            <div class="flex justify-center gap-1">
-              ${[1, 2, 3].map(n => iconSvg('star', 22, n <= st.stars ? (wf ? '#0F172A' : '#F59E0B') : '#CBD5E1')).join('')}
+      const renderHearts = (lives) => [0, 1, 2].map(i => {
+        const alive = i < lives;
+        return iconSvg(alive ? 'heart' : 'heartEmpty', 14, alive ? (wf ? '#0F172A' : '#DC2626') : (wf ? '#94A3B8' : '#CBD5E1'));
+      }).join('');
+
+      const quizTitleBar = `
+        <div class="px-3 py-2.5 min-h-[44px] flex items-center justify-between border-b shrink-0" style="border-color:${border};">
+          <div class="text-sm font-bold leading-tight">Mung Bean Quiz</div>
+        </div>`;
+
+      if (stage === 'confirm') {
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
+            ${quizTitleBar}
+            <div class="flex-1 flex flex-col justify-center p-4">
+              <div class="rounded-2xl p-4 text-center space-y-3 shadow-sm" style="background:#FFFFFF;border:1.5px ${wf ? 'dashed' : 'solid'} ${border};">
+                <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center" style="background:${wf ? '#E2E8F0' : '#EEF2FF'};color:${wf ? '#0F172A' : '#6366F1'};">
+                  ${iconSvg('quiz', 24, 'currentColor')}
+                </div>
+                <div class="space-y-1">
+                  <div class="text-sm font-bold">Ready for the Quiz?</div>
+                  <p class="text-xs leading-snug" style="color:${muted};">Test what you observed in your mung bean experiments.</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-1.5 text-xs font-semibold">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full" style="background:${wf ? '#F1F5F9' : '#FEE2E2'};color:${wf ? '#0F172A' : '#B91C1C'};">
+                    ${iconSvg('heart', 11, 'currentColor')} 3 Lives
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full" style="background:${wf ? '#F1F5F9' : '#DCFCE7'};color:${wf ? '#0F172A' : '#166B47'};">
+                    ${iconSvg('quiz', 11, 'currentColor')} ${QUIZ_QUESTIONS.length} Qs
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full" style="background:${wf ? '#F1F5F9' : '#EEF2FF'};color:${wf ? '#0F172A' : '#4338CA'};">
+                    ${iconSvg('clock', 11, 'currentColor')} Timed
+                  </span>
+                </div>
+                <div class="space-y-1.5 pt-1">
+                  <button data-action="quiz-start" class="w-full py-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#6366F1;color:#FFF;'}">
+                    ${iconSvg('play', 11, 'currentColor')}
+                    <span>Start Quiz</span>
+                  </button>
+                  <button data-action="go-ar" class="w-full py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="background:${wf ? '#FFFFFF' : '#EEF4EF'};border:1px solid ${border};color:${ink};">
+                    ${iconSvg('back', 12, 'currentColor')}
+                    <span>Not Now</span>
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="text-xl font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#4338CA'};">${st.score} pts</div>
-            <div class="text-xs font-semibold" style="color:${muted};">${st.correct}/${st.total} Correct · ${st.seconds}s</div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="rounded-xl p-2.5 text-center" style="background:#FFFFFF;border:1px solid ${border};">
-              <div class="text-xs" style="color:${muted};">Last Run</div>
-              <div class="text-sm font-bold ar-tabular">${st.score}</div>
-            </div>
-            <div class="rounded-xl p-2.5 text-center" style="background:#FFFFFF;border:1px solid ${border};">
-              <div class="text-xs" style="color:${muted};">Best Score</div>
-              <div class="text-sm font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#166B47'};">${state.quizBestScore}</div>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button data-action="quiz-retry" class="py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;border:1px solid #334155;' : 'background:#6366F1;color:#FFF;'}">Try Again</button>
-            <button data-action="go-ar" class="py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#FFF;border:1px solid #334155;' : 'background:#1B8558;color:#FFF;'}">Back to AR</button>
-          </div>`;
-      } else {
-        const answered = state.quizSelected !== null;
-        const right = state.quizSelected === q.answer;
-        body = `
-          <div class="rounded-2xl p-3" style="background:#FFFFFF;border:1px solid ${border};">
-            <div class="text-xs font-bold leading-snug">${q.question}</div>
-          </div>
-          <div class="space-y-1.5">
-            ${q.options.map((opt, idx) => {
-              let st = `background:#FFFFFF;border:1px solid ${border};color:${ink};`;
-              if (answered && idx === q.answer) st = wf ? 'background:#E2E8F0;border:2px solid #0F172A;' : 'background:#DCFCE7;border:1.5px solid #22A06B;color:#166B47;';
-              else if (answered && idx === state.quizSelected) st = wf ? 'background:#F1F5F9;border:2px dashed #0F172A;' : 'background:#FEE2E2;border:1.5px solid #DC2626;color:#B91C1C;';
-              return `<button data-quiz-opt="${idx}" class="w-full text-left rounded-xl px-2.5 py-2 flex items-center gap-2 text-xs font-medium" style="${st}"><span class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background:#EEF4EF;">${String.fromCharCode(65 + idx)}</span><span>${opt}</span></button>`;
-            }).join('')}
-          </div>
-          ${answered ? `
-            <div class="rounded-2xl p-2.5 space-y-1" style="background:${wf ? '#FFF' : (right ? '#DCFCE7' : '#FEE2E2')};border:1px solid ${wf ? '#475569' : (right ? '#22A06B' : '#DC2626')};">
-              <div class="text-xs font-bold" style="color:${wf ? '#0F172A' : (right ? '#166B47' : '#B91C1C')};">${right ? 'Correct!' : 'Not quite'}</div>
-              <p class="text-xs leading-snug">${q.explanation}</p>
-            </div>
-            <button data-action="quiz-next" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;border:1.5px solid #334155;' : 'background:#6366F1;color:#FFF;'}">${state.quizIndex < QUIZ_QUESTIONS.length - 1 ? 'Next Question' : 'See Badge & Score'}</button>
-          ` : ''}`;
+          ${renderBottomTabBar(wf, 'quiz')}`;
       }
 
-      return `
-        <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
-          <div class="px-3 py-2.5 space-y-2 border-b" style="border-color:${border};">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold">Mung Bean Quiz</span>
-              <button data-action="${state.quizShowSummary ? 'go-ar' : 'ask-exit-quiz'}" class="w-7 h-7 rounded-full flex items-center justify-center" style="background:#FFF;border:1px solid ${border};">${iconSvg('close', 13, ink)}</button>
-            </div>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background:${border};">
-              <div class="h-full rounded-full transition-all" style="width:${((state.quizIndex + (state.quizShowSummary ? 1 : 0.4)) / QUIZ_QUESTIONS.length) * 100}%;background:${wf ? '#334155' : '#6366F1'};"></div>
+      if (stage === 'review') {
+        const st = state.quizLastStats;
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
+            ${quizTitleBar}
+            <div class="flex-1 overflow-y-auto ar-scroll p-4 flex flex-col justify-center space-y-3">
+              <div class="rounded-2xl p-4 space-y-3 shadow-sm" style="background:#FFFFFF;border:1.5px ${wf ? 'dashed' : 'solid'} ${border};">
+                <div class="w-11 h-11 mx-auto rounded-2xl flex items-center justify-center" style="background:${wf ? '#E2E8F0' : '#FEF3C7'};color:${wf ? '#0F172A' : '#D97706'};">
+                  ${iconSvg('trophy', 21, 'currentColor')}
+                </div>
+                <div class="text-center space-y-1">
+                  <div class="text-sm font-bold">Welcome Back!</div>
+                  <p class="text-xs leading-snug" style="color:${muted};">Review your recent attempt. Want to beat your best score?</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="rounded-xl p-2.5 text-center space-y-1" style="background:${wf ? '#F8FAFC' : '#F8FBF9'};border:1px solid ${border};">
+                    <div class="text-xs font-medium" style="color:${muted};">Last Attempt</div>
+                    <div class="flex justify-center gap-0.5">
+                      ${[1, 2, 3].map(n => iconSvg('star', 13, n <= st.stars ? (wf ? '#0F172A' : '#F59E0B') : '#CBD5E1')).join('')}
+                    </div>
+                    <div class="text-base font-bold ar-tabular">${st.score} pts</div>
+                    <div class="flex items-center justify-center gap-2 text-xs ar-tabular" style="color:${muted};">
+                      <span class="inline-flex items-center gap-0.5">${iconSvg('check', 11, wf ? '#0F172A' : '#166B47')}${st.correct}/${st.total}</span>
+                      <span class="inline-flex items-center gap-0.5">${iconSvg('clock', 11, muted)}${st.seconds}s</span>
+                    </div>
+                  </div>
+                  <div class="rounded-xl p-2.5 text-center flex flex-col justify-center space-y-1" style="background:${wf ? '#F1F5F9' : '#EEF2FF'};border:1px solid ${wf ? '#475569' : '#6366F1'};">
+                    <div class="inline-flex items-center justify-center gap-1 text-xs font-semibold" style="color:${wf ? '#0F172A' : '#4338CA'};">
+                      ${iconSvg('trophy', 12, 'currentColor')}
+                      <span>Best Score</span>
+                    </div>
+                    <div class="text-xl font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#4338CA'};">${state.quizBestScore}</div>
+                    <div class="text-xs" style="color:${muted};">Personal Best</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button data-action="quiz-retry" class="py-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#6366F1;color:#FFF;'}">
+                    ${iconSvg('reset', 12, 'currentColor')}
+                    <span>Try Again</span>
+                  </button>
+                  <button data-action="go-ar" class="py-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="background:${wf ? '#FFFFFF' : '#EEF4EF'};border:1px solid ${border};color:${ink};">
+                    ${iconSvg('leaf', 12, 'currentColor')}
+                    <span>Back to AR</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">${body}</div>
-        </div>
-        ${renderBottomTabBar(wf, 'quiz')}`;
+          ${renderBottomTabBar(wf, 'quiz')}`;
+      }
+
+      if (stage === 'outOfLives') {
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
+            ${quizTitleBar}
+            <div class="flex-1 flex flex-col justify-center p-4">
+              <div class="rounded-2xl p-4 text-center space-y-3" style="background:#FFFFFF;border:1.5px solid ${wf ? '#475569' : '#DC2626'};">
+                <div class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full mx-auto" style="background:${wf ? '#F1F5F9' : '#FEE2E2'};">${renderHearts(0)}</div>
+                <div class="space-y-1">
+                  <div class="text-sm font-bold">Out of Lives</div>
+                  <p class="text-xs leading-snug" style="color:${muted};">You reached question ${state.quizIndex + 1} of ${QUIZ_QUESTIONS.length}. Review your notes and try again!</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button data-action="quiz-retry" class="py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="${wf ? 'background:#0F172A;color:#FFF;' : 'background:#6366F1;color:#FFF;'}">
+                    ${iconSvg('reset', 12, 'currentColor')}
+                    <span>Try Again</span>
+                  </button>
+                  <button data-action="go-ar" class="py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="background:#EEF4EF;color:${ink};">
+                    ${iconSvg('leaf', 12, 'currentColor')}
+                    <span>Back to AR</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${renderBottomTabBar(wf, 'quiz')}`;
+      }
+
+      if (stage === 'summary') {
+        const st = state.quizLastStats;
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden" style="background:${canvasBg};color:${ink};">
+            ${quizTitleBar}
+            <div class="flex-1 overflow-y-auto ar-scroll p-4 flex flex-col justify-center space-y-3">
+              <div class="rounded-2xl p-4 text-center space-y-2" style="background:${wf ? '#FFFFFF' : '#EEF2FF'};border:1.5px solid ${wf ? '#475569' : '#6366F1'};">
+                <div class="flex justify-center gap-1.5 py-0.5">
+                  ${[1, 2, 3].map((n, i) => `
+                    <span class="inline-flex quiz-star-pop" style="animation-delay:${(0.08 + i * 0.2).toFixed(2)}s;">
+                      ${iconSvg('star', 24, n <= st.stars ? (wf ? '#0F172A' : '#F59E0B') : '#CBD5E1')}
+                    </span>
+                  `).join('')}
+                </div>
+                <div class="quiz-reveal space-y-1.5">
+                  <div class="text-xl font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#4338CA'};">${st.score} pts</div>
+                  <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold" style="color:${muted};">
+                    <span class="inline-flex items-center gap-1">${iconSvg('check', 12, wf ? '#0F172A' : '#166B47')}${st.correct}/${st.total}</span>
+                    <span class="inline-flex items-center gap-1">${iconSvg('clock', 12, muted)}${st.seconds}s</span>
+                    <span class="inline-flex items-center gap-1">${iconSvg('heart', 12, wf ? '#0F172A' : '#DC2626')}${state.quizLives} left</span>
+                  </div>
+                </div>
+              </div>
+              <div class="quiz-reveal space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="rounded-xl p-2.5 text-center space-y-0.5" style="background:#FFFFFF;border:1px solid ${border};">
+                    <div class="inline-flex items-center justify-center gap-1 text-xs" style="color:${muted};">
+                      ${iconSvg('sparkles', 11, wf ? '#0F172A' : '#6366F1')}
+                      <span>Last Run</span>
+                    </div>
+                    <div class="text-sm font-bold ar-tabular">${st.score}</div>
+                  </div>
+                  <div class="rounded-xl p-2.5 text-center space-y-0.5" style="background:#FFFFFF;border:1px solid ${border};">
+                    <div class="inline-flex items-center justify-center gap-1 text-xs" style="color:${muted};">
+                      ${iconSvg('trophy', 11, wf ? '#0F172A' : '#D97706')}
+                      <span>Best Score</span>
+                    </div>
+                    <div class="text-sm font-bold ar-tabular" style="color:${wf ? '#0F172A' : '#166B47'};">${state.quizBestScore}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button data-action="quiz-retry" class="py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="${wf ? 'background:#E2E8F0;border:1px solid #334155;' : 'background:#6366F1;color:#FFF;'}">
+                    ${iconSvg('reset', 12, 'currentColor')}
+                    <span>Try Again</span>
+                  </button>
+                  <button data-action="go-ar" class="py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="${wf ? 'background:#FFF;border:1px solid #334155;' : 'background:#1B8558;color:#FFF;'}">
+                    ${iconSvg('leaf', 12, 'currentColor')}
+                    <span>Back to AR</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${renderBottomTabBar(wf, 'quiz')}`;
+      }
+
+      // Active Duolingo-style Question View ('playing'): Quiz Title Bar + Back + Progress + 3 Lives, 2x2 grid (no ABCD), bottom feedback drawer
+      const q = QUIZ_QUESTIONS[state.quizIndex];
+      const answered = state.quizSelected !== null;
+      const right = state.quizSelected === q.answer;
+      const progressPct = ((state.quizIndex + (answered ? 1 : 0.2)) / QUIZ_QUESTIONS.length) * 100;
+
+      return `
+        <div class="flex-1 flex flex-col justify-between overflow-hidden" style="background:${canvasBg};color:${ink};">
+          ${quizTitleBar}
+          <!-- Duolingo Top Bar: Back + Progress Bar + 3 Lives -->
+          <div class="px-3 pt-2.5 pb-1.5 flex items-center gap-2.5 shrink-0">
+            <button data-action="ask-exit-quiz" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background:#FFF;border:1px solid ${border};" title="Exit Quiz">${iconSvg('back', 14, ink)}</button>
+            <div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background:${border};">
+              <div class="h-full rounded-full transition-all" style="width:${progressPct}%;background:${wf ? '#334155' : '#22A06B'};"></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0" title="${state.quizLives} lives remaining">
+              ${renderHearts(state.quizLives)}
+            </div>
+          </div>
+
+          <!-- Question + 2x2 Answer Tile Grid (No A/B/C/D tags) -->
+          <div class="flex-1 overflow-y-auto ar-scroll px-3 py-2 flex flex-col justify-center space-y-3">
+            <div class="text-sm font-bold leading-snug">${q.question}</div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              ${q.options.map((opt, idx) => {
+                let tileStyle = `background:#FFFFFF;border:1.5px solid ${border};border-bottom-width:3px;color:${ink};`;
+                if (answered && idx === q.answer) {
+                  tileStyle = wf
+                    ? 'background:#E2E8F0;border:2px solid #0F172A;border-bottom-width:3px;color:#0F172A;'
+                    : 'background:#DCFCE7;border:1.5px solid #22A06B;border-bottom-width:3px;color:#166B47;';
+                } else if (answered && idx === state.quizSelected) {
+                  tileStyle = wf
+                    ? 'background:#F1F5F9;border:2px dashed #0F172A;color:#0F172A;'
+                    : 'background:#FEE2E2;border:1.5px solid #DC2626;border-bottom-width:3px;color:#B91C1C;';
+                } else if (answered) {
+                  tileStyle += 'opacity:0.55;';
+                }
+                return `
+                  <button data-quiz-opt="${idx}" class="min-h-[82px] rounded-2xl p-2.5 flex items-center justify-center text-center text-xs font-semibold leading-snug transition active:translate-y-0.5" style="${tileStyle}">
+                    <span>${opt}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Bottom-Docked Feedback Prompt (appears after user taps an answer) -->
+          ${answered ? `
+            <div class="shrink-0 p-3 space-y-2 border-t shadow-lg" style="background:${wf ? '#FFFFFF' : (right ? '#DCFCE7' : '#FEE2E2')};border-color:${wf ? '#475569' : (right ? '#22A06B' : '#DC2626')};">
+              <div class="flex items-center gap-1.5 text-xs font-bold" style="color:${wf ? '#0F172A' : (right ? '#166B47' : '#B91C1C')};">
+                ${iconSvg(right ? 'check' : 'close', 14, 'currentColor')}
+                <span class="inline-flex items-center gap-1">${right ? 'Correct!' : (state.quizLives > 0 ? `Not quite · &minus;1 ${iconSvg('heart', 12, 'currentColor')}` : 'Not quite · Out of lives')}</span>
+              </div>
+              <p class="text-xs leading-snug" style="color:${ink};">${q.explanation}</p>
+              <button data-action="quiz-next" class="w-full py-2 rounded-full text-xs font-bold" style="${wf ? 'background:#0F172A;color:#FFF;' : `background:${right ? '#1B8558' : '#B91C1C'};color:#FFF;`}">
+                ${state.quizLives <= 0 ? 'See Result' : (state.quizIndex < QUIZ_QUESTIONS.length - 1 ? 'Continue' : 'Finish Quiz')}
+              </button>
+            </div>
+          ` : '<div class="h-3 shrink-0"></div>'}
+        </div>`;
     }
 
     function renderProgressScreen(wf) {
@@ -1315,34 +1686,53 @@
       const muted = wf ? '#475569' : '#4C6355';
       const border = wf ? '#64748B' : '#D5E3D8';
 
+      const totalQ = QUIZ_QUESTIONS.length;
+      const bestCorrect = Math.min(totalQ, state.quizBestCorrect || 0);
       const pillars = [
-        { id: 'conditions', title: 'Conditions Collected', val: `${state.savedIds.length} / 6`, pct: (state.savedIds.length / 6) * 100, color: '#1B8558' },
-        { id: 'parts', title: 'Plant Parts Explored', val: `${state.exploredParts.size} / 5`, pct: (state.exploredParts.size / 5) * 100, color: '#0EA5E9' },
-        { id: 'quiz', title: 'Quiz Mastery', val: state.quizBadgeEarned ? `Badge · Best ${state.quizBestScore}` : 'Not Completed', pct: state.quizBadgeEarned ? 100 : 0, color: '#6366F1' }
+        { id: 'conditions', title: 'Conditions Collected', icon: 'gallery', val: `${state.savedIds.length} / 6`, pct: (state.savedIds.length / 6) * 100, color: '#1B8558', tint: '#DCFCE7', inkCol: '#166B47', complete: state.savedIds.length === 6 },
+        { id: 'parts', title: 'Plant Parts Explored', icon: 'hotspot', val: `${state.exploredParts.size} / 5`, pct: (state.exploredParts.size / 5) * 100, color: '#0EA5E9', tint: '#E0F2FE', inkCol: '#0369A1', complete: state.exploredParts.size === 5 },
+        { id: 'quiz', title: 'Quiz Mastery', icon: 'trophy', val: `${bestCorrect} / ${totalQ}`, pct: (bestCorrect / totalQ) * 100, color: '#6366F1', tint: '#EEF2FF', inkCol: '#4338CA', complete: bestCorrect === totalQ }
       ];
 
       return `
         <div class="flex-1 flex flex-col" style="background:${canvasBg};color:${ink};">
-          <div class="px-3 py-2.5 flex items-center justify-between border-b" style="border-color:${border};">
-            <div class="text-sm font-bold">Overall Progress</div>
-            <button data-action="preview-celebration" class="px-2.5 py-1 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;' : 'background:#FEF3C7;color:#B45309;'}">Test Celebration</button>
+          <div class="px-3 py-2.5 min-h-[44px] flex items-center justify-between border-b shrink-0" style="border-color:${border};">
+            <div class="text-sm font-bold leading-tight">Overall Progress</div>
+            <button data-action="preview-celebration" class="px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1" style="${wf ? 'background:#E2E8F0;' : 'background:#FEF3C7;color:#B45309;'}">
+              ${iconSvg('sparkles', 12, 'currentColor')}
+              <span>Test Celebration</span>
+            </button>
           </div>
           <div class="flex-1 overflow-y-auto ar-scroll p-3 space-y-2.5">
             ${pillars.map(p => `
               <div class="rounded-2xl p-3 space-y-2" style="background:#FFFFFF;border:1px solid ${border};">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold">${p.title}</span>
-                  <span class="text-xs font-bold ar-tabular" style="color:${wf ? ink : p.color};">${p.val}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:${wf ? '#E2E8F0' : p.tint};color:${wf ? '#0F172A' : p.inkCol};">
+                      ${iconSvg(p.icon, 16, 'currentColor')}
+                    </span>
+                    <span class="text-xs font-bold truncate">${p.title}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${p.complete ? `<span class="w-4 h-4 rounded-full inline-flex items-center justify-center" style="background:${wf ? '#0F172A' : p.color};color:#FFFFFF;">${iconSvg('check', 10, 'currentColor')}</span>` : ''}
+                    <span class="text-xs font-bold ar-tabular" style="color:${wf ? ink : p.inkCol};">${p.val}</span>
+                  </div>
                 </div>
                 <div class="w-full h-2 rounded-full overflow-hidden" style="background:#E5ECE7;">
                   <div class="h-full rounded-full" style="width:${p.pct}%;background:${wf ? '#334155' : p.color};"></div>
                 </div>
                 <div class="flex justify-end">
-                  <button data-reset-pillar="${p.id}" class="text-xs font-semibold" style="color:${wf ? ink : '#B91C1C'};">Reset ${p.id}</button>
+                  <button data-reset-pillar="${p.id}" class="inline-flex items-center gap-1 text-xs font-semibold" style="color:${wf ? ink : '#B91C1C'};">
+                    ${iconSvg('reset', 11, 'currentColor')}
+                    <span>Reset ${p.id}</span>
+                  </button>
                 </div>
               </div>
             `).join('')}
-            <button data-reset-pillar="all" class="w-full py-2 rounded-full text-xs font-semibold" style="${wf ? 'background:#E2E8F0;border:1px solid #334155;' : 'background:#FEE2E2;color:#B91C1C;'}">Reset All Progress</button>
+            <button data-reset-pillar="all" class="w-full py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5" style="${wf ? 'background:#E2E8F0;border:1px solid #334155;' : 'background:#FEE2E2;color:#B91C1C;'}">
+              ${iconSvg('trash', 12, 'currentColor')}
+              <span>Reset All Progress</span>
+            </button>
           </div>
         </div>
         ${renderBottomTabBar(wf, 'progress')}`;
@@ -1466,15 +1856,15 @@
 
         const updateFromClientY = (clientY) => {
           const rect = zoomTrack.getBoundingClientRect();
-          const travel = Math.max(1, rect.height - 40);
-          const raw = (clientY - (rect.top + 20)) / travel;
+          const travel = Math.max(1, rect.height - 80);
+          const raw = (clientY - (rect.top + 40)) / travel;
           const norm = 1 - Math.max(0, Math.min(1, raw));
           state.zoomLevel = +(1 + norm * 2).toFixed(1);
           const thumbEl = document.getElementById('zoom-inplace-thumb');
           const fillEl = document.getElementById('zoom-inplace-fill');
           const badgeEl = document.getElementById('zoom-inplace-badge');
           const svgEl = document.getElementById('ar-seedling-svg');
-          if (thumbEl) thumbEl.style.top = `${Math.round((1 - norm) * travel)}px`;
+          if (thumbEl) thumbEl.style.top = `${20 + Math.round((1 - norm) * travel)}px`;
           if (fillEl) fillEl.style.height = `${Math.round(norm * 100)}%`;
           if (badgeEl) badgeEl.textContent = `${state.zoomLevel.toFixed(1)}×`;
           if (svgEl) svgEl.style.transform = `scale(${0.72 + (state.zoomLevel - 1) * 0.25})`;
@@ -1497,6 +1887,7 @@
           dragging = false;
           if (!moved && startOnThumb) {
             state.zoomExpanded = false;
+            state.zoomTrackAbovePx = null;
             if (state.screen === 'zoom') state.screen = 'active';
             renderPhone();
             renderSpecInspector();
@@ -1553,34 +1944,62 @@
         renderPhone();
       }));
 
-      document.querySelectorAll('[data-toggle-card]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-toggle-card]').forEach(b => {
         const id = b.getAttribute('data-toggle-card');
-        if (state.selectedCompareIds.includes(id)) state.selectedCompareIds = state.selectedCompareIds.filter(x => x !== id);
-        else if (state.selectedCompareIds.length < 2) state.selectedCompareIds.push(id);
-        else state.selectedCompareIds = [state.selectedCompareIds[1], id];
-        renderPhone();
-      }));
+        if (state.collectionDeleteMode) {
+          b.addEventListener('click', () => {
+            if (state.deleteSelectedIds.includes(id)) state.deleteSelectedIds = state.deleteSelectedIds.filter(x => x !== id);
+            else state.deleteSelectedIds.push(id);
+            renderPhone();
+          });
+          return;
+        }
 
-      document.querySelectorAll('[data-delete-card]').forEach(b => b.addEventListener('click', () => {
-        const id = b.getAttribute('data-delete-card');
-        state.confirmDialog = {
-          title: 'Delete Saved Condition?',
-          message: 'Remove this saved experiment from your Conditions Collection?',
-          confirmLabel: 'Delete',
-          onConfirm: () => {
-            state.savedIds = state.savedIds.filter(x => x !== id);
-            state.selectedCompareIds = state.selectedCompareIds.filter(x => x !== id);
-            showActionToast('Condition Deleted');
-          }
+        let holdTimer = null;
+        let longPressed = false;
+        const clearHold = () => {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
         };
-        renderPhone();
-      }));
+
+        b.addEventListener('pointerdown', () => {
+          longPressed = false;
+          clearHold();
+          holdTimer = setTimeout(() => {
+            longPressed = true;
+            state.confirmDialog = {
+              title: 'Delete Saved Condition?',
+              message: 'Remove this saved experiment from your Conditions Collection?',
+              confirmLabel: 'Delete',
+              onConfirm: () => {
+                state.savedIds = state.savedIds.filter(x => x !== id);
+                state.selectedCompareIds = state.selectedCompareIds.filter(x => x !== id);
+                showActionToast('Condition Deleted');
+              }
+            };
+            renderPhone();
+          }, 550);
+        });
+        b.addEventListener('pointerup', clearHold);
+        b.addEventListener('pointerleave', clearHold);
+        b.addEventListener('pointercancel', clearHold);
+        b.addEventListener('click', () => {
+          if (longPressed) { longPressed = false; return; }
+          if (state.selectedCompareIds.includes(id)) state.selectedCompareIds = state.selectedCompareIds.filter(x => x !== id);
+          else if (state.selectedCompareIds.length < 2) state.selectedCompareIds.push(id);
+          else state.selectedCompareIds = [state.selectedCompareIds[1], id];
+          renderPhone();
+        });
+      });
 
       document.querySelectorAll('[data-quiz-opt]').forEach(b => b.addEventListener('click', () => {
         if (state.quizSelected !== null) return;
         const idx = parseInt(b.getAttribute('data-quiz-opt'), 10);
         state.quizSelected = idx;
-        if (idx === QUIZ_QUESTIONS[state.quizIndex].answer) state.quizCorrect++;
+        if (idx === QUIZ_QUESTIONS[state.quizIndex].answer) {
+          state.quizCorrect++;
+        } else {
+          state.quizLives = Math.max(0, state.quizLives - 1);
+        }
         renderPhone();
       }));
 
@@ -1593,7 +2012,7 @@
           onConfirm: () => {
             if (p === 'conditions' || p === 'all') { state.savedIds = []; state.selectedCompareIds = []; }
             if (p === 'parts' || p === 'all') { state.exploredParts = new Set(); state.selectedPin = null; state.pendingPartsCelebration = false; }
-            if (p === 'quiz' || p === 'all') { state.quizBadgeEarned = false; state.quizBestScore = 0; }
+            if (p === 'quiz' || p === 'all') { state.quizBadgeEarned = false; state.quizBestScore = 0; state.quizBestCorrect = 0; }
             showActionToast('Progress Reset');
           }
         };
@@ -1615,7 +2034,8 @@
           setScreen('collection'); return;
         }
         if (act === 'open-compare') { setScreen('compare'); return; }
-        if (act === 'toggle-status-strip') state.statusCollapsed = !state.statusCollapsed;
+        if (act === 'toggle-compare-takeaway') { state.compareTakeawayRevealed = !state.compareTakeawayRevealed; }
+        else if (act === 'toggle-status-strip') state.statusCollapsed = !state.statusCollapsed;
         else if (act === 'toggle-hotspots') { state.hotspotsVisible = !state.hotspotsVisible; showActionToast(state.hotspotsVisible ? 'Hotspots Visible' : 'Hotspots Hidden'); }
         else if (act === 'toggle-parts-modal') { state.partsModalOpen = !state.partsModalOpen; state.screen = state.partsModalOpen ? 'parts' : 'active'; renderSpecInspector(); }
         else if (act === 'dismiss-parts-modal') { state.partsModalOpen = false; if (state.screen === 'parts') state.screen = 'active'; renderSpecInspector(); }
@@ -1639,7 +2059,12 @@
           state.screen = 'active';
           renderSpecInspector();
         }
-        else if (act === 'toggle-zoom-fab') { state.zoomExpanded = !state.zoomExpanded; state.screen = state.zoomExpanded ? 'zoom' : 'active'; renderSpecInspector(); }
+        else if (act === 'toggle-zoom-fab') {
+          state.zoomExpanded = !state.zoomExpanded;
+          state.zoomTrackAbovePx = state.zoomExpanded ? computeZoomAbovePx(state.zoomLevel) : null;
+          state.screen = state.zoomExpanded ? 'zoom' : 'active';
+          renderSpecInspector();
+        }
         else if (act === 'close-pin') { state.selectedPin = null; maybeFlushPartsCelebration(); }
         else if (act === 'toggle-play') {
           if (state.progress >= 0.999) state.progress = 0;
@@ -1656,34 +2081,82 @@
           if (state.savedIds.length === 6) {
             state.celebrationDialog = { title: 'Collection Complete (6/6)!', subtitle: 'You explored every Water × Light combination.' };
           }
-        } else if (act === 'ask-clear-collection') {
+        } else if (act === 'enter-delete-mode') {
+          state.collectionDeleteMode = true;
+          state.deleteSelectedIds = [];
+          renderSpecInspector();
+        } else if (act === 'exit-delete-mode') {
+          state.collectionDeleteMode = false;
+          state.deleteSelectedIds = [];
+          renderSpecInspector();
+        } else if (act === 'toggle-delete-all') {
+          state.deleteSelectedIds = state.deleteSelectedIds.length === state.savedIds.length ? [] : [...state.savedIds];
+        } else if (act === 'confirm-multi-delete') {
+          const count = state.deleteSelectedIds.length;
+          if (count === 0) return;
           state.confirmDialog = {
-            title: 'Clear All Conditions?',
-            message: 'Remove all saved experiments from your collection?',
-            confirmLabel: 'Clear All',
-            onConfirm: () => { state.savedIds = []; state.selectedCompareIds = []; showActionToast('Collection Cleared'); }
+            title: `Delete ${count} Condition${count > 1 ? 's' : ''}?`,
+            message: `Remove ${count} selected experiment${count > 1 ? 's' : ''} from your Conditions Collection?`,
+            confirmLabel: `Delete (${count})`,
+            onConfirm: () => {
+              const delSet = new Set(state.deleteSelectedIds);
+              state.savedIds = state.savedIds.filter(x => !delSet.has(x));
+              state.selectedCompareIds = state.selectedCompareIds.filter(x => !delSet.has(x));
+              state.deleteSelectedIds = [];
+              state.collectionDeleteMode = false;
+              renderSpecInspector();
+              showActionToast(`Deleted ${count} Condition${count > 1 ? 's' : ''}`);
+            }
           };
+        } else if (act === 'quiz-start') {
+          state.quizConfirmedOnce = true;
+          state.quizStage = 'playing';
+          state.quizLives = 3;
+          state.quizIndex = 0;
+          state.quizSelected = null;
+          state.quizCorrect = 0;
+          state.quizStartMs = Date.now();
+          renderSpecInspector();
         } else if (act === 'ask-exit-quiz') {
           state.confirmDialog = {
             title: 'Leave Quiz Session?',
             message: 'Your current quiz progress will be lost.',
             confirmLabel: 'Exit Quiz',
-            onConfirm: () => { state.quizIndex = 0; state.quizSelected = null; state.quizCorrect = 0; setScreen('active'); }
+            onConfirm: () => {
+              state.quizIndex = 0; state.quizSelected = null; state.quizCorrect = 0;
+              state.quizLives = 3; state.quizStage = state.quizConfirmedOnce ? 'playing' : 'confirm';
+              setScreen('active');
+            }
           };
         } else if (act === 'quiz-next') {
-          if (state.quizIndex < QUIZ_QUESTIONS.length - 1) { state.quizIndex++; state.quizSelected = null; }
-          else {
+          if (state.quizLives <= 0) {
+            state.quizBestCorrect = Math.max(state.quizBestCorrect || 0, state.quizCorrect);
+            state.quizStage = 'outOfLives';
+            renderSpecInspector();
+          } else if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
+            state.quizIndex++;
+            state.quizSelected = null;
+          } else {
             const secs = Math.max(8, Math.round((Date.now() - state.quizStartMs) / 1000));
-            const score = Math.max(100, state.quizCorrect * 220 + Math.max(0, 120 - secs * 2));
-            const stars = state.quizCorrect === 4 ? 3 : state.quizCorrect >= 3 ? 2 : 1;
+            const score = Math.max(100, state.quizCorrect * 200 + state.quizLives * 50 + Math.max(0, 120 - secs * 2));
+            const stars = (state.quizCorrect === 4 && state.quizLives === 3) ? 3 : state.quizCorrect >= 3 ? 2 : 1;
             state.quizLastStats = { correct: state.quizCorrect, total: 4, seconds: secs, score, stars };
             if (score > state.quizBestScore) state.quizBestScore = score;
+            state.quizBestCorrect = Math.max(state.quizBestCorrect || 0, state.quizCorrect);
             state.quizBadgeEarned = true;
-            state.quizShowSummary = true;
+            state.quizStage = 'summary';
+            renderSpecInspector();
             if (state.quizCorrect === 4) state.celebrationDialog = { title: 'Quiz Mastery Badge!', subtitle: `Perfect 4/4 score (${score} pts).` };
           }
         } else if (act === 'quiz-retry') {
-          state.quizIndex = 0; state.quizSelected = null; state.quizCorrect = 0; state.quizStartMs = Date.now(); state.quizShowSummary = false;
+          state.quizConfirmedOnce = true;
+          state.quizStage = 'playing';
+          state.quizLives = 3;
+          state.quizIndex = 0;
+          state.quizSelected = null;
+          state.quizCorrect = 0;
+          state.quizStartMs = Date.now();
+          renderSpecInspector();
         } else if (act === 'preview-celebration') {
           state.celebrationDialog = { title: 'Milestone Unlocked!', subtitle: 'Badge Celebration dialog triggers at Quiz mastery, 5/5 Parts, or 6/6 Conditions.' };
         } else if (act === 'confirm-ok') {
@@ -1745,6 +2218,47 @@
           state.scanDetecting = !state.scanDetecting;
           renderSpecInspector(); renderPhone();
         });
+      } else if (state.screen === 'quiz') {
+        extra.innerHTML = `
+          <div class="text-xs font-semibold">Quiz State Preview</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${[
+              ['confirm', '1st-Time Confirm'],
+              ['review', 'Return Review'],
+              ['playing', 'Active Question'],
+              ['outOfLives', 'Out of Lives'],
+              ['summary', 'Summary & Stars']
+            ].map(([k, lbl]) => `
+              <button data-qstage="${k}" class="text-left text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] ${state.quizStage === k ? 'font-bold bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)]'}">${lbl}</button>
+            `).join('')}
+          </div>`;
+        extra.querySelectorAll('[data-qstage]').forEach(b => b.addEventListener('click', () => {
+          const st = b.getAttribute('data-qstage');
+          state.quizStage = st;
+          if (st === 'confirm') { state.quizConfirmedOnce = false; }
+          if (st === 'review') { state.quizConfirmedOnce = true; }
+          if (st === 'playing') { state.quizConfirmedOnce = true; state.quizLives = 3; state.quizSelected = null; state.quizIndex = 0; state.quizCorrect = 0; }
+          if (st === 'outOfLives') { state.quizConfirmedOnce = true; state.quizLives = 0; }
+          renderSpecInspector(); renderPhone();
+        }));
+      } else if (state.screen === 'collection') {
+        extra.innerHTML = `
+          <div class="text-xs font-semibold">Collection Mode &amp; Demo Data</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btn-toggle-del-mode" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-semibold">
+              ${state.collectionDeleteMode ? 'Exit Delete (Multiple) Mode' : 'Enter Delete (Multiple) Mode'}
+            </button>
+            <button id="btn-fill-6" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)]">Fill All 6 Conditions</button>
+          </div>`;
+        document.getElementById('btn-toggle-del-mode').addEventListener('click', () => {
+          state.collectionDeleteMode = !state.collectionDeleteMode;
+          state.deleteSelectedIds = [];
+          renderSpecInspector(); renderPhone();
+        });
+        document.getElementById('btn-fill-6').addEventListener('click', () => {
+          state.savedIds = ALL_COMBOS.map(c => c.id);
+          renderSpecInspector(); renderPhone();
+        });
       } else if (state.screen === 'system') {
         extra.innerHTML = `
           <div class="text-xs font-semibold">System Sub-State</div>
@@ -1771,7 +2285,7 @@
           </div>`;
         document.getElementById('btn-fresh-launch').addEventListener('click', () => {
           state.savedIds = []; state.selectedCompareIds = []; state.exploredParts = new Set(); state.pendingPartsCelebration = false;
-          state.quizBadgeEarned = false; state.water = 'Adequate'; state.light = 'Adequate';
+          state.quizBadgeEarned = false; state.quizBestScore = 0; state.quizBestCorrect = 0; state.water = 'Adequate'; state.light = 'Adequate';
           state.progress = 1.0; setScreen('active'); showActionToast('Fresh Launch: Collection & Quiz Locked');
         });
         document.getElementById('btn-ready-save').addEventListener('click', () => {
@@ -1820,14 +2334,14 @@
         surfEl.dataset.built = '1';
         surfEl.innerHTML = ['hudSurface', 'hudSurfaceElevated', 'fabCondTint', 'fabPartsTint', 'emeraldHudText', 'emeraldCta', 'modalCanvas', 'modalSurface', 'modalInk', 'modalMuted']
           .map(k => swatchCard(k, TOKENS[k])).join('');
-        document.getElementById('palette-semantics').innerHTML = ['healthHealthy', 'healthEtiolated', 'healthStunted', 'healthDormant', 'waterAccent', 'lightAccent', 'quizAccent', 'compareTealDark', 'dangerDark', 'pinSeedCoat', 'pinRadicle', 'pinLateral', 'pinHypocotyl', 'pinCotyledons']
+        document.getElementById('palette-semantics').innerHTML = ['healthHealthy', 'healthEtiolated', 'healthStunted', 'healthDormant', 'waterAccent', 'lightAccent', 'quizAccent', 'compareRoseDark', 'dangerDark', 'pinSeedCoat', 'pinRadicle', 'pinLateral', 'pinHypocotyl', 'pinCotyledons']
           .map(k => swatchCard(k, TOKENS[k])).join('');
 
         const modalRows = [
           { name: 'modalInk (#132219) on modalSurface (#FFFFFF)', ratio: contrastRatio(TOKENS.modalInk, TOKENS.modalSurface) },
           { name: 'modalMuted (#4C6355) on modalSurface (#FFFFFF)', ratio: contrastRatio(TOKENS.modalMuted, TOKENS.modalSurface) },
           { name: 'emeraldDark (#166B47) on emeraldTint (#DCFCE7)', ratio: contrastRatio(TOKENS.emeraldDark, TOKENS.emeraldTint) },
-          { name: 'compareTealDark (#115E59) on #CCFBF1', ratio: contrastRatio(TOKENS.compareTealDark, { r: 204, g: 251, b: 241 }) },
+          { name: 'compareRoseDark (#BE185D) on #FCE7F3', ratio: contrastRatio(TOKENS.compareRoseDark, { r: 252, g: 231, b: 243 }) },
           { name: 'dangerDark (#B91C1C) on #FEE2E2', ratio: contrastRatio(TOKENS.dangerDark, { r: 254, g: 226, b: 226 }) },
           { name: 'quizDark (#4338CA) on #EEF2FF', ratio: contrastRatio(TOKENS.quizDark, { r: 238, g: 242, b: 255 }) }
         ];
@@ -1839,7 +2353,7 @@
         const refinements = [
           { title: '1. HUD Emerald Accent Ink', was: '#22A06B (3.45:1)', now: '#4ADE80 (6.58:1 AA)', desc: 'Applied to discovery prompt & active FAB labels over dark glass.' },
           { title: '2. Primary Filled CTA', was: '#FFFFFF on #22A06B (3.33:1)', now: '#FFFFFF on #1B8558 (4.55:1 AA)', desc: 'Applied to camera Save shutter, Compare, and Back to AR CTAs.' },
-          { title: '3. Series B Badge Ink', was: '#0D9488 on #CCFBF1 (3.32:1)', now: '#115E59 on #CCFBF1 (6.73:1 AA)', desc: 'Applied to Comparison Experiment B pills while keeping #0D9488 bars.' },
+          { title: '3. Series B Complementary Ink', was: '#DB2777 on #FCE7F3 (4.06:1)', now: '#BE185D on #FCE7F3 (5.24:1 AA)', desc: 'Applied to Comparison Experiment B pills opposite emerald green Series A while keeping #DB2777 bars.' },
           { title: '4. Danger Pill & Reset Ink', was: '#DC2626 on #FEE2E2 (3.95:1)', now: '#B91C1C on #FEE2E2 (5.16:1 AA)', desc: 'Applied to Reset Progress, Delete, and Incorrect Quiz feedback.' }
         ];
         document.getElementById('wcag-refinements').innerHTML = refinements.map(rf => `
@@ -1945,9 +2459,24 @@
         state.condSnapshot = null;
       }
       state.screen = screen;
+      if (screen === 'compare') {
+        state.compareTakeawayRevealed = false;
+      }
+      if (screen !== 'collection') {
+        state.collectionDeleteMode = false;
+        state.deleteSelectedIds = [];
+      }
+      if (screen === 'quiz') {
+        if (!state.quizConfirmedOnce) {
+          state.quizStage = 'confirm';
+        } else {
+          state.quizStage = 'review';
+        }
+      }
       if (screen === 'parts') state.partsModalOpen = true;
       else if (screen !== 'parts') state.partsModalOpen = false;
       state.zoomExpanded = (screen === 'zoom');
+      state.zoomTrackAbovePx = state.zoomExpanded ? computeZoomAbovePx(state.zoomLevel) : null;
       document.querySelectorAll('.screen-btn').forEach(b => {
         const active = b.getAttribute('data-screen') === screen;
         b.style.background = active ? 'var(--primary)' : 'transparent';
@@ -1979,15 +2508,26 @@
       state.progress = 1.0;
       state.water = 'Adequate';
       state.light = 'Adequate';
+      state.zoomTrackAbovePx = null;
       state.zoomLevel = 1.4;
       state.savedIds = ['Adequate_Adequate', 'Adequate_NoLight'];
       state.selectedCompareIds = ['Adequate_Adequate', 'Adequate_NoLight'];
+      state.compareTakeawayRevealed = false;
+      state.collectionDeleteMode = false;
+      state.deleteSelectedIds = [];
       state.exploredParts = new Set(['SeedCoat', 'Cotyledons']);
       state.selectedPin = 'Cotyledons';
       state.pendingPartsCelebration = false;
       state.confirmDialog = null;
       state.celebrationDialog = null;
+      state.quizStage = 'confirm';
+      state.quizConfirmedOnce = false;
+      state.quizLives = 3;
+      state.quizIndex = 0;
+      state.quizSelected = null;
+      state.quizCorrect = 0;
       state.quizBestScore = 940;
+      state.quizBestCorrect = 4;
       state.quizBadgeEarned = true;
       setScreen('active');
     });
