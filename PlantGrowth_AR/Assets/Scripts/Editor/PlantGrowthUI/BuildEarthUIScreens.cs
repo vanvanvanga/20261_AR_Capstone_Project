@@ -19,6 +19,7 @@ internal static partial class BuildEarthUIScreens
         rect.pivot = new Vector2(0.5f, 0f);
         rect.anchoredPosition = Vector2.zero;
         rect.sizeDelta = new Vector2(0f, 136f);
+        H.AttachScaled(barObj, UIScaleRole.TabBar);
 
         var bg = barObj.GetComponent<Image>();
         bg.color = theme.ivory;
@@ -149,7 +150,7 @@ internal static partial class BuildEarthUIScreens
         cVlg.childForceExpandWidth = false;
         cVlg.childForceExpandHeight = false;
 
-        var cfmHero = CreateSmallGlyph("QuizHero", cfmPanel.transform, theme.iconQuizHero, Color.white, 136f);
+        var cfmHero = CreateSmallGlyph("QuizHero", cfmPanel.transform, theme.iconQuizHero, Color.white, 176f);
         var cfmHeroCg = cfmHero.gameObject.AddComponent<CanvasGroup>();
         var cfmTitle = H.CreateLabel("Title", cfmPanel.transform, theme.fontDisplay, theme.displaySize, theme.espresso, TextAlignmentOptions.Center, "Ready for the Quiz?");
         var cfmSub = H.CreateLabel("Subtitle", cfmPanel.transform, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, "Test what you observed in your mung bean experiments.");
@@ -161,8 +162,8 @@ internal static partial class BuildEarthUIScreens
         TMP_Text cfmQs = CreateInfoChip("QsChip", chipsRow.transform, theme, theme.sandWash, theme.chestnut, "8 Qs");
         TMP_Text cfmTimed = CreateInfoChip("TimedChip", chipsRow.transform, theme, theme.mossWash, theme.mossDark, "Timed");
 
-        UIButtonVisual startBtn = H.CreateStickerButton("StartQuizBtn", cfmPanel.transform, theme, theme.moss, theme.mossDark, Color.white, "Start Quiz", null, 520f, 112f);
-        UIButtonVisual notNowBtn = H.CreateStickerButton("NotNowBtn", cfmPanel.transform, theme, theme.ivory, theme.sandstoneLip, theme.umber, "Not Now", null, 520f, 100f, borderColor: theme.sandstone);
+        UIButtonVisual startBtn = H.CreateStickerButton("StartQuizBtn", cfmPanel.transform, theme, theme.chestnut, theme.walnut, Color.white, "Start Quiz", null, 520f, 112f);
+        UIButtonVisual notNowBtn = H.CreateStickerButton("NotNowBtn", cfmPanel.transform, theme, theme.ivory, theme.taupe, theme.moss, "Not Now", null, 520f, 100f, borderColor: theme.taupe);
 
         var cfmStagger = new[] { cfmTitle.rectTransform, cfmSub.rectTransform, chipsRow.GetComponent<RectTransform>(), startBtn.GetComponent<RectTransform>(), notNowBtn.GetComponent<RectTransform>() };
 
@@ -177,7 +178,7 @@ internal static partial class BuildEarthUIScreens
         rVlg.childForceExpandWidth = false;
         rVlg.childForceExpandHeight = false;
 
-        var revHero = CreateSmallGlyph("TrophyHero", revPanel.transform, theme.iconTrophyHero, Color.white, 136f);
+        var revHero = CreateSmallGlyph("TrophyHero", revPanel.transform, theme.iconTrophyHero, Color.white, 176f);
         var revHeroCg = revHero.gameObject.AddComponent<CanvasGroup>();
         var revTitle = H.CreateLabel("Title", revPanel.transform, theme.fontDisplay, theme.displaySize, theme.espresso, TextAlignmentOptions.Center, "Welcome Back!");
         var revSub = H.CreateLabel("Subtitle", revPanel.transform, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, "Review your recent attempt.");
@@ -186,10 +187,10 @@ internal static partial class BuildEarthUIScreens
         revCardsRow.GetComponent<HorizontalLayoutGroup>().spacing = 20f;
         revCardsRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
         (TMP_Text lastHead, TMP_Text lastScore, TMP_Text lastMeta) = CreateScoreStatCard("LastAttempt", revCardsRow.transform, theme, theme.ivory, theme.sandstone, theme.chestnut, "Last Attempt");
-        (TMP_Text bestHead, TMP_Text bestScore, TMP_Text bestMeta) = CreateScoreStatCard("BestScore", revCardsRow.transform, theme, theme.sandWash, theme.caramel, theme.mossDark, "Best Score");
+        (TMP_Text bestHead, TMP_Text bestScore, TMP_Text bestMeta) = CreateScoreStatCard("BestScore", revCardsRow.transform, theme, theme.sandWash, theme.chestnut, theme.walnut, "Best Score");
 
-        UIButtonVisual revRetryBtn = H.CreateStickerButton("TryAgainBtn", revPanel.transform, theme, theme.moss, theme.mossDark, Color.white, "Try Again", null, 520f, 112f);
-        UIButtonVisual revBackBtn = H.CreateStickerButton("BackToArBtn", revPanel.transform, theme, theme.ivory, theme.sandstoneLip, theme.umber, "Back to AR", null, 520f, 100f, borderColor: theme.sandstone);
+        UIButtonVisual revRetryBtn = H.CreateStickerButton("TryAgainBtn", revPanel.transform, theme, theme.chestnut, theme.walnut, Color.white, "Try Again", null, 520f, 112f);
+        UIButtonVisual revBackBtn = H.CreateStickerButton("BackToArBtn", revPanel.transform, theme, theme.ivory, theme.taupe, theme.moss, "Back to AR", null, 520f, 100f, borderColor: theme.taupe);
         revPanel.SetActive(false);
 
         var revStagger = new[] { revTitle.rectTransform, revSub.rectTransform, revCardsRow.GetComponent<RectTransform>(), revRetryBtn.GetComponent<RectTransform>(), revBackBtn.GetComponent<RectTransform>() };
@@ -328,7 +329,7 @@ internal static partial class BuildEarthUIScreens
         var oolGroups = new CanvasGroup[3];
         for (int i = 0; i < 3; i++)
         {
-            float sz = i == 1 ? 148f : 124f;
+            float sz = i == 1 ? 220f : 184f;
             var hImg = CreateSmallGlyph($"BrokenHeart_{i}", oolHeartsRow.transform, theme.iconHeartBroken, Color.white, sz);
             oolRects[i] = hImg.rectTransform;
             oolGroups[i] = hImg.gameObject.AddComponent<CanvasGroup>();
@@ -336,7 +337,7 @@ internal static partial class BuildEarthUIScreens
         var oolTitle = H.CreateLabel("Title", oolPanel.transform, theme.fontDisplay, theme.displaySize, theme.brickDark, TextAlignmentOptions.Center, "Out of Lives");
         var oolBody = H.CreateLabel("Body", oolPanel.transform, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, "You reached question 1 of 8.");
         UIButtonVisual oolRetry = H.CreateStickerButton("TryAgainBtn", oolPanel.transform, theme, theme.chestnut, theme.walnut, Color.white, "Try Again", null, 520f, 112f);
-        UIButtonVisual oolBack = H.CreateStickerButton("BackBtn", oolPanel.transform, theme, theme.ivory, theme.sandstoneLip, theme.umber, "Back to AR", null, 520f, 100f, borderColor: theme.sandstone);
+        UIButtonVisual oolBack = H.CreateStickerButton("BackBtn", oolPanel.transform, theme, theme.ivory, theme.taupe, theme.moss, "Back to AR", null, 520f, 100f, borderColor: theme.taupe);
         oolPanel.SetActive(false);
 
         var oolStagger = new[] { oolTitle.rectTransform, oolBody.rectTransform, oolRetry.GetComponent<RectTransform>(), oolBack.GetComponent<RectTransform>() };
@@ -360,21 +361,21 @@ internal static partial class BuildEarthUIScreens
         var sumStarGroups = new CanvasGroup[3];
         for (int i = 0; i < 3; i++)
         {
-            float sz = i == 1 ? 156f : 128f;
+            float sz = i == 1 ? 220f : 184f;
             var sImg = CreateSmallGlyph($"Star_{i}", starsRow.transform, theme.iconStarEarned, Color.white, sz);
             sumStarImgs[i] = sImg;
             sumStarRects[i] = sImg.rectTransform;
             sumStarGroups[i] = sImg.gameObject.AddComponent<CanvasGroup>();
         }
 
-        var sumScore = H.CreateLabel("ScoreBig", sumPanel.transform, theme.fontDisplay, theme.displayScoreSize, theme.chestnut, TextAlignmentOptions.Center, "800", false);
+        var sumScore = H.CreateLabel("ScoreBig", sumPanel.transform, theme.fontDisplay, theme.displayScoreSize, theme.walnut, TextAlignmentOptions.Center, "800", false);
         GameObject sumMetaRow = H.CreateChild("MetaRow", sumPanel.transform, typeof(HorizontalLayoutGroup));
         sumMetaRow.GetComponent<HorizontalLayoutGroup>().spacing = 28f;
         sumMetaRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
         var sumAcc = H.CreateLabel("Accuracy", sumMetaRow.transform, theme.fontBold, theme.headingSize, theme.mossDark, TextAlignmentOptions.Center, "8/8", false);
         var sumTime = H.CreateLabel("Time", sumMetaRow.transform, theme.fontBold, theme.headingSize, theme.umber, TextAlignmentOptions.Center, "24s", false);
 
-        GameObject bestBox = H.CreateStickerCard("BestScoreCard", sumPanel.transform, theme, theme.sandWash, theme.caramel, theme.caramel, out RectTransform bFace, out _);
+        GameObject bestBox = H.CreateStickerCard("BestScoreCard", sumPanel.transform, theme, theme.ivory, theme.chestnut, theme.chestnut, out RectTransform bFace, out _);
         bestBox.GetComponent<RectTransform>().sizeDelta = new Vector2(520f, 150f);
         var bestCg = bestBox.AddComponent<CanvasGroup>();
         var bVlg = bFace.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -382,13 +383,13 @@ internal static partial class BuildEarthUIScreens
         bVlg.spacing = 4f;
         bVlg.childAlignment = TextAnchor.MiddleCenter;
         var sumBestHead = H.CreateLabel("Heading", bFace, theme.fontBold, theme.captionSize, theme.chestnut, TextAlignmentOptions.Center, "Best Score", false);
-        var sumBestVal = H.CreateLabel("Value", bFace, theme.fontDisplay, theme.titleSize, theme.espresso, TextAlignmentOptions.Center, "800", false);
+        var sumBestVal = H.CreateLabel("Value", bFace, theme.fontDisplay, theme.titleSize, theme.mossDark, TextAlignmentOptions.Center, "800", false);
 
         GameObject sumActions = H.CreateChild("SummaryActions", sumPanel.transform, typeof(VerticalLayoutGroup), typeof(CanvasGroup));
         sumActions.GetComponent<VerticalLayoutGroup>().spacing = 14f;
         sumActions.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
-        UIButtonVisual sumRetry = H.CreateStickerButton("TryAgainBtn", sumActions.transform, theme, theme.moss, theme.mossDark, Color.white, "Try Again", null, 520f, 112f);
-        UIButtonVisual sumBack = H.CreateStickerButton("BackToArBtn", sumActions.transform, theme, theme.ivory, theme.sandstoneLip, theme.umber, "Back to AR", null, 520f, 100f, borderColor: theme.sandstone);
+        UIButtonVisual sumRetry = H.CreateStickerButton("TryAgainBtn", sumActions.transform, theme, theme.chestnut, theme.walnut, Color.white, "Try Again", null, 520f, 112f);
+        UIButtonVisual sumBack = H.CreateStickerButton("BackToArBtn", sumActions.transform, theme, theme.ivory, theme.taupe, theme.moss, "Back to AR", null, 520f, 100f, borderColor: theme.taupe);
         sumPanel.SetActive(false);
 
         root.SetActive(false);
@@ -491,13 +492,14 @@ internal static partial class BuildEarthUIScreens
         tbHlg.childControlHeight = true;
         tbHlg.childForceExpandWidth = false;
         tbHlg.childForceExpandHeight = false;
-        var titleTmp = H.CreateLabel("Title", topBar.transform, theme.fontDisplay, theme.titleSize, theme.espresso, TextAlignmentOptions.Left, "Overall Progress", false);
+        var titleTmp = H.CreateLabel("Title", topBar.transform, theme.fontDisplay, theme.titleSize, theme.chestnut, TextAlignmentOptions.Left, "Overall Progress", false);
         titleTmp.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-        UIButtonVisual celebBtn = H.CreateStickerButton("CelebrateBtn", topBar.transform, theme, theme.sandWash, theme.caramel, theme.chestnut, "Celebrate", theme.iconSparkles, 240f, 96f);
+        UIButtonVisual celebBtn = H.CreateStickerButton("CelebrateBtn", topBar.transform, theme, theme.ivory, theme.taupe, theme.moss, "Celebrate", theme.iconSparkles, 240f, 96f, borderColor: theme.taupe);
+        H.CreateHeaderBottomDivider(topBar.transform, theme);
 
         // Hero Liquid Trophy Card
-        GameObject heroCard = H.CreateStickerCard("HeroTrophyCard", root.transform, theme, theme.sandWash, theme.caramel, theme.caramel, out RectTransform heroFace, out _);
-        heroCard.AddComponent<LayoutElement>().minHeight = 280f;
+        GameObject heroCard = H.CreateStickerCard("HeroTrophyCard", root.transform, theme, theme.sandWash, theme.chestnut, theme.chestnut, out RectTransform heroFace, out _);
+        heroCard.AddComponent<LayoutElement>().minHeight = 290f;
         var hHlg = heroFace.gameObject.AddComponent<HorizontalLayoutGroup>();
         hHlg.padding = new RectOffset(32, 32, 24, 24);
         hHlg.spacing = 28f;
@@ -509,10 +511,10 @@ internal static partial class BuildEarthUIScreens
 
         GameObject trophyBox = H.CreateChild("LiquidTrophy", heroFace, typeof(RectTransform), typeof(LayoutElement));
         var tLe = trophyBox.GetComponent<LayoutElement>();
-        tLe.minWidth = 148f;
-        tLe.minHeight = 148f;
-        tLe.preferredWidth = 148f;
-        tLe.preferredHeight = 148f;
+        tLe.minWidth = 188f;
+        tLe.minHeight = 188f;
+        tLe.preferredWidth = 188f;
+        tLe.preferredHeight = 188f;
 
         var trophyOutline = H.CreateChild("TrophyEmpty", trophyBox.transform, typeof(Image));
         H.StretchFull(trophyOutline.GetComponent<RectTransform>());
@@ -537,8 +539,8 @@ internal static partial class BuildEarthUIScreens
         liquidSurfaceRt.anchorMin = new Vector2(0f, 0f);
         liquidSurfaceRt.anchorMax = new Vector2(1f, 0f);
         liquidSurfaceRt.pivot = new Vector2(0.5f, 0f);
-        liquidSurfaceRt.sizeDelta = new Vector2(0f, 170f);
-        liquidSurfaceRt.anchoredPosition = new Vector2(0f, -170f);
+        liquidSurfaceRt.sizeDelta = new Vector2(0f, 210f);
+        liquidSurfaceRt.anchoredPosition = new Vector2(0f, -210f);
 
         var liquidBody = H.CreateChild("LiquidBody", liquidSurfaceGo.transform, typeof(Image));
         var lbRt = liquidBody.GetComponent<RectTransform>();
@@ -578,9 +580,9 @@ internal static partial class BuildEarthUIScreens
 
         ProgressView.PillarCardRefs condPillar = CreatePillarCard("ConditionsPillar", root.transform, theme, theme.chestnut, "Conditions Collected", "Reset conditions");
         ProgressView.PillarCardRefs partPillar = CreatePillarCard("PartsPillar", root.transform, theme, theme.moss, "Plant Parts Explored", "Reset parts");
-        ProgressView.PillarCardRefs quizPillar = CreatePillarCard("QuizPillar", root.transform, theme, theme.slateBlue, "Quiz Mastery", "Reset quiz");
+        ProgressView.PillarCardRefs quizPillar = CreatePillarCard("QuizPillar", root.transform, theme, theme.honeyGold, "Quiz Mastery", "Reset quiz");
 
-        UIButtonVisual resetAllBtn = H.CreateStickerButton("ResetAllBtn", root.transform, theme, theme.brickTint, theme.brickRed, theme.brickDark, "Reset All Progress", theme.iconTrash, 360f, 104f, borderColor: theme.brickRed);
+        UIButtonVisual resetAllBtn = H.CreateStickerButton("ResetAllBtn", root.transform, theme, theme.brickRed, theme.brickDark, Color.white, "Reset All Progress", theme.iconTrash, 360f, 104f);
 
         root.SetActive(false);
         H.AddViewHost<ProgressView>(root).Wire(
@@ -625,8 +627,9 @@ internal static partial class BuildEarthUIScreens
         tbHlg.childControlHeight = true;
         tbHlg.childForceExpandWidth = false;
         tbHlg.childForceExpandHeight = false;
-        UIButtonVisual backBtn = H.CreateBorderlessIconButton("BackBtn", topBar.transform, theme, theme.espresso, theme.iconBack, 96f);
-        var titleTmp = H.CreateLabel("Title", topBar.transform, theme.fontDisplay, theme.titleSize, theme.espresso, TextAlignmentOptions.Left, "AR Guide & Help", false);
+        UIButtonVisual backBtn = H.CreateRoundedFab("BackBtn", topBar.transform, theme, theme.ivory, theme.taupe, theme.moss, theme.iconBack, 96f);
+        var titleTmp = H.CreateLabel("Title", topBar.transform, theme.fontDisplay, theme.titleSize, theme.chestnut, TextAlignmentOptions.Left, "AR Guide & Help", false);
+        H.CreateHeaderBottomDivider(topBar.transform, theme);
 
         // Scrollable Body
         GameObject scrollObj = H.CreateChild("Scroll", root.transform, typeof(ScrollRect), typeof(RectMask2D), typeof(LayoutElement));
@@ -760,7 +763,7 @@ internal static partial class BuildEarthUIScreens
         root.GetComponent<Image>().color = theme.modalScrim;
 
         // Tracking Lost Banner
-        GameObject lostBanner = H.CreateStickerCard("TrackingLostBanner", root.transform, theme, theme.ivory, theme.honeyDark, theme.honeyGold, out RectTransform lbFace, out _);
+        GameObject lostBanner = H.CreateStickerCard("TrackingLostBanner", root.transform, theme, theme.honeyTint, theme.honeyGold, theme.honeyGold, out RectTransform lbFace, out _);
         var lbRect = lostBanner.GetComponent<RectTransform>();
         lbRect.anchorMin = new Vector2(0.5f, 0.56f);
         lbRect.anchorMax = new Vector2(0.5f, 0.56f);
@@ -770,15 +773,15 @@ internal static partial class BuildEarthUIScreens
         lbHlg.spacing = 16f;
         lbHlg.childAlignment = TextAnchor.MiddleCenter;
         CreateSmallGlyph("WarnIcon", lbFace, theme.iconWarning, theme.honeyDark, 44f);
-        var lostTmp = H.CreateLabel("Label", lbFace, theme.fontBold, theme.labelSize, theme.espresso, TextAlignmentOptions.Center, "Marker lost");
+        var lostTmp = H.CreateLabel("Label", lbFace, theme.fontBold, theme.labelSize, theme.honeyDark, TextAlignmentOptions.Center, "Marker lost");
         lostBanner.SetActive(false);
 
         (GameObject permRoot, TMP_Text permT, TMP_Text permB, UIButtonVisual allowB, UIButtonVisual dontB, _) =
             CreateSystemDialogCard("PermissionCard", root.transform, theme, "Allow", "Don't Allow");
         (GameObject denRoot, TMP_Text denT, TMP_Text denB, UIButtonVisual denRetryB, UIButtonVisual denUndB, _) =
-            CreateSystemDialogCard("DeniedCard", root.transform, theme, "Allow", "I understand");
+            CreateSystemDialogCard("DeniedCard", root.transform, theme, "Allow", "I understand", secondaryIsDanger: true);
         (GameObject unsRoot, TMP_Text unsT, TMP_Text unsB, UIButtonVisual unsUndB, _, GameObject unsSecond) =
-            CreateSystemDialogCard("UnsupportedCard", root.transform, theme, "I understand", null);
+            CreateSystemDialogCard("UnsupportedCard", root.transform, theme, "I understand", null, primaryIsDanger: true);
         if (unsSecond != null)
             unsSecond.SetActive(false);
 
@@ -835,9 +838,9 @@ internal static partial class BuildEarthUIScreens
         pRect.anchorMin = new Vector2(0.5f, 1f);
         pRect.anchorMax = new Vector2(0.5f, 1f);
         pRect.pivot = new Vector2(0.5f, 1f);
-        pRect.anchoredPosition = new Vector2(0f, -24f);
+        pRect.anchoredPosition = new Vector2(0f, -140f);
         var bg = pill.GetComponent<Image>();
-        bg.sprite = theme.pillSprite;
+        bg.sprite = theme.cardSprite;
         bg.type = Image.Type.Sliced;
         bg.color = theme.darkRoast;
         bg.raycastTarget = false;
@@ -872,7 +875,7 @@ internal static partial class BuildEarthUIScreens
         backdrop.GetComponent<Image>().color = Color.clear;
         H.ConfigureNoNavButton(backdrop.GetComponent<Button>(), backdrop.GetComponent<Image>());
 
-        GameObject card = H.CreateStickerCard("DialogCard", root.transform, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform face, out _);
+        GameObject card = H.CreateStickerCard("DialogCard", root.transform, theme, theme.ivory, theme.taupe, theme.taupe, out RectTransform face, out _);
         var cardRect = card.GetComponent<RectTransform>();
         cardRect.anchorMin = new Vector2(0.5f, 0.5f);
         cardRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -894,7 +897,7 @@ internal static partial class BuildEarthUIScreens
         var bHlg = btnRow.GetComponent<HorizontalLayoutGroup>();
         bHlg.spacing = 18f;
         bHlg.childForceExpandWidth = true;
-        UIButtonVisual cancelBtn = H.CreateStickerButton("CancelBtn", btnRow.transform, theme, theme.ivory, theme.sandstoneLip, theme.espresso, "Cancel", null, 180f, 104f, borderColor: theme.sandstone);
+        UIButtonVisual cancelBtn = H.CreateStickerButton("CancelBtn", btnRow.transform, theme, theme.ivory, theme.taupe, theme.moss, "Cancel", null, 180f, 104f, borderColor: theme.taupe);
         UIButtonVisual confirmBtn = H.CreateStickerButton("ConfirmBtn", btnRow.transform, theme, theme.brickRed, theme.brickDark, Color.white, "Confirm", null, 180f, 104f);
 
         root.SetActive(false);
@@ -912,7 +915,7 @@ internal static partial class BuildEarthUIScreens
         backdrop.GetComponent<Image>().color = Color.clear;
         H.ConfigureNoNavButton(backdrop.GetComponent<Button>(), backdrop.GetComponent<Image>());
 
-        GameObject card = H.CreateStickerCard("CelebrationCard", root.transform, theme, theme.ivory, theme.sandstoneLip, theme.starGold, out RectTransform face, out _);
+        GameObject card = H.CreateStickerCard("CelebrationCard", root.transform, theme, theme.ivory, theme.chestnut, theme.chestnut, out RectTransform face, out _);
         var cardRect = card.GetComponent<RectTransform>();
         cardRect.anchorMin = new Vector2(0.5f, 0.5f);
         cardRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -977,16 +980,22 @@ internal static partial class BuildEarthUIScreens
 
         GameObject med = H.CreateChild("Medallion", stage.transform, typeof(Image), typeof(CanvasGroup));
         var medRect = med.GetComponent<RectTransform>();
-        medRect.sizeDelta = new Vector2(168f, 168f);
+        medRect.sizeDelta = new Vector2(208f, 208f);
         var medImg = med.GetComponent<Image>();
         medImg.sprite = theme.circleSprite;
-        medImg.color = theme.sandWash;
+        medImg.color = theme.honeyTint;
         medImg.raycastTarget = false;
-        var badgeImg = CreateSmallGlyph("BadgeIcon", med.transform, theme.iconTrophyHero, Color.white, 120f);
+        GameObject medRing = H.CreateChild("MedallionRing", med.transform, typeof(Image));
+        H.StretchFull(medRing.GetComponent<RectTransform>());
+        var mrImg = medRing.GetComponent<Image>();
+        mrImg.sprite = theme.circleRingSprite;
+        mrImg.color = theme.honeyGold;
+        mrImg.raycastTarget = false;
+        var badgeImg = CreateSmallGlyph("BadgeIcon", med.transform, theme.iconTrophyHero, Color.white, 132f);
 
-        var title = H.CreateLabel("Title", face, theme.fontDisplay, theme.displaySize, theme.espresso, TextAlignmentOptions.Center, "Milestone Unlocked!");
+        var title = H.CreateLabel("Title", face, theme.fontDisplay, theme.displaySize, theme.chestnut, TextAlignmentOptions.Center, "Milestone Unlocked!");
         var sub = H.CreateLabel("Subtitle", face, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, string.Empty);
-        UIButtonVisual awesomeBtn = H.CreateStickerButton("AwesomeBtn", face, theme, theme.moss, theme.mossDark, Color.white, "Awesome!", null, 440f, 112f);
+        UIButtonVisual awesomeBtn = H.CreateStickerButton("AwesomeBtn", face, theme, theme.chestnut, theme.walnut, Color.white, "Awesome!", null, 440f, 112f);
 
         root.SetActive(false);
         H.AddViewHost<CelebrationModalView>(root).Wire(
@@ -1099,9 +1108,16 @@ internal static partial class BuildEarthUIScreens
     }
 
     private static (GameObject card, TMP_Text title, TMP_Text body, UIButtonVisual primary, UIButtonVisual secondary, GameObject secObj)
-        CreateSystemDialogCard(string name, Transform parent, UITheme theme, string primaryText, string secondaryText)
+        CreateSystemDialogCard(
+            string name,
+            Transform parent,
+            UITheme theme,
+            string primaryText,
+            string secondaryText,
+            bool primaryIsDanger = false,
+            bool secondaryIsDanger = false)
     {
-        GameObject card = H.CreateStickerCard(name, parent, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform face, out _);
+        GameObject card = H.CreateStickerCard(name, parent, theme, theme.ivory, theme.taupe, theme.taupe, out RectTransform face, out _);
         var rect = card.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -1115,14 +1131,21 @@ internal static partial class BuildEarthUIScreens
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
 
-        var title = H.CreateLabel("Title", face, theme.fontDisplay, theme.headingSize, theme.espresso, TextAlignmentOptions.Center, name);
+        var title = H.CreateLabel("Title", face, theme.fontDisplay, theme.headingSize, theme.chestnut, TextAlignmentOptions.Center, name);
         var body = H.CreateLabel("Body", face, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, string.Empty);
 
         GameObject btnRow = H.CreateChild("Buttons", face, typeof(HorizontalLayoutGroup));
         btnRow.GetComponent<HorizontalLayoutGroup>().spacing = 18f;
         btnRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
-        UIButtonVisual pBtn = H.CreateStickerButton("PrimaryBtn", btnRow.transform, theme, theme.moss, theme.mossDark, Color.white, primaryText, null, 200f, 108f);
-        UIButtonVisual sBtn = H.CreateStickerButton("SecondaryBtn", btnRow.transform, theme, theme.ivory, theme.sandstoneLip, theme.umber, secondaryText ?? "Cancel", null, 200f, 108f, borderColor: theme.sandstone);
+        Color pFace = primaryIsDanger ? theme.brickRed : theme.chestnut;
+        Color pLip = primaryIsDanger ? theme.brickDark : theme.walnut;
+        UIButtonVisual pBtn = H.CreateStickerButton("PrimaryBtn", btnRow.transform, theme, pFace, pLip, Color.white, primaryText, null, 200f, 108f);
+
+        Color sFace = secondaryIsDanger ? theme.brickRed : theme.ivory;
+        Color sLip = secondaryIsDanger ? theme.brickDark : theme.taupe;
+        Color sInk = secondaryIsDanger ? Color.white : theme.moss;
+        Color sBorder = secondaryIsDanger ? theme.brickRed : theme.taupe;
+        UIButtonVisual sBtn = H.CreateStickerButton("SecondaryBtn", btnRow.transform, theme, sFace, sLip, sInk, secondaryText ?? "Cancel", null, 200f, 108f, borderColor: sBorder);
 
         card.SetActive(false);
         return (card, title, body, pBtn, sBtn, sBtn.gameObject);

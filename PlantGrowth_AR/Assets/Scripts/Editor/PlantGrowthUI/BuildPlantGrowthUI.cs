@@ -180,33 +180,43 @@ public static class BuildPlantGrowthUI
                          SafeArea.SafeAreaMode.Bottom | SafeArea.SafeAreaMode.Left;
         Transform safe = safeObj.transform;
 
-        // 0. Hotspot Layer (world-projected AR pins behind HUD controls)
-        BuildEarthUIScreens.BuildHotspotLayer(safe, coord, viewport, theme, pinPrefab, out _);
+        H.ActiveScaleConfig = scaleConfig;
+        H.ActiveTheme = theme;
+        try
+        {
+            // 0. Hotspot Layer (world-projected AR pins behind HUD controls)
+            BuildEarthUIScreens.BuildHotspotLayer(safe, coord, viewport, theme, pinPrefab, out _);
 
-        // 1. Scan & Active AR HUD + FAB Modals
-        BuildEarthUIScreens.BuildScanOverlay(safe, coord, theme);
-        BuildEarthUIScreens.BuildActiveARHud(safe, coord, theme, out ActiveARHudView activeHud, out _, out _);
-        BuildEarthUIScreens.BuildPartsSheet(safe, coord, theme);
-        BuildEarthUIScreens.BuildConditionSheet(safe, coord, activeHud, theme, out _);
+            // 1. Scan & Active AR HUD + FAB Modals
+            BuildEarthUIScreens.BuildScanOverlay(safe, coord, theme);
+            BuildEarthUIScreens.BuildActiveARHud(safe, coord, theme, out ActiveARHudView activeHud, out _, out _);
+            BuildEarthUIScreens.BuildPartsSheet(safe, coord, theme);
+            BuildEarthUIScreens.BuildConditionSheet(safe, coord, activeHud, theme, out _);
 
-        // 2. Bottom Tab Bar + Tabbed Screens (Quiz & Progress)
-        BottomTabBarView tabBar = BuildEarthUIScreens.BuildBottomTabBar(safe, coord, theme, out GameObject tabBarObj);
-        QuizScreenView quizView = BuildEarthUIScreens.BuildQuizScreen(safe, coord, tabBar, theme);
-        BuildEarthUIScreens.BuildProgressScreen(safe, coord, quizView, theme);
+            // 2. Bottom Tab Bar + Tabbed Screens (Quiz & Progress)
+            BottomTabBarView tabBar = BuildEarthUIScreens.BuildBottomTabBar(safe, coord, theme, out GameObject tabBarObj);
+            QuizScreenView quizView = BuildEarthUIScreens.BuildQuizScreen(safe, coord, tabBar, theme);
+            BuildEarthUIScreens.BuildProgressScreen(safe, coord, quizView, theme);
 
-        // 3. Full-Screen Secondary Screens (Gallery, Comparison, Help)
-        BuildEarthUIScreens.BuildGalleryScreen(safe, coord, theme, out GalleryView galleryView);
-        BuildEarthUIScreens.BuildComparisonScreen(safe, coord, galleryView, theme);
-        BuildEarthUIScreens.BuildHelpScreen(safe, coord, theme, markerTexture);
+            // 3. Full-Screen Secondary Screens (Gallery, Comparison, Help)
+            BuildEarthUIScreens.BuildGalleryScreen(safe, coord, theme, out GalleryView galleryView);
+            BuildEarthUIScreens.BuildComparisonScreen(safe, coord, galleryView, theme);
+            BuildEarthUIScreens.BuildHelpScreen(safe, coord, theme, markerTexture);
 
-        // Put BottomTabBar in front of Quiz/Progress/AR, behind Gallery/Comparison/Help & global modals
-        tabBarObj.transform.SetSiblingIndex(safe.Find("ProgressScreen").GetSiblingIndex() + 1);
+            // Put BottomTabBar in front of Quiz/Progress/AR, behind Gallery/Comparison/Help & global modals
+            tabBarObj.transform.SetSiblingIndex(safe.Find("ProgressScreen").GetSiblingIndex() + 1);
 
-        // 4. Global System & Modal Overlays (topmost)
-        BuildEarthUIScreens.BuildSystemModalLayer(safe, coord, theme);
-        BuildEarthUIScreens.BuildToastLayer(safe, coord, theme);
-        BuildEarthUIScreens.BuildConfirmDialogLayer(safe, coord, theme);
-        BuildEarthUIScreens.BuildCelebrationModalLayer(safe, coord, theme);
+            // 4. Global System & Modal Overlays (topmost)
+            BuildEarthUIScreens.BuildSystemModalLayer(safe, coord, theme);
+            BuildEarthUIScreens.BuildToastLayer(safe, coord, theme);
+            BuildEarthUIScreens.BuildConfirmDialogLayer(safe, coord, theme);
+            BuildEarthUIScreens.BuildCelebrationModalLayer(safe, coord, theme);
+        }
+        finally
+        {
+            H.ActiveScaleConfig = null;
+            H.ActiveTheme = null;
+        }
 
         return canvasObj;
     }
@@ -376,6 +386,9 @@ public static class BuildPlantGrowthUI
         H.AssertNoNullSerializedFields(hudRoot.GetComponentInChildren<QuizScreenView>(true));
         H.AssertNoNullSerializedFields(hudRoot.GetComponentInChildren<ProgressView>(true));
         H.AssertNoNullSerializedFields(hudRoot.GetComponentInChildren<HelpScreenView>(true));
+
+        int scaledCount = hudRoot.GetComponentsInChildren<UIScaledElement>(true).Length;
+        Require(scaledCount >= 40, $"Expected >= 40 UIScaledElement components wired across rebuilt views, found {scaledCount}.");
     }
 
     private static void VerifyMultiResolutionLayouts(Scene scene)

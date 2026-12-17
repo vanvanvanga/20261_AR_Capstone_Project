@@ -108,6 +108,7 @@ namespace PlantGrowth.UI
                 StopCoroutine(animCoroutine);
 
             root.SetActive(true);
+            coordinator?.Audio?.PlayModalOpen();
             animCoroutine = UITransitionHelper.PopIn(this, cardRect, cardGroup, 0.90f, 0.24f);
         }
 

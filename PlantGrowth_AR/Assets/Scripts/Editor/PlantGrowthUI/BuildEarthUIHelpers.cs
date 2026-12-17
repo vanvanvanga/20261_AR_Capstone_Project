@@ -13,6 +13,53 @@ using Object = UnityEngine.Object;
 /// </summary>
 internal static class BuildEarthUIHelpers
 {
+    public static UIScaleConfig ActiveScaleConfig { get; set; }
+    public static UITheme ActiveTheme { get; set; }
+
+    public static UIScaledElement AttachScaled(
+        GameObject go,
+        UIScaleRole role,
+        float customMultiplier = 1f,
+        bool scaleNineSlicePpu = false)
+    {
+        if (ActiveScaleConfig == null || go == null)
+            return null;
+
+        UIScaledElement scaled = go.TryGetComponent(out UIScaledElement existing) && existing != null
+            ? existing
+            : go.AddComponent<UIScaledElement>();
+        scaled.Configure(ActiveScaleConfig, role, customMultiplier, scaleNineSlicePpu);
+        return scaled;
+    }
+
+    public static UIScaleRole InferTextRole(float fontSize, UITheme theme)
+    {
+        if (theme == null)
+            return UIScaleRole.Body;
+
+        UIScaleRole best = UIScaleRole.Body;
+        float bestDiff = float.MaxValue;
+        void Check(UIScaleRole role, float target)
+        {
+            float d = Mathf.Abs(fontSize - target);
+            if (d < bestDiff)
+            {
+                bestDiff = d;
+                best = role;
+            }
+        }
+
+        Check(UIScaleRole.DisplayScore, theme.displayScoreSize);
+        Check(UIScaleRole.Display, theme.displaySize);
+        Check(UIScaleRole.Title, theme.titleSize);
+        Check(UIScaleRole.Heading, theme.headingSize);
+        Check(UIScaleRole.Body, theme.bodySize);
+        Check(UIScaleRole.Label, theme.labelSize);
+        Check(UIScaleRole.Caption, theme.captionSize);
+        Check(UIScaleRole.Micro, theme.microSize);
+        return best;
+    }
+
     public static GameObject CreateChild(string name, Transform parent, params Type[] components)
     {
         var go = new GameObject(name, components);
@@ -71,6 +118,8 @@ internal static class BuildEarthUIHelpers
         tmp.text = text ?? string.Empty;
         tmp.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
         tmp.raycastTarget = false;
+        if (ActiveScaleConfig != null && ActiveTheme != null)
+            AttachScaled(go, InferTextRole(fontSize, ActiveTheme));
         return tmp;
     }
 
@@ -227,7 +276,44 @@ internal static class BuildEarthUIHelpers
         visual.ConfigureColors(faceColor, textColor, selectedFace ?? faceColor, selectedText ?? textColor, borderColor ?? lipColor);
         visual.ConfigureDisabledColors(theme.disabledBg, theme.disabledInk);
         visual.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, lipColor);
+        if (ActiveScaleConfig != null && ActiveTheme != null)
+            AttachScaled(root, UIScaleRole.StickerButton, safeH / Mathf.Max(1f, ActiveTheme.buttonHeightPx));
         return visual;
+    }
+
+    public static UIButtonVisual CreateRoundedFab(
+        string name,
+        Transform parent,
+        UITheme theme,
+        Color faceColor,
+        Color lipColor,
+        Color iconColor,
+        Sprite iconSprite,
+        float size = 104f,
+        bool withBadge = false,
+        Color? borderColor = null)
+    {
+        UIButtonVisual visual = CreateRoundFab(name, parent, theme, faceColor, lipColor, iconColor, iconSprite, size, withBadge);
+        MakeFabRounded(visual, theme);
+        if (borderColor.HasValue)
+            visual.ConfigureColors(faceColor, iconColor, faceColor, iconColor, borderColor.Value);
+        return visual;
+    }
+
+    public static GameObject CreateHeaderBottomDivider(Transform header, UITheme theme)
+    {
+        GameObject divider = CreateChild("BottomDivider", header, typeof(Image), typeof(LayoutElement));
+        divider.GetComponent<LayoutElement>().ignoreLayout = true;
+        var rect = divider.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 0f);
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(0f, 4f);
+        var img = divider.GetComponent<Image>();
+        img.color = theme.sandstone;
+        img.raycastTarget = false;
+        return divider;
     }
 
     public static UIButtonVisual CreateRoundFab(
@@ -303,6 +389,8 @@ internal static class BuildEarthUIHelpers
         visual.ConfigureColors(faceColor, iconColor, faceColor, iconColor, lipColor);
         visual.ConfigureDisabledColors(theme.disabledBg, theme.disabledInk);
         visual.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, lipColor);
+        if (ActiveScaleConfig != null && ActiveTheme != null)
+            AttachScaled(root, UIScaleRole.FabButton, safeSize / Mathf.Max(1f, ActiveTheme.fabSizePx));
         return visual;
     }
 

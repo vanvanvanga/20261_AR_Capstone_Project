@@ -19,6 +19,8 @@ namespace PlantGrowth.UI
         [SerializeField] private float holdSeconds = 2.2f;
 
         private Coroutine toastCoroutine;
+        private Vector2 baseAnchoredPos = new(0f, -140f);
+        private bool hasBaseAnchoredPos;
 
         public void Wire(
             PlantARHudCoordinator hudCoordinator,
@@ -40,6 +42,11 @@ namespace PlantGrowth.UI
 
         private void Awake()
         {
+            if (pillRect != null && !hasBaseAnchoredPos)
+            {
+                baseAnchoredPos = pillRect.anchoredPosition;
+                hasBaseAnchoredPos = true;
+            }
             if (pillRoot != null)
                 pillRoot.SetActive(false);
         }
@@ -72,6 +79,7 @@ namespace PlantGrowth.UI
             ApplyPalette();
             if (messageLabel != null)
                 messageLabel.text = message;
+            coordinator?.Audio?.PlayToastShow();
 
             if (toastCoroutine != null)
                 StopCoroutine(toastCoroutine);
@@ -108,8 +116,8 @@ namespace PlantGrowth.UI
             if (group != null)
                 group.alpha = 0f;
 
-            Vector2 endPos = Vector2.zero;
-            Vector2 startPos = new(0f, 36f);
+            Vector2 endPos = hasBaseAnchoredPos ? baseAnchoredPos : (pillRect != null ? pillRect.anchoredPosition : Vector2.zero);
+            Vector2 startPos = endPos + new Vector2(0f, 36f);
             float inDur = 0.22f;
             float elapsed = 0f;
             while (elapsed < inDur)

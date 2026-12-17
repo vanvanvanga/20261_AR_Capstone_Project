@@ -134,6 +134,7 @@ namespace PlantGrowth.UI
                 if (open)
                 {
                     root.SetActive(true);
+                    coordinator?.Audio?.PlayModalOpen();
                     sheetAnimCoroutine = UITransitionHelper.PopIn(this, cardRect, cardGroup, 0.90f, 0.20f);
                 }
                 else
