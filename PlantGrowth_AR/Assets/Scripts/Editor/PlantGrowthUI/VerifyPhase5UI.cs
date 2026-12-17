@@ -39,17 +39,7 @@ public static class VerifyPhase5UI
     [MenuItem("PlantGrowth/UI/Phase 5 - Run Full UI QA Audit")]
     public static void RunFullAudit()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
-            throw new InvalidOperationException("Run VerifyPhase5UI in Edit Mode.");
-
-        BuildUIFoundation.VerifyFoundation();
-        BuildPhase4Modals.VerifyPhase4();
-
-        VerifyZeroMissingScriptsAndLegacyTexts();
-        VerifyMultiResolutionLayouts();
-        VerifyRuntimeCoordinatorAndModals();
-
-        Debug.Log("[VerifyPhase5UI] PASS: Foundation, Phases 2-4, 0 missing scripts, 4 screen profiles, and runtime modal logic verified.");
+        BuildPlantGrowthUI.VerifyAll();
     }
 
     private static void VerifyZeroMissingScriptsAndLegacyTexts()

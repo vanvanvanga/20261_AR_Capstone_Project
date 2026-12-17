@@ -12,8 +12,8 @@ namespace PlantGrowth.UI
     public sealed class PlantARViewportController : MonoBehaviour
     {
         public const float MinZoom = 1f;
-        public const float MaxZoom = 4f;
-        public const float DefaultZoom = 2f;
+        public const float MaxZoom = 3f;
+        public const float DefaultZoom = 1.5f;
         public const float ZoomStep = 0.5f;
 
         private const float DegreesPerScreen = 270f;
@@ -29,6 +29,7 @@ namespace PlantGrowth.UI
         private Quaternion viewRotation = Quaternion.identity;
         private float zoom = DefaultZoom;
         private bool gesturePerformedFired;
+        private bool suppressCoordinatorSync;
 
         private Mode mode;
         private int touchId;
@@ -50,6 +51,37 @@ namespace PlantGrowth.UI
             coordinator = hudCoordinator;
         }
 
+        private void OnEnable()
+        {
+            if (coordinator != null)
+            {
+                coordinator.ZoomScaleChanged += OnCoordinatorZoomScaleChanged;
+                OnCoordinatorZoomScaleChanged(coordinator.ZoomScale);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (coordinator != null)
+                coordinator.ZoomScaleChanged -= OnCoordinatorZoomScaleChanged;
+        }
+
+        private void OnCoordinatorZoomScaleChanged(float scale)
+        {
+            if (Mathf.Approximately(scale, zoom))
+                return;
+
+            suppressCoordinatorSync = true;
+            try
+            {
+                SetZoom(scale);
+            }
+            finally
+            {
+                suppressCoordinatorSync = false;
+            }
+        }
+
         public void SetZoom(float value)
         {
             float clamped = Mathf.Clamp(value, MinZoom, MaxZoom);
@@ -65,6 +97,9 @@ namespace PlantGrowth.UI
 
             if (model != null)
                 model.localScale = Vector3.one * zoom;
+
+            if (!suppressCoordinatorSync && coordinator != null)
+                coordinator.SetZoomScale(zoom);
         }
 
         public void ZoomIn() => SetZoom(Mathf.Floor(zoom / ZoomStep + 0.001f) * ZoomStep + ZoomStep);
@@ -90,7 +125,9 @@ namespace PlantGrowth.UI
             }
 
             PlantARHudSnapshot snapshot = coordinator.CurrentSnapshot;
-            bool canInteract = snapshot.HasPlant && snapshot.IsTracking && snapshot.ActiveSheet == HudSheet.None && model != null;
+            bool canInteract = snapshot.HasPlant && snapshot.IsTracking &&
+                               snapshot.ActiveTab == AppTab.ARLab && snapshot.ActiveSheet == HudSheet.None &&
+                               model != null;
             if (!canInteract)
             {
                 mode = Mode.None;

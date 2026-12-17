@@ -4,43 +4,69 @@ using UnityEngine;
 
 namespace PlantGrowth.UI
 {
+    public sealed class ConfirmDialogRequest
+    {
+        public string Title { get; set; }
+        public string Body { get; set; }
+        public string ConfirmLabel { get; set; }
+        public string CancelLabel { get; set; }
+        public bool IsDestructive { get; set; }
+        public Action OnConfirm { get; set; }
+    }
+
+    public sealed class CelebrationRequest
+    {
+        public string Title { get; set; }
+        public string Subtitle { get; set; }
+        public string ButtonLabel { get; set; }
+        public Sprite BadgeIcon { get; set; }
+    }
+
     /// <summary>Single source of truth coordinating simulation state, experiment results, and modal sheets for the AR HUD.</summary>
     [DisallowMultipleComponent]
     public sealed class PlantARHudCoordinator : MonoBehaviour
     {
-        private static readonly string[] StageTitles =
-        {
-            "Seed Hydration",
-            "Radicle Emergence",
-            "Root Development",
-            "Sprout Formation"
-        };
-
-        private static readonly string[] StageDescriptions =
-        {
-            "The seed absorbs water and begins to swell.",
-            "The embryonic root emerges from the seed coat.",
-            "The primary root elongates and lateral roots begin to develop.",
-            "The hypocotyl elongates and the cotyledons begin to open."
-        };
-
         [SerializeField] private UITheme theme;
+        [SerializeField] private UITextCatalog textCatalog;
+        [SerializeField] private UIScaleConfig scaleConfig;
         [SerializeField] private BeanImageTracker tracker;
         [SerializeField] private ExperimentResultManager resultsManager;
+        [SerializeField] private UIAudioPlayer audioPlayer;
+        [SerializeField] private PlayerProgressStore progressStore;
 
         private PlantGrowthController activePlant;
         private bool isTracking;
         private float preferredSpeed = 1f;
         private HudSheet activeSheet = HudSheet.None;
+        private AppTab activeTab = AppTab.ARLab;
+        private float zoomScale = 1.5f;
+        private bool hotspotsVisible = true;
+        private SystemSubState systemState = SystemSubState.None;
+        private bool pendingPartsCelebration;
+        private UITextCatalog runtimeFallbackText;
+        private UIScaleConfig runtimeFallbackScale;
         private PlantARHudSnapshot currentSnapshot;
         private bool hasBroadcast;
 
         public UITheme Theme => theme;
+        public UITextCatalog Text => textCatalog != null ? textCatalog : (runtimeFallbackText ??= UITextCatalog.CreateRuntimeFallback());
+        public UIScaleConfig ScaleConfig => scaleConfig != null ? scaleConfig : (runtimeFallbackScale ??= UIScaleConfig.CreateRuntimeFallback());
+        public UIAudioPlayer Audio => audioPlayer;
+        public PlayerProgressStore Progress => progressStore;
         public BeanImageTracker Tracker => tracker;
         public ExperimentResultManager ResultsManager => resultsManager;
         public PlantARHudSnapshot CurrentSnapshot => currentSnapshot;
+        public AppTab ActiveTab => activeTab;
+        public float ZoomScale => zoomScale;
+        public bool HotspotsVisible => hotspotsVisible;
+        public SystemSubState SystemState => systemState;
 
         public event Action<PlantARHudSnapshot> StateChanged;
+        public event Action<string> ToastRequested;
+        public event Action<ConfirmDialogRequest> ConfirmRequested;
+        public event Action<CelebrationRequest> CelebrationRequested;
+        public event Action<bool> HotspotsVisibilityChanged;
+        public event Action<float> ZoomScaleChanged;
 
         private bool CanControl => activePlant != null && isTracking;
 
@@ -50,6 +76,22 @@ namespace PlantGrowth.UI
                 tracker = FindAnyObjectByType<BeanImageTracker>(FindObjectsInactive.Include);
             if (resultsManager == null)
                 resultsManager = GetComponent<ExperimentResultManager>() ?? FindAnyObjectByType<ExperimentResultManager>(FindObjectsInactive.Include);
+            if (audioPlayer == null)
+                audioPlayer = GetComponentInChildren<UIAudioPlayer>(true) ?? FindAnyObjectByType<UIAudioPlayer>(FindObjectsInactive.Include);
+            if (progressStore == null)
+                progressStore = GetComponent<PlayerProgressStore>() ?? FindAnyObjectByType<PlayerProgressStore>(FindObjectsInactive.Include);
+            ApplyCurrentScaleToTheme();
+        }
+
+        private void Start()
+        {
+            if (progressStore != null && resultsManager != null && resultsManager.Results.Count == 0)
+            {
+                List<ExperimentResult> restored = progressStore.BuildRestoredResults();
+                if (restored.Count > 0)
+                    resultsManager.RestoreResults(restored);
+            }
+            BroadcastIfChanged(force: true);
         }
 
         private void OnEnable()
@@ -61,16 +103,25 @@ namespace PlantGrowth.UI
             }
             if (resultsManager != null)
                 resultsManager.ResultsChanged += OnResultsChanged;
+            if (progressStore != null)
+                progressStore.Changed += OnProgressChanged;
+            if (scaleConfig != null)
+                scaleConfig.Changed += ApplyCurrentScaleToTheme;
+            ApplyCurrentScaleToTheme();
 
             BroadcastIfChanged(force: true);
         }
 
         private void OnDisable()
         {
+            if (scaleConfig != null)
+                scaleConfig.Changed -= ApplyCurrentScaleToTheme;
             if (tracker != null)
                 tracker.GrowthSelectionChanged -= OnGrowthSelectionChanged;
             if (resultsManager != null)
                 resultsManager.ResultsChanged -= OnResultsChanged;
+            if (progressStore != null)
+                progressStore.Changed -= OnProgressChanged;
             activePlant = null;
             isTracking = false;
         }
@@ -82,6 +133,38 @@ namespace PlantGrowth.UI
             theme = uiTheme;
             tracker = imageTracker;
             resultsManager = manager;
+        }
+
+        public void Wire(
+            UITheme uiTheme,
+            UITextCatalog catalog,
+            BeanImageTracker imageTracker,
+            ExperimentResultManager manager,
+            UIAudioPlayer audio,
+            PlayerProgressStore progress)
+        {
+            theme = uiTheme;
+            textCatalog = catalog;
+            tracker = imageTracker;
+            resultsManager = manager;
+            audioPlayer = audio;
+            progressStore = progress;
+        }
+
+        public void SetScaleConfig(UIScaleConfig config)
+        {
+            if (scaleConfig != null)
+                scaleConfig.Changed -= ApplyCurrentScaleToTheme;
+            scaleConfig = config;
+            if (isActiveAndEnabled && scaleConfig != null)
+                scaleConfig.Changed += ApplyCurrentScaleToTheme;
+            ApplyCurrentScaleToTheme();
+        }
+
+        private void ApplyCurrentScaleToTheme()
+        {
+            if (theme != null)
+                theme.ApplyScaleConfig(ScaleConfig);
         }
 
         public void TogglePlayPauseOrReplay()
@@ -179,14 +262,198 @@ namespace PlantGrowth.UI
                 return false;
 
             bool ok = resultsManager.TrySave(activePlant, out saved);
+            if (ok)
+            {
+                audioPlayer?.PlayCameraSnap();
+                if (progressStore != null)
+                    progressStore.SyncSavedResults(resultsManager.Results);
+            }
+
             BroadcastIfChanged();
             return ok;
         }
 
+        public bool DeleteSavedResult(Guid id)
+        {
+            if (resultsManager == null || !resultsManager.RemoveById(id))
+                return false;
+
+            progressStore?.SyncSavedResults(resultsManager.Results);
+            ShowToast(Text.toasts.conditionDeleted);
+            BroadcastIfChanged();
+            return true;
+        }
+
+        public int DeleteSavedResults(IReadOnlyCollection<Guid> ids)
+        {
+            if (resultsManager == null || ids == null || ids.Count == 0)
+                return 0;
+
+            int removed = resultsManager.RemoveByIds(ids);
+            if (removed <= 0)
+                return 0;
+
+            progressStore?.SyncSavedResults(resultsManager.Results);
+            string suffix = removed == 1 ? string.Empty : "s";
+            ShowToast(UITextCatalog.SafeFormat(Text.toasts.multiDeletedFormat, removed, suffix));
+            BroadcastIfChanged();
+            return removed;
+        }
+
+        public void SetActiveTab(AppTab tab)
+        {
+            if (activeTab == tab && activeSheet == HudSheet.None)
+                return;
+
+            if (tab != AppTab.ARLab && activePlant != null)
+                activePlant.Pause();
+
+            activeTab = tab;
+            if (tab != AppTab.ARLab)
+                activeSheet = HudSheet.None;
+
+            BroadcastIfChanged();
+        }
+
+        public bool TryOpenQuizTab()
+        {
+            int savedCount = resultsManager != null ? resultsManager.Results.Count : 0;
+            if (savedCount <= 0)
+            {
+                ShowToast(Text.toasts.saveOneToUnlockQuiz);
+                return false;
+            }
+
+            SetActiveTab(AppTab.Quiz);
+            return true;
+        }
+
+        public void SetZoomScale(float scale)
+        {
+            float clamped = Mathf.Clamp(scale, 1f, 3f);
+            if (Mathf.Approximately(zoomScale, clamped))
+                return;
+
+            zoomScale = clamped;
+            ZoomScaleChanged?.Invoke(zoomScale);
+            BroadcastIfChanged();
+        }
+
+        public void SetHotspotsVisible(bool visible)
+        {
+            if (hotspotsVisible == visible)
+                return;
+
+            hotspotsVisible = visible;
+            HotspotsVisibilityChanged?.Invoke(hotspotsVisible);
+            ShowToast(hotspotsVisible ? Text.toasts.hotspotsVisible : Text.toasts.hotspotsHidden);
+            BroadcastIfChanged();
+        }
+
+        public void ToggleHotspotsVisible() => SetHotspotsVisible(!hotspotsVisible);
+
+        public void SetSystemState(SystemSubState nextState)
+        {
+            if (systemState == nextState)
+                return;
+
+            systemState = nextState;
+            BroadcastIfChanged();
+        }
+
+        public void ExplorePart(string partId)
+        {
+            if (progressStore == null || string.IsNullOrEmpty(partId))
+                return;
+
+            if (!progressStore.MarkPartExplored(partId, out bool isNew, out bool allFiveNow) || !isNew)
+                return;
+
+            ShowToast(UITextCatalog.SafeFormat(Text.toasts.partDiscoveredFormat, progressStore.ExploredPartCount));
+            if (allFiveNow)
+                pendingPartsCelebration = true;
+
+            BroadcastIfChanged();
+        }
+
+        public void FlushPendingPartsCelebration()
+        {
+            if (!pendingPartsCelebration)
+                return;
+
+            pendingPartsCelebration = false;
+            TriggerCelebration(
+                Text.celebrations.allPartsTitle,
+                Text.celebrations.allPartsSubtitle,
+                Text.celebrations.awesomeBtn,
+                theme != null ? theme.iconTrophyHero : null);
+        }
+
+        public void TriggerGalleryCompleteCelebration()
+        {
+            TriggerCelebration(
+                Text.celebrations.galleryCompleteTitle,
+                Text.celebrations.galleryCompleteSubtitle,
+                Text.celebrations.awesomeBtn,
+                theme != null ? theme.iconTrophyHero : null);
+        }
+
+        public void TriggerQuizMasteryCelebration(int correct, int total, string timeFormatted)
+        {
+            TriggerCelebration(
+                Text.celebrations.quizMasteryTitle,
+                UITextCatalog.SafeFormat(Text.celebrations.quizMasterySubtitleFormat, correct, total, timeFormatted),
+                Text.celebrations.awesomeBtn,
+                theme != null ? theme.iconTrophyHero : null);
+        }
+
+        public void TriggerPreviewCelebration()
+        {
+            TriggerCelebration(
+                Text.celebrations.previewTitle,
+                Text.celebrations.previewSubtitle,
+                Text.celebrations.awesomeBtn,
+                theme != null ? theme.iconTrophyHero : null);
+        }
+
+        public void TriggerCelebration(string title, string subtitle, string buttonLabel, Sprite badgeIcon = null)
+        {
+            audioPlayer?.PlayCelebrationFanfare();
+            CelebrationRequested?.Invoke(new CelebrationRequest
+            {
+                Title = title,
+                Subtitle = subtitle,
+                ButtonLabel = buttonLabel,
+                BadgeIcon = badgeIcon
+            });
+        }
+
+        public void ShowToast(string message)
+        {
+            if (!string.IsNullOrEmpty(message))
+                ToastRequested?.Invoke(message);
+        }
+
+        public void RequestConfirmation(ConfirmDialogRequest request)
+        {
+            if (request != null)
+                ConfirmRequested?.Invoke(request);
+        }
+
+        public void ResetProgressPillar(ProgressPillar pillar)
+        {
+            progressStore?.ResetPillar(pillar, resultsManager);
+            ShowToast(Text.toasts.progressReset);
+            BroadcastIfChanged();
+        }
+
         public void OpenSheet(HudSheet sheet)
         {
-            if ((sheet == HudSheet.Compare || sheet == HudSheet.Quiz) && activePlant != null)
+            if ((sheet == HudSheet.Compare || sheet == HudSheet.Quiz || sheet == HudSheet.Gallery || sheet == HudSheet.Parts || sheet == HudSheet.Conditions) &&
+                activePlant != null)
+            {
                 activePlant.Pause();
+            }
 
             activeSheet = sheet;
             BroadcastIfChanged();
@@ -224,6 +491,8 @@ namespace PlantGrowth.UI
 
         private void OnResultsChanged() => BroadcastIfChanged();
 
+        private void OnProgressChanged() => BroadcastIfChanged();
+
         private void BroadcastIfChanged(bool force = false)
         {
             PlantARHudSnapshot next = BuildSnapshot();
@@ -235,20 +504,52 @@ namespace PlantGrowth.UI
             StateChanged?.Invoke(next);
         }
 
+        private void ResolveStageText(int stage, LightCondition light, out string title, out string description)
+        {
+            UITextCatalog.StagesText s = Text.stages;
+            switch (stage)
+            {
+                case 0:
+                    title = s.dormantTitle;
+                    description = s.dormantDesc;
+                    break;
+                case 1:
+                    title = s.seedHydrationTitle;
+                    description = s.seedHydrationDesc;
+                    break;
+                case 2:
+                    title = s.radicleEmergenceTitle;
+                    description = s.radicleEmergenceDesc;
+                    break;
+                case 3:
+                    title = s.rootDevelopmentTitle;
+                    description = s.rootDevelopmentDesc;
+                    break;
+                default:
+                    title = s.sproutFormationTitle;
+                    description = light == LightCondition.NoLight
+                        ? s.sproutFormationDarkDesc
+                        : s.sproutFormationLitDesc;
+                    break;
+            }
+        }
+
         private PlantARHudSnapshot BuildSnapshot()
         {
             bool hasPlant = activePlant != null;
             int savedCount = resultsManager != null ? resultsManager.Results.Count : 0;
+            int exploredPartsCount = progressStore != null ? progressStore.ExploredPartCount : 0;
 
             if (!hasPlant)
             {
+                ResolveStageText(1, LightCondition.AdequateLight, out string defaultTitle, out string defaultDesc);
                 return new PlantARHudSnapshot(
                     hasPlant: false,
                     isTracking: false,
                     activePlant: null,
                     stageIndex: 1,
-                    stageTitle: StageTitles[0],
-                    stageDescription: StageDescriptions[0],
+                    stageTitle: defaultTitle,
+                    stageDescription: defaultDesc,
                     simulatedDay: 0,
                     observationProgress: 0f,
                     growthProgress: 0f,
@@ -261,17 +562,19 @@ namespace PlantGrowth.UI
                     savedCount,
                     currentComboSaved: false,
                     canSaveCurrentResult: false,
-                    activeSheet);
+                    activeSheet,
+                    activeTab,
+                    zoomScale,
+                    hotspotsVisible,
+                    exploredPartsCount,
+                    systemState);
             }
 
             float obsProgress = activePlant.ObservationProgress;
             int stage = activePlant.Condition == WaterCondition.NoWater
                 ? 0
-                : Mathf.Clamp(activePlant.CurrentStage, 1, StageTitles.Length);
-            string title = stage == 0 ? "Seed at Rest" : StageTitles[stage - 1];
-            string desc = stage == 0
-                ? "The seed remains unchanged during observation."
-                : StageDescriptions[stage - 1];
+                : Mathf.Clamp(activePlant.CurrentStage, 1, 4);
+            ResolveStageText(stage, activePlant.Light, out string title, out string desc);
 
             int day = Mathf.Clamp(Mathf.FloorToInt(obsProgress * 5f + 0.00001f), 0, 5);
             int duration = Mathf.CeilToInt(activePlant.ObservationDurationSeconds);
@@ -309,7 +612,12 @@ namespace PlantGrowth.UI
                 savedCount,
                 comboSaved,
                 canSave,
-                activeSheet);
+                activeSheet,
+                activeTab,
+                zoomScale,
+                hotspotsVisible,
+                exploredPartsCount,
+                systemState);
         }
 
         private bool IsComboSaved(WaterCondition water, LightCondition light)

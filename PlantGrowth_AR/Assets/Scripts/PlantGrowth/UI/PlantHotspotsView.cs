@@ -103,6 +103,8 @@ namespace PlantGrowth.UI
             if (coordinator != null)
             {
                 coordinator.StateChanged += OnStateChanged;
+                coordinator.HotspotsVisibilityChanged += OnHotspotsVisibilityChanged;
+                pinsEnabled = coordinator.HotspotsVisible;
                 OnStateChanged(coordinator.CurrentSnapshot);
             }
 
@@ -125,7 +127,10 @@ namespace PlantGrowth.UI
         private void OnDisable()
         {
             if (coordinator != null)
+            {
                 coordinator.StateChanged -= OnStateChanged;
+                coordinator.HotspotsVisibilityChanged -= OnHotspotsVisibilityChanged;
+            }
 
             if (viewportController != null)
                 viewportController.EmptyViewportTapped -= OnEmptyViewportTapped;
@@ -143,7 +148,8 @@ namespace PlantGrowth.UI
                 return;
 
             PlantARHudSnapshot snapshot = coordinator.CurrentSnapshot;
-            bool showLayer = snapshot.HasPlant && snapshot.IsTracking && snapshot.ActiveSheet == HudSheet.None && pinsEnabled;
+            bool showLayer = snapshot.HasPlant && snapshot.IsTracking &&
+                             snapshot.ActiveTab == AppTab.ARLab && snapshot.ActiveSheet == HudSheet.None && pinsEnabled;
             if (pinsRoot != null && pinsRoot.activeSelf != showLayer)
                 pinsRoot.SetActive(showLayer);
 
@@ -198,31 +204,47 @@ namespace PlantGrowth.UI
             }
         }
 
+        private static string GetPartId(Part part) => part switch
+        {
+            Part.SeedCoat => "SeedCoat",
+            Part.Root => "Root",
+            Part.LateralRoots => "LateralRoots",
+            Part.Hypocotyl => "Hypocotyl",
+            Part.Cotyledons => "Cotyledons",
+            _ => "SeedCoat"
+        };
+
         private void InitializeSpots()
         {
             spots.Clear();
             UITheme theme = coordinator != null ? coordinator.Theme : null;
+            UITextCatalog text = coordinator != null ? coordinator.Text : null;
 
-            Color seedColor = theme != null ? (Color)theme.lightAccent : new Color32(245, 158, 11, 255);
-            Color rootColor = new Color32(249, 115, 22, 255);
-            Color lateralColor = theme != null ? (Color)theme.quizAccent : new Color32(99, 102, 241, 255);
-            Color hypoColor = theme != null ? (Color)theme.waterAccent : new Color32(14, 165, 233, 255);
-            Color cotyColor = theme != null ? (Color)theme.emerald : new Color32(34, 160, 107, 255);
+            Color seedColor = theme != null ? (Color)theme.honeyGold : new Color32(229, 160, 0, 255);
+            Color rootColor = theme != null ? (Color)theme.sienna : new Color32(184, 83, 30, 255);
+            Color lateralColor = theme != null ? (Color)theme.chestnut : new Color32(143, 79, 32, 255);
+            Color hypoColor = theme != null ? (Color)theme.slateBlue : new Color32(43, 122, 158, 255);
+            Color cotyColor = theme != null ? (Color)theme.moss : new Color32(74, 124, 56, 255);
 
-            AddSpot(Part.SeedCoat, "Seed coat",
-                "The protective outer layer of the seed. It absorbs water, swells and splits open so the embryo can grow out.",
+            AddSpot(Part.SeedCoat,
+                text != null ? text.GetPartName("SeedCoat") : "Seed coat",
+                text != null ? text.GetPartDescription("SeedCoat") : "The protective outer layer of the seed.",
                 seedColor);
-            AddSpot(Part.Root, "Radicle",
-                "The embryonic root, the first organ to emerge from the seed. It grows downward to anchor the seedling.",
+            AddSpot(Part.Root,
+                text != null ? text.GetPartName("Root", earlyStage: true) : "Radicle",
+                text != null ? text.GetPartDescription("Root") : "The embryonic root, the first organ to emerge.",
                 rootColor);
-            AddSpot(Part.LateralRoots, "Lateral roots",
-                "Side roots that branch from the primary root. They spread out to absorb more water and minerals.",
+            AddSpot(Part.LateralRoots,
+                text != null ? text.GetPartName("LateralRoots") : "Lateral roots",
+                text != null ? text.GetPartDescription("LateralRoots") : "Side roots that branch from the primary root.",
                 lateralColor);
-            AddSpot(Part.Hypocotyl, "Hypocotyl",
-                "The stem section below the cotyledons. It elongates to lift the cotyledons up; in darkness it grows longer and paler.",
+            AddSpot(Part.Hypocotyl,
+                text != null ? text.GetPartName("Hypocotyl") : "Hypocotyl",
+                text != null ? text.GetPartDescription("Hypocotyl") : "The stem section below the cotyledons.",
                 hypoColor);
-            AddSpot(Part.Cotyledons, "Cotyledons",
-                "The seed leaves that store food for the young seedling. In light they turn green and start photosynthesis.",
+            AddSpot(Part.Cotyledons,
+                text != null ? text.GetPartName("Cotyledons") : "Cotyledons",
+                text != null ? text.GetPartDescription("Cotyledons") : "The seed leaves that store nutrients.",
                 cotyColor);
         }
 
@@ -249,9 +271,17 @@ namespace PlantGrowth.UI
             spots.Add(spot);
         }
 
+        private void OnHotspotsVisibilityChanged(bool visible)
+        {
+            pinsEnabled = visible;
+            if (!pinsEnabled)
+                Select(null);
+            UpdateToggleButtonVisual();
+        }
+
         private void OnStateChanged(PlantARHudSnapshot snapshot)
         {
-            bool showBar = snapshot.HasPlant && snapshot.ActiveSheet == HudSheet.None;
+            bool showBar = snapshot.HasPlant && snapshot.ActiveTab == AppTab.ARLab && snapshot.ActiveSheet == HudSheet.None;
             if (toggleBarRoot != null)
                 toggleBarRoot.SetActive(showBar);
 
@@ -263,19 +293,37 @@ namespace PlantGrowth.UI
 
         private void OnTogglePartsClicked()
         {
-            pinsEnabled = !pinsEnabled;
-            if (!pinsEnabled)
-                Select(null);
-            UpdateToggleButtonVisual();
+            if (coordinator != null)
+                coordinator.ToggleHotspotsVisible();
+            else
+            {
+                pinsEnabled = !pinsEnabled;
+                if (!pinsEnabled)
+                    Select(null);
+                UpdateToggleButtonVisual();
+            }
         }
 
-        private void OnEmptyViewportTapped() => Select(null);
+        private void OnEmptyViewportTapped()
+        {
+            bool hadSelection = selected != null;
+            Select(null);
+            if (hadSelection)
+                coordinator?.FlushPendingPartsCelebration();
+        }
 
-        private void CloseCallout() => Select(null);
+        private void CloseCallout()
+        {
+            Select(null);
+            coordinator?.FlushPendingPartsCelebration();
+        }
 
         private void ToggleSelect(SpotState spot)
         {
-            Select(selected == spot ? null : spot);
+            bool closingSame = selected == spot;
+            Select(closingSame ? null : spot);
+            if (closingSame)
+                coordinator?.FlushPendingPartsCelebration();
         }
 
         private void Select(SpotState spot)
@@ -286,6 +334,7 @@ namespace PlantGrowth.UI
                 zoomPillView?.Collapse();
                 bool isFirst = discoveredParts.Count == 0;
                 discoveredParts.Add((int)spot.Part);
+                coordinator?.ExplorePart(GetPartId(spot.Part));
                 if (isFirst)
                     FirstHotspotSelected?.Invoke();
             }
@@ -332,12 +381,21 @@ namespace PlantGrowth.UI
 
         private void FillCalloutCard(SpotState spot)
         {
+            UITextCatalog text = coordinator != null ? coordinator.Text : null;
+            int totalCount = coordinator?.Progress != null
+                ? Mathf.Max(discoveredParts.Count, coordinator.Progress.ExploredPartCount)
+                : discoveredParts.Count;
+
             if (calloutDot != null)
                 calloutDot.color = spot.Color;
             if (calloutTitle != null)
                 calloutTitle.text = spot.Name;
             if (calloutProgressBadge != null)
-                calloutProgressBadge.text = $"Explored {discoveredParts.Count}/5";
+            {
+                calloutProgressBadge.text = text != null
+                    ? UITextCatalog.SafeFormat(text.arHud.partsTitleFormat, totalCount)
+                    : $"Parts ({totalCount}/5)";
+            }
             if (calloutBody != null)
                 calloutBody.text = spot.Description;
         }
@@ -347,8 +405,11 @@ namespace PlantGrowth.UI
             if (togglePartsButton == null)
                 return;
 
+            UITextCatalog text = coordinator != null ? coordinator.Text : null;
             int count = discoveredParts.Count;
-            togglePartsButton.SetLabel($"Parts {count}/5");
+            togglePartsButton.SetLabel(text != null
+                ? UITextCatalog.SafeFormat(text.arHud.partsTitleFormat, count)
+                : $"Parts ({count}/5)");
             togglePartsButton.SetSelected(pinsEnabled && count == spots.Count);
 
             UITheme theme = coordinator != null ? coordinator.Theme : null;
@@ -471,14 +532,17 @@ namespace PlantGrowth.UI
         {
             SpotState rootSpot = spots[(int)Part.Root];
             bool early = timeline.CurrentTime < 10f;
-            string targetName = early ? "Radicle" : "Primary root";
+            UITextCatalog text = coordinator != null ? coordinator.Text : null;
+            string targetName = text != null
+                ? text.GetPartName("Root", early)
+                : (early ? "Radicle" : "Primary root");
             if (rootSpot.Name == targetName)
                 return;
 
             rootSpot.Name = targetName;
-            rootSpot.Description = early
-                ? "The embryonic root, the first organ to emerge from the seed. It grows downward to anchor the seedling."
-                : "The radicle develops into the primary root, which anchors the seedling and absorbs water and minerals.";
+            rootSpot.Description = text != null
+                ? text.GetPartDescription("Root")
+                : rootSpot.Description;
             rootSpot.Pin?.SetName(targetName);
             if (selected == rootSpot)
                 FillCalloutCard(rootSpot);

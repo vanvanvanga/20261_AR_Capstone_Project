@@ -8,7 +8,37 @@ namespace PlantGrowth.UI
         Conditions,
         Compare,
         Quiz,
-        Help
+        Help,
+        Gallery,
+        Parts,
+        Progress,
+        System
+    }
+
+    public enum AppTab
+    {
+        ARLab,
+        Quiz,
+        Progress
+    }
+
+    public enum QuizStage
+    {
+        Confirm,
+        Review,
+        Playing,
+        OutOfLives,
+        Summary
+    }
+
+    public enum SystemSubState
+    {
+        None,
+        TrackingLost,
+        PermissionRequest,
+        PermissionDenied,
+        Unsupported,
+        AppExited
     }
 
     public enum PlaybackStatus
@@ -40,6 +70,17 @@ namespace PlantGrowth.UI
         public bool CurrentComboSaved { get; }
         public bool CanSaveCurrentResult { get; }
         public HudSheet ActiveSheet { get; }
+        public AppTab ActiveTab { get; }
+        public float ZoomScale { get; }
+        public bool HotspotsVisible { get; }
+        public int ExploredPartCount { get; }
+        public SystemSubState SystemState { get; }
+
+        public bool CanRestart => HasPlant && Playback != PlaybackStatus.Playing &&
+                                  (ObservationProgress > 0.005f || Playback == PlaybackStatus.Paused || Playback == PlaybackStatus.Completed);
+        public bool CanOpenParts => HasPlant && Playback != PlaybackStatus.Playing;
+        public bool CanOpenConditions => HasPlant && Playback != PlaybackStatus.Playing;
+        public bool CanOpenGallery => SavedResultCount > 0 && Playback != PlaybackStatus.Playing;
 
         public PlantARHudSnapshot(
             bool hasPlant,
@@ -61,6 +102,59 @@ namespace PlantGrowth.UI
             bool currentComboSaved,
             bool canSaveCurrentResult,
             HudSheet activeSheet)
+            : this(
+                hasPlant,
+                isTracking,
+                activePlant,
+                stageIndex,
+                stageTitle,
+                stageDescription,
+                simulatedDay,
+                observationProgress,
+                growthProgress,
+                elapsedSeconds,
+                durationSeconds,
+                playback,
+                playbackSpeed,
+                water,
+                light,
+                savedResultCount,
+                currentComboSaved,
+                canSaveCurrentResult,
+                activeSheet,
+                AppTab.ARLab,
+                1.5f,
+                true,
+                0,
+                SystemSubState.None)
+        {
+        }
+
+        public PlantARHudSnapshot(
+            bool hasPlant,
+            bool isTracking,
+            PlantGrowthController activePlant,
+            int stageIndex,
+            string stageTitle,
+            string stageDescription,
+            int simulatedDay,
+            float observationProgress,
+            float growthProgress,
+            int elapsedSeconds,
+            int durationSeconds,
+            PlaybackStatus playback,
+            float playbackSpeed,
+            WaterCondition water,
+            LightCondition light,
+            int savedResultCount,
+            bool currentComboSaved,
+            bool canSaveCurrentResult,
+            HudSheet activeSheet,
+            AppTab activeTab,
+            float zoomScale,
+            bool hotspotsVisible,
+            int exploredPartCount,
+            SystemSubState systemState)
         {
             HasPlant = hasPlant;
             IsTracking = isTracking;
@@ -81,6 +175,11 @@ namespace PlantGrowth.UI
             CurrentComboSaved = currentComboSaved;
             CanSaveCurrentResult = canSaveCurrentResult;
             ActiveSheet = activeSheet;
+            ActiveTab = activeTab;
+            ZoomScale = zoomScale;
+            HotspotsVisible = hotspotsVisible;
+            ExploredPartCount = exploredPartCount;
+            SystemState = systemState;
         }
 
         public bool Equals(PlantARHudSnapshot other) =>
@@ -102,7 +201,12 @@ namespace PlantGrowth.UI
             SavedResultCount == other.SavedResultCount &&
             CurrentComboSaved == other.CurrentComboSaved &&
             CanSaveCurrentResult == other.CanSaveCurrentResult &&
-            ActiveSheet == other.ActiveSheet;
+            ActiveSheet == other.ActiveSheet &&
+            ActiveTab == other.ActiveTab &&
+            ZoomScale.Equals(other.ZoomScale) &&
+            HotspotsVisible == other.HotspotsVisible &&
+            ExploredPartCount == other.ExploredPartCount &&
+            SystemState == other.SystemState;
 
         public override bool Equals(object obj) => obj is PlantARHudSnapshot other && Equals(other);
 
@@ -126,6 +230,11 @@ namespace PlantGrowth.UI
             hash.Add(CurrentComboSaved);
             hash.Add(CanSaveCurrentResult);
             hash.Add(ActiveSheet);
+            hash.Add(ActiveTab);
+            hash.Add(ZoomScale);
+            hash.Add(HotspotsVisible);
+            hash.Add(ExploredPartCount);
+            hash.Add(SystemState);
             return hash.ToHashCode();
         }
     }

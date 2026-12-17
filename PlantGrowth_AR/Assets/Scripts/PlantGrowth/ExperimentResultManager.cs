@@ -13,6 +13,16 @@ namespace PlantGrowth
         public IReadOnlyList<ExperimentResult> Results => readOnlyResults ??= results.AsReadOnly();
         public event Action ResultsChanged;
 
+        public bool HasCombo(WaterCondition water, LightCondition light)
+        {
+            for (int i = 0; i < results.Count; i++)
+            {
+                if (results[i].Water == water && results[i].Light == light)
+                    return true;
+            }
+            return false;
+        }
+
         public bool TrySave(PlantGrowthController subject, out ExperimentResult result)
         {
             result = null;
@@ -35,6 +45,60 @@ namespace PlantGrowth
             result = snapshot;
             ResultsChanged?.Invoke();
             return true;
+        }
+
+        public bool RemoveById(Guid id)
+        {
+            int idx = results.FindIndex(r => r.Id == id);
+            if (idx < 0)
+                return false;
+
+            results.RemoveAt(idx);
+            ResultsChanged?.Invoke();
+            return true;
+        }
+
+        public int RemoveByIds(IEnumerable<Guid> ids)
+        {
+            if (ids == null)
+                return 0;
+
+            var set = new HashSet<Guid>(ids);
+            int removed = results.RemoveAll(r => set.Contains(r.Id));
+            if (removed > 0)
+                ResultsChanged?.Invoke();
+            return removed;
+        }
+
+        public int RemoveByComboIds(IEnumerable<string> comboIds)
+        {
+            if (comboIds == null)
+                return 0;
+
+            var set = new HashSet<string>(comboIds);
+            int removed = results.RemoveAll(r => set.Contains(r.ComboId));
+            if (removed > 0)
+                ResultsChanged?.Invoke();
+            return removed;
+        }
+
+        public void RestoreResults(IEnumerable<ExperimentResult> saved)
+        {
+            results.Clear();
+            if (saved != null)
+            {
+                foreach (ExperimentResult item in saved)
+                {
+                    if (item == null)
+                        continue;
+                    int existing = results.FindIndex(r => r.Water == item.Water && r.Light == item.Light);
+                    if (existing < 0)
+                        results.Add(item);
+                    else
+                        results[existing] = item;
+                }
+            }
+            ResultsChanged?.Invoke();
         }
 
         public void Clear()

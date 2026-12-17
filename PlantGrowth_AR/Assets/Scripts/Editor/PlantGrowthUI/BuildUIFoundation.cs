@@ -19,6 +19,9 @@ public static class BuildUIFoundation
     private const string IconsFolder = UiRoot + "/Icons";
     private const string PrefabsFolder = "Assets/Prefabs/UI/PlantGrowth";
     private const string ThemePath = UiRoot + "/PlantGrowthUITheme.asset";
+    private const string TextCatalogPath = UiRoot + "/PlantGrowthUIText.asset";
+    private const string ScaleConfigPath = UiRoot + "/PlantGrowthUIScaleConfig.asset";
+    private const string SoundCatalogPath = UiRoot + "/PlantGrowthUISounds.asset";
     private const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
     private const string TmpPackageRelative = "Data/Resources/PackageManager/BuiltInPackages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage";
 
@@ -36,8 +39,11 @@ public static class BuildUIFoundation
         ConfigureIconImporters();
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-        var (regular, semiBold, bold) = ResolveFonts();
-        UITheme theme = CreateOrUpdateTheme(regular, semiBold, bold);
+        var (display, regular, semiBold, bold) = ResolveFonts();
+        UIScaleConfig scaleConfig = CreateOrUpdateScaleConfig();
+        CreateOrUpdateSoundCatalog();
+        UITheme theme = CreateOrUpdateTheme(display, regular, semiBold, bold, scaleConfig);
+        CreateOrUpdateTextCatalog();
         BuildPrefabs(theme);
 
         AssetDatabase.SaveAssets();
@@ -60,6 +66,37 @@ public static class BuildUIFoundation
         if (!theme.HasAllRequiredAssets(out string missing))
             throw new InvalidOperationException($"UITheme is missing required asset: {missing}");
 
+        UITextCatalog textCatalog = AssetDatabase.LoadAssetAtPath<UITextCatalog>(TextCatalogPath);
+        if (textCatalog == null)
+            throw new InvalidOperationException($"Missing UITextCatalog at {TextCatalogPath}.");
+
+        if (!textCatalog.HasValidCoreStrings(out string missingKey))
+            throw new InvalidOperationException($"UITextCatalog is missing core string: {missingKey}");
+
+        UIScaleConfig scaleConfig = AssetDatabase.LoadAssetAtPath<UIScaleConfig>(ScaleConfigPath);
+        if (scaleConfig == null || scaleConfig.baseFontSize < 28f || scaleConfig.EffectiveMinTouchTarget < 96f)
+            throw new InvalidOperationException($"Invalid or missing UIScaleConfig at {ScaleConfigPath}.");
+
+        UISoundCatalog soundCatalog = AssetDatabase.LoadAssetAtPath<UISoundCatalog>(SoundCatalogPath);
+        if (soundCatalog == null || soundCatalog.masterVolume <= 0f)
+            throw new InvalidOperationException($"Invalid or missing UISoundCatalog at {SoundCatalogPath}.");
+
+        Sprite[] highResChecks =
+        {
+            theme.iconQuizHero,
+            theme.iconTrophyHero,
+            theme.iconStarEarned,
+            theme.iconCamera,
+            theme.iconWaterExcess,
+            theme.iconLeafHeroFilled
+        };
+        foreach (Sprite s in highResChecks)
+        {
+            if (s == null || s.texture == null || s.texture.width < 256 || s.texture.height < 256)
+                throw new InvalidOperationException($"Expected >= 256x256 icon texture for '{(s != null ? s.name : "null")}'.");
+        }
+
+        VerifyFontAsset(theme.fontDisplay, nameof(theme.fontDisplay));
         VerifyFontAsset(theme.fontRegular, nameof(theme.fontRegular));
         VerifyFontAsset(theme.fontSemiBold, nameof(theme.fontSemiBold));
         VerifyFontAsset(theme.fontBold, nameof(theme.fontBold));
@@ -68,9 +105,11 @@ public static class BuildUIFoundation
         {
             "UI_GlassCard",
             "UI_LightCard",
+            "UI_StickerCard",
             "UI_IconButton",
             "UI_ActionPillButton",
             "UI_OptionChip",
+            "UI_StickerButton",
             "UI_MaskedProgressBar",
             "UI_BadgePill"
         };
@@ -86,7 +125,7 @@ public static class BuildUIFoundation
             if (legacyTexts.Length > 0)
                 throw new InvalidOperationException($"Prefab {name} still contains legacy UnityEngine.UI.Text.");
 
-            if (name is "UI_IconButton" or "UI_ActionPillButton" or "UI_OptionChip")
+            if (name is "UI_IconButton" or "UI_ActionPillButton" or "UI_OptionChip" or "UI_StickerButton")
             {
                 UIButtonVisual visual = prefab.GetComponent<UIButtonVisual>();
                 if (visual == null || visual.Button == null || visual.Background == null || visual.CanvasGroup == null)
@@ -109,7 +148,7 @@ public static class BuildUIFoundation
             }
         }
 
-        Debug.Log("[VerifyFoundation] PASS: UITheme, TMP fonts, 7 shapes, 22 icons, and 7 base prefabs verified.");
+        Debug.Log("[VerifyFoundation] PASS: UITheme, UITextCatalog, UIScaleConfig, UISoundCatalog, TMP Nunito fonts, 9 shapes, 256x256 icons, and 9 base prefabs verified.");
     }
 
     private static void VerifyFontAsset(TMP_FontAsset fontAsset, string fieldName)
@@ -150,16 +189,22 @@ public static class BuildUIFoundation
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
     }
 
-    private static (TMP_FontAsset regular, TMP_FontAsset semiBold, TMP_FontAsset bold) ResolveFonts()
+    private static (TMP_FontAsset display, TMP_FontAsset regular, TMP_FontAsset semiBold, TMP_FontAsset bold) ResolveFonts()
     {
         TMP_FontAsset liberation = FindLiberationSans();
         if (liberation == null)
             throw new InvalidOperationException("Could not locate LiberationSans SDF after TMP Essentials import.");
 
-        TMP_FontAsset regular = TryBuildFontAsset("PlusJakartaSans-Regular", liberation) ?? liberation;
-        TMP_FontAsset semiBold = TryBuildFontAsset("PlusJakartaSans-SemiBold", liberation) ?? regular;
-        TMP_FontAsset bold = TryBuildFontAsset("PlusJakartaSans-Bold", liberation) ?? semiBold;
-        return (regular, semiBold, bold);
+        TMP_FontAsset regular = TryBuildFontAsset("NunitoSans-Medium", liberation) ?? liberation;
+        TMP_FontAsset semiBold = TryBuildFontAsset("NunitoSans-Bold", regular) ?? regular;
+        TMP_FontAsset bold = TryBuildFontAsset("Nunito-ExtraBold", semiBold)
+                             ?? TryBuildFontAsset("Nunito-Bold", semiBold)
+                             ?? TryBuildFontAsset("NunitoSans-ExtraBold", semiBold)
+                             ?? semiBold;
+        TMP_FontAsset display = TryBuildFontAsset("Nunito-Black", bold)
+                                ?? TryBuildFontAsset("Nunito-ExtraBold", bold)
+                                ?? bold;
+        return (display, regular, semiBold, bold);
     }
 
     private static TMP_FontAsset FindLiberationSans()
@@ -250,12 +295,34 @@ public static class BuildUIFoundation
             float r = Vector2.Distance(new Vector2(px, py), new Vector2(64f, 64f));
             return Mathf.Abs(r - 57f) - 4f;
         }, supersample: 4);
+
+        WriteSdfPng($"{SpritesFolder}/Surface_CardDashed_24.png", 128, 128, (px, py) =>
+        {
+            float d = SdRoundedRectPx(px, py, 128f, 128f, 24f, 1.5f);
+            float ring = Mathf.Abs(d + 1.5f) - 1.5f;
+            float ax = Mathf.Abs(px - 64f);
+            float ay = Mathf.Abs(py - 64f);
+            if (ax <= 36f || ay <= 36f)
+            {
+                float t = ay > ax ? px : py;
+                float phase = Mathf.Repeat(t, 16f);
+                if (phase > 9f)
+                    ring = Mathf.Max(ring, 1.5f);
+            }
+            return ring;
+        }, supersample: 4);
+
+        WriteSdfPng($"{SpritesFolder}/Surface_TriangleRight.png", 64, 64, (px, py) =>
+            SdTriangle(new Vector2(px, py), new Vector2(8f, 8f), new Vector2(54f, 32f), new Vector2(8f, 56f)) - 1.5f,
+            supersample: 4);
     }
 
     private static void ConfigureShapeImporters()
     {
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_Card_24.png", new Vector4(32, 32, 32, 32));
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_CardOutline_24.png", new Vector4(32, 32, 32, 32));
+        ConfigureSpriteImporter($"{SpritesFolder}/Surface_CardDashed_24.png", new Vector4(32, 32, 32, 32));
+        ConfigureSpriteImporter($"{SpritesFolder}/Surface_TriangleRight.png", Vector4.zero);
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_Pill.png", new Vector4(63, 63, 63, 63));
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_BarTrack.png", new Vector4(15, 15, 15, 15));
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_BarFill.png", Vector4.zero);
@@ -288,18 +355,63 @@ public static class BuildUIFoundation
             ["Icon_ChevronDown"] = SdfChevronDown,
             ["Icon_Warning"] = SdfWarning,
             ["Icon_RotateGesture"] = SdfRotateGesture,
-            ["Icon_PinchGesture"] = SdfPinchGesture
+            ["Icon_PinchGesture"] = SdfPinchGesture,
+            ["Icon_ZoomPlus"] = SdfZoomPlus,
+            ["Icon_HotspotOff"] = SdfHotspotOff,
+            ["Icon_PartsStack"] = SdfPartsStack,
+            ["Icon_Sliders"] = SdfSliders,
+            ["Icon_Camera"] = SdfCamera,
+            ["Icon_Gallery"] = SdfGallery,
+            ["Icon_Trophy"] = SdfTrophy,
+            ["Icon_TrophyLiquidMask"] = SdfTrophyLiquidMask,
+            ["Icon_HeartFull"] = SdfHeartFull,
+            ["Icon_HeartEmpty"] = SdfHeartEmpty,
+            ["Icon_Clock"] = SdfClock,
+            ["Icon_Sparkles"] = SdfSparkles,
+            ["Icon_Lock"] = SdfLock,
+            ["Icon_Trash"] = SdfTrash,
+            ["Icon_Back"] = SdfBack,
+            ["Icon_Eye"] = SdfEye,
+            ["Icon_EyeOff"] = SdfEyeOff,
+            ["Icon_LeafHeroFilled"] = SdfLeaf
         };
 
         foreach (var kvp in icons)
         {
+            string iconPath = $"{IconsFolder}/{kvp.Key}.png";
+            if (IsHighResIconPresent(iconPath, 256))
+                continue;
+
             Func<Vector2, float> sdf = kvp.Value;
-            WriteSdfPng($"{IconsFolder}/{kvp.Key}.png", 96, 96, (px, py) =>
+            WriteSdfPng(iconPath, 96, 96, (px, py) =>
             {
                 Vector2 p = new((px - 48f) / 48f, (py - 48f) / 48f);
                 return sdf(p) * 48f;
             }, supersample: 4);
         }
+
+        GenerateMulticolorHeroIcons();
+    }
+
+    private static bool IsHighResIconPresent(string assetPath, int minSize = 256)
+    {
+        if (!File.Exists(assetPath))
+            return false;
+
+        byte[] header = new byte[24];
+        using (FileStream fs = File.OpenRead(assetPath))
+        {
+            if (fs.Read(header, 0, header.Length) < 24)
+                return false;
+        }
+
+        // Verify PNG signature (89 50 4E 47) and read IHDR big-endian width & height.
+        if (header[0] != 0x89 || header[1] != 0x50 || header[2] != 0x4E || header[3] != 0x47)
+            return false;
+
+        int width = (header[16] << 24) | (header[17] << 16) | (header[18] << 8) | header[19];
+        int height = (header[20] << 24) | (header[21] << 16) | (header[22] << 8) | header[23];
+        return width >= minSize && height >= minSize;
     }
 
     private static void ConfigureIconImporters()
@@ -360,7 +472,12 @@ public static class BuildUIFoundation
             importer.SaveAndReimport();
     }
 
-    private static UITheme CreateOrUpdateTheme(TMP_FontAsset regular, TMP_FontAsset semiBold, TMP_FontAsset bold)
+    private static UITheme CreateOrUpdateTheme(
+        TMP_FontAsset display,
+        TMP_FontAsset regular,
+        TMP_FontAsset semiBold,
+        TMP_FontAsset bold,
+        UIScaleConfig scaleConfig)
     {
         UITheme theme = AssetDatabase.LoadAssetAtPath<UITheme>(ThemePath);
         if (theme == null)
@@ -369,12 +486,105 @@ public static class BuildUIFoundation
             AssetDatabase.CreateAsset(theme, ThemePath);
         }
 
+        // Earth / Botanical Flat-Sticker Palette
+        theme.parchment = new Color32(250, 246, 240, 255);
+        theme.ivory = new Color32(255, 253, 249, 255);
+        theme.sandWash = new Color32(243, 226, 206, 255);
+        theme.darkRoast = new Color32(38, 24, 15, 255);
+        theme.modalScrim = new Color32(38, 24, 15, 173);
+
+        theme.espresso = new Color32(59, 42, 30, 255);
+        theme.umber = new Color32(112, 90, 71, 255);
+        theme.taupe = new Color32(184, 165, 146, 255);
+        theme.sandstone = new Color32(227, 214, 198, 255);
+        theme.sandstoneLip = new Color32(210, 192, 170, 255);
+        theme.mutedStone = new Color32(156, 139, 122, 255);
+        theme.disabledBg = new Color32(227, 214, 198, 255);
+        theme.disabledInk = new Color32(156, 139, 122, 255);
+
+        theme.chestnut = new Color32(143, 79, 32, 255);
+        theme.walnut = new Color32(104, 55, 20, 255);
+        theme.caramel = new Color32(217, 155, 102, 255);
+        theme.moss = new Color32(74, 124, 56, 255);
+        theme.mossDark = new Color32(54, 94, 39, 255);
+        theme.mossWash = new Color32(229, 242, 220, 255);
+
+        theme.sienna = new Color32(184, 83, 30, 255);
+        theme.siennaDark = new Color32(138, 58, 16, 255);
+        theme.siennaTint = new Color32(255, 245, 236, 255);
+        theme.slateBlue = new Color32(43, 122, 158, 255);
+        theme.slateBlueDark = new Color32(27, 90, 120, 255);
+        theme.slateBlueTint = new Color32(224, 241, 248, 255);
+        theme.honeyGold = new Color32(229, 160, 0, 255);
+        theme.honeyDark = new Color32(158, 99, 0, 255);
+        theme.honeyTint = new Color32(254, 243, 209, 255);
+        theme.starGold = new Color32(242, 183, 5, 255);
+        theme.starStroke = new Color32(184, 123, 0, 255);
+        theme.starHighlight = new Color32(255, 242, 189, 255);
+        theme.brickRed = new Color32(201, 59, 51, 255);
+        theme.brickDark = new Color32(161, 42, 36, 255);
+        theme.brickTint = new Color32(253, 228, 225, 255);
+        theme.leafPale = new Color32(244, 232, 171, 255);
+        theme.leafPaleStroke = new Color32(184, 137, 20, 255);
+        theme.leafStunted = new Color32(196, 99, 38, 255);
+
+        // Legacy aliases mapped to Earth tokens
+        theme.hudSurface = theme.ivory;
+        theme.hudSurfaceElevated = theme.ivory;
+        theme.hudBorder = theme.sandstone;
+        theme.hudInk = theme.espresso;
+        theme.hudMuted = theme.umber;
+        theme.hudTrack = theme.sandstone;
+
+        theme.modalBackdrop = theme.modalScrim;
+        theme.modalCanvas = theme.parchment;
+        theme.modalSurface = theme.ivory;
+        theme.modalSurfaceSubtle = new Color32(243, 236, 226, 255);
+        theme.modalBorder = theme.sandstone;
+        theme.modalInk = theme.espresso;
+        theme.modalMuted = theme.umber;
+
+        theme.emerald = theme.moss;
+        theme.emeraldDark = theme.mossDark;
+        theme.emeraldTint = theme.mossWash;
+        theme.waterAccent = theme.slateBlue;
+        theme.waterDark = theme.slateBlueDark;
+        theme.waterTint = theme.slateBlueTint;
+        theme.lightAccent = theme.honeyGold;
+        theme.lightDark = theme.honeyDark;
+        theme.lightTint = theme.honeyTint;
+        theme.quizAccent = theme.chestnut;
+        theme.quizDark = theme.walnut;
+        theme.quizTint = theme.sandWash;
+        theme.compareTeal = theme.slateBlue;
+        theme.compareTealTint = theme.slateBlueTint;
+        theme.warning = theme.honeyGold;
+        theme.warningTint = theme.honeyTint;
+        theme.danger = theme.brickRed;
+        theme.dangerTint = theme.brickTint;
+
+        // Typography & Layout Metrics
+        theme.fontDisplay = display;
         theme.fontRegular = regular;
         theme.fontSemiBold = semiBold;
         theme.fontBold = bold;
+        theme.displayScoreSize = 108f;
+        theme.displaySize = 54f;
+        theme.titleSize = 48f;
+        theme.headingSize = 40f;
+        theme.bodySize = 36f;
+        theme.labelSize = 34f;
+        theme.captionSize = 30f;
+        theme.minTouchTarget = 96f;
+        theme.cardPadding = 28f;
+        theme.elementGap = 16f;
+        theme.stickerLipPx = 10f;
+        theme.ApplyScaleConfig(scaleConfig);
 
         theme.cardSprite = LoadSprite($"{SpritesFolder}/Surface_Card_24.png");
         theme.cardOutlineSprite = LoadSprite($"{SpritesFolder}/Surface_CardOutline_24.png");
+        theme.cardDashedSprite = LoadSprite($"{SpritesFolder}/Surface_CardDashed_24.png");
+        theme.triangleRightSprite = LoadSprite($"{SpritesFolder}/Surface_TriangleRight.png");
         theme.pillSprite = LoadSprite($"{SpritesFolder}/Surface_Pill.png");
         theme.barTrackSprite = LoadSprite($"{SpritesFolder}/Surface_BarTrack.png");
         theme.barFillSprite = LoadSprite($"{SpritesFolder}/Surface_BarFill.png");
@@ -404,18 +614,91 @@ public static class BuildUIFoundation
         theme.iconRotateGesture = LoadSprite($"{IconsFolder}/Icon_RotateGesture.png");
         theme.iconPinchGesture = LoadSprite($"{IconsFolder}/Icon_PinchGesture.png");
 
+        theme.iconZoomPlus = LoadSprite($"{IconsFolder}/Icon_ZoomPlus.png");
+        theme.iconHotspotOff = LoadSprite($"{IconsFolder}/Icon_HotspotOff.png");
+        theme.iconPartsStack = LoadSprite($"{IconsFolder}/Icon_PartsStack.png");
+        theme.iconSliders = LoadSprite($"{IconsFolder}/Icon_Sliders.png");
+        theme.iconCamera = LoadSprite($"{IconsFolder}/Icon_Camera.png");
+        theme.iconGallery = LoadSprite($"{IconsFolder}/Icon_Gallery.png");
+        theme.iconTrophy = LoadSprite($"{IconsFolder}/Icon_Trophy.png");
+        theme.iconTrophyHero = LoadSprite($"{IconsFolder}/Icon_TrophyHero.png");
+        theme.iconTrophyLiquidMask = LoadSprite($"{IconsFolder}/Icon_TrophyLiquidMask.png");
+        theme.iconQuizHero = LoadSprite($"{IconsFolder}/Icon_QuizHero.png");
+        theme.iconStarEarned = LoadSprite($"{IconsFolder}/Icon_StarEarned.png");
+        theme.iconStarEmpty = LoadSprite($"{IconsFolder}/Icon_StarEmpty.png");
+        theme.iconHeartFull = LoadSprite($"{IconsFolder}/Icon_HeartFull.png");
+        theme.iconHeartEmpty = LoadSprite($"{IconsFolder}/Icon_HeartEmpty.png");
+        theme.iconHeartBroken = LoadSprite($"{IconsFolder}/Icon_HeartBroken.png");
+        theme.iconCheckFilled = LoadSprite($"{IconsFolder}/Icon_CheckFilled.png");
+        theme.iconCloseFilled = LoadSprite($"{IconsFolder}/Icon_CloseFilled.png");
+        theme.iconLeafHeroFilled = LoadSprite($"{IconsFolder}/Icon_LeafHeroFilled.png");
+        theme.iconClock = LoadSprite($"{IconsFolder}/Icon_Clock.png");
+        theme.iconSparkles = LoadSprite($"{IconsFolder}/Icon_Sparkles.png");
+        theme.iconLock = LoadSprite($"{IconsFolder}/Icon_Lock.png");
+        theme.iconTrash = LoadSprite($"{IconsFolder}/Icon_Trash.png");
+        theme.iconBack = LoadSprite($"{IconsFolder}/Icon_Back.png");
+        theme.iconEye = LoadSprite($"{IconsFolder}/Icon_Eye.png");
+        theme.iconEyeOff = LoadSprite($"{IconsFolder}/Icon_EyeOff.png");
+
         EditorUtility.SetDirty(theme);
         AssetDatabase.SaveAssets();
         return theme;
+    }
+
+    private static UITextCatalog CreateOrUpdateTextCatalog()
+    {
+        UITextCatalog catalog = AssetDatabase.LoadAssetAtPath<UITextCatalog>(TextCatalogPath);
+        if (catalog == null)
+        {
+            catalog = ScriptableObject.CreateInstance<UITextCatalog>();
+            AssetDatabase.CreateAsset(catalog, TextCatalogPath);
+        }
+
+        catalog.ImportFromJsonAsset();
+        EditorUtility.SetDirty(catalog);
+        AssetDatabase.SaveAssets();
+        return catalog;
+    }
+
+    private static UIScaleConfig CreateOrUpdateScaleConfig()
+    {
+        UIScaleConfig config = AssetDatabase.LoadAssetAtPath<UIScaleConfig>(ScaleConfigPath);
+        if (config == null)
+        {
+            config = ScriptableObject.CreateInstance<UIScaleConfig>();
+            AssetDatabase.CreateAsset(config, ScaleConfigPath);
+        }
+
+        config.ImportFromJsonAsset();
+        EditorUtility.SetDirty(config);
+        AssetDatabase.SaveAssets();
+        return config;
+    }
+
+    private static UISoundCatalog CreateOrUpdateSoundCatalog()
+    {
+        UISoundCatalog catalog = AssetDatabase.LoadAssetAtPath<UISoundCatalog>(SoundCatalogPath);
+        if (catalog == null)
+        {
+            catalog = ScriptableObject.CreateInstance<UISoundCatalog>();
+            AssetDatabase.CreateAsset(catalog, SoundCatalogPath);
+        }
+
+        catalog.EnsureDefaultScales();
+        EditorUtility.SetDirty(catalog);
+        AssetDatabase.SaveAssets();
+        return catalog;
     }
 
     private static void BuildPrefabs(UITheme theme)
     {
         BuildCardPrefab("UI_GlassCard", theme, theme.hudSurface, theme.hudBorder);
         BuildCardPrefab("UI_LightCard", theme, theme.modalSurface, theme.modalBorder);
+        BuildStickerCardPrefab(theme);
         BuildIconButtonPrefab(theme);
         BuildActionPillButtonPrefab(theme);
         BuildOptionChipPrefab(theme);
+        BuildStickerButtonPrefab(theme);
         BuildMaskedProgressBarPrefab(theme);
         BuildBadgePillPrefab(theme);
     }
@@ -747,6 +1030,153 @@ public static class BuildUIFoundation
             tmp.raycastTarget = false;
 
             SavePrefab(root, "UI_BadgePill");
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    private static void BuildStickerCardPrefab(UITheme theme)
+    {
+        var root = new GameObject("UI_StickerCard", typeof(RectTransform), typeof(VerticalLayoutGroup));
+        try
+        {
+            var rect = root.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(400f, 220f);
+
+            var lipObj = CreateChild("Lip", root.transform, typeof(Image), typeof(LayoutElement));
+            var lipRect = lipObj.GetComponent<RectTransform>();
+            StretchFull(lipRect);
+            var lipImg = lipObj.GetComponent<Image>();
+            lipImg.sprite = theme.cardSprite;
+            lipImg.type = Image.Type.Sliced;
+            lipImg.color = theme.sandstoneLip;
+            lipImg.raycastTarget = false;
+            lipObj.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            var faceObj = CreateChild("Face", root.transform, typeof(Image), typeof(VerticalLayoutGroup), typeof(LayoutElement));
+            var faceRect = faceObj.GetComponent<RectTransform>();
+            StretchFull(faceRect);
+            faceRect.offsetMin = new Vector2(0f, theme.stickerLipPx);
+            var faceImg = faceObj.GetComponent<Image>();
+            faceImg.sprite = theme.cardSprite;
+            faceImg.type = Image.Type.Sliced;
+            faceImg.color = theme.ivory;
+            var layout = faceObj.GetComponent<VerticalLayoutGroup>();
+            int pad = Mathf.RoundToInt(theme.cardPadding);
+            layout.padding = new RectOffset(pad, pad, pad, pad);
+            layout.spacing = theme.elementGap;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var borderObj = CreateChild("Border", faceObj.transform, typeof(Image), typeof(LayoutElement));
+            StretchFull(borderObj.GetComponent<RectTransform>());
+            var borderImg = borderObj.GetComponent<Image>();
+            borderImg.sprite = theme.cardOutlineSprite;
+            borderImg.type = Image.Type.Sliced;
+            borderImg.color = theme.sandstone;
+            borderImg.raycastTarget = false;
+            borderObj.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            var rootVlg = root.GetComponent<VerticalLayoutGroup>();
+            rootVlg.padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(theme.stickerLipPx));
+            rootVlg.childControlWidth = true;
+            rootVlg.childControlHeight = true;
+            rootVlg.childForceExpandWidth = true;
+            rootVlg.childForceExpandHeight = true;
+
+            SavePrefab(root, "UI_StickerCard");
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    private static void BuildStickerButtonPrefab(UITheme theme)
+    {
+        var root = new GameObject("UI_StickerButton", typeof(RectTransform), typeof(CanvasGroup), typeof(Button), typeof(LayoutElement), typeof(UIButtonVisual));
+        try
+        {
+            float height = Mathf.Max(theme.minTouchTarget, 108f);
+            var rect = root.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(360f, height);
+
+            var le = root.GetComponent<LayoutElement>();
+            le.minWidth = theme.minTouchTarget;
+            le.minHeight = theme.minTouchTarget;
+            le.preferredHeight = height;
+
+            var lipObj = CreateChild("Lip", root.transform, typeof(Image));
+            var lipRect = lipObj.GetComponent<RectTransform>();
+            StretchFull(lipRect);
+            var lipImg = lipObj.GetComponent<Image>();
+            lipImg.sprite = theme.cardSprite;
+            lipImg.type = Image.Type.Sliced;
+            lipImg.color = theme.walnut;
+            lipImg.raycastTarget = false;
+
+            var faceObj = CreateChild("Face", root.transform, typeof(Image), typeof(HorizontalLayoutGroup));
+            var faceRect = faceObj.GetComponent<RectTransform>();
+            StretchFull(faceRect);
+            faceRect.offsetMin = new Vector2(0f, theme.stickerLipPx);
+            var faceBg = faceObj.GetComponent<Image>();
+            faceBg.sprite = theme.cardSprite;
+            faceBg.type = Image.Type.Sliced;
+            faceBg.color = theme.chestnut;
+
+            var button = root.GetComponent<Button>();
+            ConfigureButtonTransitions(button, faceBg);
+            button.targetGraphic = faceBg;
+
+            var hlg = faceObj.GetComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(28, 28, 12, 12);
+            hlg.spacing = 14f;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            var borderObj = CreateChild("Border", faceObj.transform, typeof(Image), typeof(LayoutElement));
+            StretchFull(borderObj.GetComponent<RectTransform>());
+            var borderImg = borderObj.GetComponent<Image>();
+            borderImg.sprite = theme.cardOutlineSprite;
+            borderImg.type = Image.Type.Sliced;
+            borderImg.color = theme.walnut;
+            borderImg.raycastTarget = false;
+            borderObj.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            var iconObj = CreateChild("Icon", faceObj.transform, typeof(Image), typeof(LayoutElement));
+            var iconLe = iconObj.GetComponent<LayoutElement>();
+            iconLe.minWidth = 40f;
+            iconLe.minHeight = 40f;
+            iconLe.preferredWidth = 40f;
+            iconLe.preferredHeight = 40f;
+            var iconImg = iconObj.GetComponent<Image>();
+            iconImg.sprite = theme.iconPlay;
+            iconImg.preserveAspect = true;
+            iconImg.color = Color.white;
+            iconImg.raycastTarget = false;
+
+            var labelObj = CreateChild("Label", faceObj.transform, typeof(TextMeshProUGUI));
+            var tmp = labelObj.GetComponent<TextMeshProUGUI>();
+            tmp.font = theme.fontBold;
+            tmp.fontSize = theme.labelSize;
+            tmp.color = Color.white;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.text = "Continue";
+            tmp.raycastTarget = false;
+
+            var visual = root.GetComponent<UIButtonVisual>();
+            visual.Wire(button, faceBg, borderImg, iconImg, tmp, null, null, root.GetComponent<CanvasGroup>());
+            visual.ConfigureColors(theme.chestnut, Color.white, theme.moss, Color.white, theme.walnut);
+            visual.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, theme.walnut);
+
+            SavePrefab(root, "UI_StickerButton");
         }
         finally
         {
@@ -1125,5 +1555,374 @@ public static class BuildUIFoundation
         float c = Mathf.Cos(radians);
         float s = Mathf.Sin(radians);
         return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
+
+    // ------------------------------------------------------------------
+    // New Earth / Botanical SDF & Multi-Color Hero Icons
+    // ------------------------------------------------------------------
+
+    private static float SdfZoomPlus(Vector2 p)
+    {
+        float ring = Mathf.Abs(Vector2.Distance(p, new Vector2(-0.10f, 0.10f)) - 0.48f) - 0.068f;
+        float handle = SdSegment(p, new Vector2(0.24f, -0.24f), new Vector2(0.64f, -0.64f)) - 0.085f;
+        float plusH = SdSegment(p, new Vector2(-0.28f, 0.10f), new Vector2(0.08f, 0.10f)) - 0.055f;
+        float plusV = SdSegment(p, new Vector2(-0.10f, -0.08f), new Vector2(-0.10f, 0.28f)) - 0.055f;
+        return Mathf.Min(Mathf.Min(ring, handle), Mathf.Min(plusH, plusV));
+    }
+
+    private static float SdfHotspotOff(Vector2 p)
+    {
+        float ring = Mathf.Abs(p.magnitude - 0.56f) - 0.065f;
+        float dot = p.magnitude - 0.20f;
+        float slashGap = SdSegment(p, new Vector2(-0.72f, 0.72f), new Vector2(0.72f, -0.72f)) - 0.11f;
+        float slash = SdSegment(p, new Vector2(-0.68f, 0.68f), new Vector2(0.68f, -0.68f)) - 0.065f;
+        float baseIcon = Mathf.Max(Mathf.Min(ring, dot), -slashGap);
+        return Mathf.Min(baseIcon, slash);
+    }
+
+    private static float SdfPartsStack(Vector2 p)
+    {
+        Vector2 c1 = p - new Vector2(-0.22f, 0.22f);
+        float backOuter = Mathf.Abs(c1.magnitude - 0.36f) - 0.055f;
+        float backDot = c1.magnitude - 0.13f;
+
+        Vector2 c2 = p - new Vector2(0.22f, -0.22f);
+        float maskFront = c2.magnitude - 0.44f;
+        float backMasked = Mathf.Max(Mathf.Min(backOuter, backDot), -maskFront);
+
+        float frontOuter = Mathf.Abs(c2.magnitude - 0.36f) - 0.062f;
+        float frontDot = c2.magnitude - 0.15f;
+        return Mathf.Min(backMasked, Mathf.Min(frontOuter, frontDot));
+    }
+
+    private static float SdfSliders(Vector2 p)
+    {
+        float yTop = 0.44f, yMid = 0f, yBot = -0.44f;
+        float l1 = SdSegment(p, new Vector2(-0.64f, yTop), new Vector2(0.64f, yTop)) - 0.05f;
+        float l2 = SdSegment(p, new Vector2(-0.64f, yMid), new Vector2(0.64f, yMid)) - 0.05f;
+        float l3 = SdSegment(p, new Vector2(-0.64f, yBot), new Vector2(0.64f, yBot)) - 0.05f;
+        float k1 = Vector2.Distance(p, new Vector2(-0.22f, yTop)) - 0.14f;
+        float k2 = Vector2.Distance(p, new Vector2(0.26f, yMid)) - 0.14f;
+        float k3 = Vector2.Distance(p, new Vector2(-0.08f, yBot)) - 0.14f;
+        float tracks = Mathf.Min(l1, Mathf.Min(l2, l3));
+        float knobs = Mathf.Min(k1, Mathf.Min(k2, k3));
+        return Mathf.Min(tracks, knobs);
+    }
+
+    private static float SdfCamera(Vector2 p)
+    {
+        float bodyOuter = SdRoundedBox(p - new Vector2(0f, -0.06f), new Vector2(0.68f, 0.46f), 0.14f);
+        float bodyInner = SdRoundedBox(p - new Vector2(0f, -0.06f), new Vector2(0.55f, 0.33f), 0.09f);
+        float body = Mathf.Max(bodyOuter, -bodyInner);
+        float bump = SdRoundedBox(p - new Vector2(0f, 0.44f), new Vector2(0.26f, 0.11f), 0.07f);
+        float lens = Mathf.Abs(Vector2.Distance(p, new Vector2(0f, -0.06f)) - 0.21f) - 0.06f;
+        return Mathf.Min(Mathf.Min(body, bump), lens);
+    }
+
+    private static float SdfGallery(Vector2 p)
+    {
+        float tl = SdRoundedBox(p - new Vector2(-0.32f, 0.32f), new Vector2(0.24f, 0.24f), 0.07f);
+        float tr = SdRoundedBox(p - new Vector2(0.32f, 0.32f), new Vector2(0.24f, 0.24f), 0.07f);
+        float bl = SdRoundedBox(p - new Vector2(-0.32f, -0.32f), new Vector2(0.24f, 0.24f), 0.07f);
+        float br = SdRoundedBox(p - new Vector2(0.32f, -0.32f), new Vector2(0.24f, 0.24f), 0.07f);
+        return Mathf.Min(Mathf.Min(tl, tr), Mathf.Min(bl, br));
+    }
+
+    private static float SdfTrophyLiquidMask(Vector2 p)
+    {
+        // Solid cup bowl + flared stem + base for liquid fill masking
+        float cupOuter = SdRoundedBox(p - new Vector2(0f, 0.24f), new Vector2(0.46f, 0.44f), 0.22f);
+        if (p.y > 0.62f)
+            cupOuter = Mathf.Max(cupOuter, p.y - 0.62f);
+        float stem = SdSegment(p, new Vector2(0f, -0.18f), new Vector2(0f, -0.52f)) - 0.09f;
+        float foot = SdRoundedBox(p - new Vector2(0f, -0.60f), new Vector2(0.36f, 0.09f), 0.045f);
+        return Mathf.Min(cupOuter, Mathf.Min(stem, foot));
+    }
+
+    private static float SdfTrophy(Vector2 p)
+    {
+        float solid = SdfTrophyLiquidMask(p);
+        float handleL = Mathf.Abs(Vector2.Distance(p, new Vector2(-0.50f, 0.28f)) - 0.22f) - 0.055f;
+        handleL = Mathf.Max(handleL, p.x + 0.42f);
+        float handleR = Mathf.Abs(Vector2.Distance(p, new Vector2(0.50f, 0.28f)) - 0.22f) - 0.055f;
+        handleR = Mathf.Max(handleR, 0.42f - p.x);
+        return Mathf.Min(solid, Mathf.Min(handleL, handleR));
+    }
+
+    private static float SdfHeartFull(Vector2 p)
+    {
+        Vector2 q = new(Mathf.Abs(p.x), p.y - 0.08f);
+        float cLobe = Vector2.Distance(q, new Vector2(0.30f, 0.20f)) - 0.34f;
+        float tip = SdTriangle(
+            new Vector2(q.x, q.y),
+            new Vector2(0f, 0.22f),
+            new Vector2(0.62f, 0.14f),
+            new Vector2(0f, -0.64f)) - 0.04f;
+        return Mathf.Min(cLobe, tip);
+    }
+
+    private static float SdfHeartEmpty(Vector2 p)
+    {
+        float full = SdfHeartFull(p);
+        return Mathf.Abs(full + 0.045f) - 0.055f;
+    }
+
+    private static float SdfClock(Vector2 p)
+    {
+        float rim = Mathf.Abs(p.magnitude - 0.62f) - 0.07f;
+        float handV = SdSegment(p, new Vector2(0f, 0f), new Vector2(0f, 0.36f)) - 0.06f;
+        float handH = SdSegment(p, new Vector2(0f, 0f), new Vector2(0.28f, -0.10f)) - 0.06f;
+        return Mathf.Min(rim, Mathf.Min(handV, handH));
+    }
+
+    private static float SdFourPointStar(Vector2 p, float radius)
+    {
+        Vector2 q = new(Mathf.Abs(p.x), Mathf.Abs(p.y));
+        float t1 = SdTriangle(q, new Vector2(0f, 0f), new Vector2(radius, 0f), new Vector2(0f, radius * 0.28f));
+        float t2 = SdTriangle(q, new Vector2(0f, 0f), new Vector2(radius * 0.28f, 0f), new Vector2(0f, radius));
+        return Mathf.Min(t1, t2) - 0.02f;
+    }
+
+    private static float SdfSparkles(Vector2 p)
+    {
+        float main = SdFourPointStar(p - new Vector2(-0.10f, -0.06f), 0.56f);
+        float sub1 = SdFourPointStar(p - new Vector2(0.42f, 0.42f), 0.24f);
+        float sub2 = SdFourPointStar(p - new Vector2(0.46f, -0.36f), 0.16f);
+        return Mathf.Min(main, Mathf.Min(sub1, sub2));
+    }
+
+    private static float SdfLock(Vector2 p)
+    {
+        float body = SdRoundedBox(p - new Vector2(0f, -0.22f), new Vector2(0.50f, 0.38f), 0.10f);
+        float keyhole = Vector2.Distance(p, new Vector2(0f, -0.22f)) - 0.09f;
+        float bodyCut = Mathf.Max(body, -keyhole);
+        float shackle = Mathf.Abs(Vector2.Distance(p, new Vector2(0f, 0.26f)) - 0.30f) - 0.065f;
+        shackle = Mathf.Max(shackle, 0.14f - p.y);
+        float legL = SdSegment(p, new Vector2(-0.30f, 0.14f), new Vector2(-0.30f, 0.28f)) - 0.065f;
+        float legR = SdSegment(p, new Vector2(0.30f, 0.14f), new Vector2(0.30f, 0.28f)) - 0.065f;
+        return Mathf.Min(bodyCut, Mathf.Min(shackle, Mathf.Min(legL, legR)));
+    }
+
+    private static float SdfTrash(Vector2 p)
+    {
+        float lid = SdSegment(p, new Vector2(-0.56f, 0.42f), new Vector2(0.56f, 0.42f)) - 0.06f;
+        float knob = SdSegment(p, new Vector2(-0.18f, 0.56f), new Vector2(0.18f, 0.56f)) - 0.06f;
+        float binOuter = SdRoundedBox(p - new Vector2(0f, -0.14f), new Vector2(0.44f, 0.48f), 0.09f);
+        float binInner = SdRoundedBox(p - new Vector2(0f, -0.14f), new Vector2(0.32f, 0.36f), 0.05f);
+        float bin = Mathf.Max(binOuter, -binInner);
+        float bar1 = SdSegment(p, new Vector2(-0.14f, 0.12f), new Vector2(-0.14f, -0.38f)) - 0.05f;
+        float bar2 = SdSegment(p, new Vector2(0.14f, 0.12f), new Vector2(0.14f, -0.38f)) - 0.05f;
+        return Mathf.Min(Mathf.Min(lid, knob), Mathf.Min(bin, Mathf.Min(bar1, bar2)));
+    }
+
+    private static float SdfBack(Vector2 p)
+    {
+        float top = SdSegment(p, new Vector2(0.28f, 0.48f), new Vector2(-0.26f, 0f)) - 0.085f;
+        float bot = SdSegment(p, new Vector2(-0.26f, 0f), new Vector2(0.28f, -0.48f)) - 0.085f;
+        return Mathf.Min(top, bot);
+    }
+
+    private static float SdfEye(Vector2 p)
+    {
+        float topArc = Vector2.Distance(p, new Vector2(0f, -0.48f)) - 0.90f;
+        float botArc = Vector2.Distance(p, new Vector2(0f, 0.48f)) - 0.90f;
+        float almond = Mathf.Max(topArc, botArc);
+        float outline = Mathf.Abs(almond + 0.03f) - 0.055f;
+        float pupil = p.magnitude - 0.18f;
+        return Mathf.Min(outline, pupil);
+    }
+
+    private static float SdfEyeOff(Vector2 p)
+    {
+        float eye = SdfEye(p);
+        float slashGap = SdSegment(p, new Vector2(-0.68f, 0.68f), new Vector2(0.68f, -0.68f)) - 0.11f;
+        float slash = SdSegment(p, new Vector2(-0.64f, 0.64f), new Vector2(0.64f, -0.64f)) - 0.06f;
+        return Mathf.Min(Mathf.Max(eye, -slashGap), slash);
+    }
+
+    private static float SdRoundedStar(Vector2 p, int points, float outerR, float innerR, float roundness)
+    {
+        float an = Mathf.PI / points;
+        float en = Mathf.PI / points;
+        Vector2 acs = new(Mathf.Cos(an), Mathf.Sin(an));
+        Vector2 ecs = new(Mathf.Cos(en), Mathf.Sin(en));
+        Vector2 q = new(p.y, p.x);
+        float bn = Mathf.Repeat(Mathf.Atan2(q.x, q.y), 2f * an) - an;
+        Vector2 sp = new Vector2(Mathf.Cos(bn), Mathf.Abs(Mathf.Sin(bn))) * q.magnitude;
+        sp -= outerR * acs;
+        sp += ecs * Mathf.Clamp(-Vector2.Dot(sp, ecs), 0f, outerR * (acs.y / ecs.y - innerR / outerR));
+        Vector2 k = new(outerR * (acs.x - innerR / outerR * ecs.x), 0f);
+        float _ = k.x;
+        // Fallback polygon union for consistent crisp rounded star
+        float angleStep = Mathf.PI / points;
+        float best = 10f;
+        for (int i = 0; i < points; i++)
+        {
+            float a0 = Mathf.PI * 0.5f + i * 2f * angleStep;
+            Vector2 tip = new(Mathf.Cos(a0) * outerR, Mathf.Sin(a0) * outerR);
+            Vector2 left = new(Mathf.Cos(a0 + angleStep) * innerR, Mathf.Sin(a0 + angleStep) * innerR);
+            Vector2 right = new(Mathf.Cos(a0 - angleStep) * innerR, Mathf.Sin(a0 - angleStep) * innerR);
+            best = Mathf.Min(best, SdTriangle(p, Vector2.zero, right, tip));
+            best = Mathf.Min(best, SdTriangle(p, Vector2.zero, tip, left));
+        }
+        return best - roundness;
+    }
+
+    private static void WriteRgbaPng(string assetPath, int size, Func<Vector2, Color32> sampler, int supersample = 3)
+    {
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pixels = new Color32[size * size];
+        float invSs = 1f / supersample;
+        float norm = 1f / (supersample * supersample);
+        float half = size * 0.5f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float rSum = 0f, gSum = 0f, bSum = 0f, aSum = 0f;
+                for (int sy = 0; sy < supersample; sy++)
+                {
+                    float py = y + (sy + 0.5f) * invSs;
+                    for (int sx = 0; sx < supersample; sx++)
+                    {
+                        float px = x + (sx + 0.5f) * invSs;
+                        Vector2 p = new((px - half) / half, (py - half) / half);
+                        Color32 c = sampler(p);
+                        float a = c.a / 255f;
+                        rSum += (c.r / 255f) * a;
+                        gSum += (c.g / 255f) * a;
+                        bSum += (c.b / 255f) * a;
+                        aSum += a;
+                    }
+                }
+
+                float avgA = Mathf.Clamp01(aSum * norm);
+                byte finalR = avgA > 0.001f ? (byte)Mathf.RoundToInt(Mathf.Clamp01(rSum * norm / avgA) * 255f) : (byte)0;
+                byte finalG = avgA > 0.001f ? (byte)Mathf.RoundToInt(Mathf.Clamp01(gSum * norm / avgA) * 255f) : (byte)0;
+                byte finalB = avgA > 0.001f ? (byte)Mathf.RoundToInt(Mathf.Clamp01(bSum * norm / avgA) * 255f) : (byte)0;
+                pixels[y * size + x] = new Color32(finalR, finalG, finalB, (byte)Mathf.RoundToInt(avgA * 255f));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.Apply(false);
+        File.WriteAllBytes(assetPath, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+    }
+
+    private static void GenerateMulticolorHeroIcons()
+    {
+        Color32 chestnut = new(143, 79, 32, 255);
+        Color32 walnut = new(104, 55, 20, 255);
+        Color32 ivory = new(255, 253, 249, 255);
+        Color32 moss = new(74, 124, 56, 255);
+        Color32 mossDark = new(54, 94, 39, 255);
+        Color32 starGold = new(242, 183, 5, 255);
+        Color32 starStroke = new(184, 123, 0, 255);
+        Color32 starHighlight = new(255, 242, 189, 255);
+        Color32 sandstone = new(227, 214, 198, 255);
+        Color32 taupe = new(184, 165, 146, 255);
+        Color32 brickRed = new(201, 59, 51, 255);
+        Color32 brickDark = new(161, 42, 36, 255);
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_QuizHero.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_QuizHero.png", 128, p =>
+        {
+            float board = SdRoundedBox(p - new Vector2(0f, -0.06f), new Vector2(0.56f, 0.66f), 0.14f);
+            float clip = SdRoundedBox(p - new Vector2(0f, 0.60f), new Vector2(0.24f, 0.14f), 0.06f);
+            float check = Mathf.Min(
+                SdSegment(p, new Vector2(-0.30f, 0.12f), new Vector2(-0.18f, 0.00f)) - 0.055f,
+                SdSegment(p, new Vector2(-0.18f, 0.00f), new Vector2(0.02f, 0.24f)) - 0.055f);
+            float line1 = SdSegment(p, new Vector2(0.10f, 0.12f), new Vector2(0.34f, 0.12f)) - 0.045f;
+            float line2 = SdSegment(p, new Vector2(-0.28f, -0.22f), new Vector2(0.34f, -0.22f)) - 0.045f;
+            if (check <= 0f)
+                return moss;
+            if (line1 <= 0f || line2 <= 0f)
+                return ivory;
+            if (clip <= 0f)
+                return walnut;
+            if (board <= 0f)
+                return board > -0.06f ? walnut : chestnut;
+            return new Color32(0, 0, 0, 0);
+        });
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_TrophyHero.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_TrophyHero.png", 128, p =>
+        {
+            float d = SdfTrophy(p);
+            if (d > 0f)
+                return new Color32(0, 0, 0, 0);
+            if (d > -0.055f || p.y < -0.52f)
+                return starStroke;
+            float highlight = SdSegment(p, new Vector2(-0.24f, 0.42f), new Vector2(-0.20f, 0.06f)) - 0.06f;
+            if (highlight <= 0f)
+                return starHighlight;
+            return starGold;
+        });
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_StarEarned.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_StarEarned.png", 128, p =>
+        {
+            float star = SdRoundedStar(p, 5, 0.74f, 0.36f, 0.08f);
+            if (star > 0f)
+                return new Color32(0, 0, 0, 0);
+            if (star > -0.065f)
+                return starStroke;
+            float streak = SdSegment(p, new Vector2(-0.24f, 0.36f), new Vector2(-0.08f, 0.18f)) - 0.055f;
+            if (streak <= 0f)
+                return starHighlight;
+            return starGold;
+        });
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_StarEmpty.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_StarEmpty.png", 128, p =>
+        {
+            float star = SdRoundedStar(p, 5, 0.74f, 0.36f, 0.08f);
+            if (star > 0f)
+                return new Color32(0, 0, 0, 0);
+            return star > -0.06f ? taupe : sandstone;
+        });
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_HeartBroken.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_HeartBroken.png", 128, p =>
+        {
+            float heart = SdfHeartFull(p);
+            if (heart > 0f)
+                return new Color32(0, 0, 0, 0);
+            float z1 = SdSegment(p, new Vector2(0.02f, 0.36f), new Vector2(-0.08f, 0.08f)) - 0.045f;
+            float z2 = SdSegment(p, new Vector2(-0.08f, 0.08f), new Vector2(0.08f, -0.18f)) - 0.045f;
+            float z3 = SdSegment(p, new Vector2(0.08f, -0.18f), new Vector2(0f, -0.58f)) - 0.045f;
+            float crack = Mathf.Min(z1, Mathf.Min(z2, z3));
+            if (crack <= 0f)
+                return new Color32(0, 0, 0, 0);
+            return heart > -0.055f ? brickDark : brickRed;
+        });
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_CheckFilled.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_CheckFilled.png", 128, p =>
+        {
+            float d = p.magnitude - 0.78f;
+            if (d > 0f)
+                return new Color32(0, 0, 0, 0);
+            float ck1 = SdSegment(p, new Vector2(-0.34f, -0.02f), new Vector2(-0.08f, -0.28f)) - 0.095f;
+            float ck2 = SdSegment(p, new Vector2(-0.08f, -0.28f), new Vector2(0.38f, 0.28f)) - 0.095f;
+            if (Mathf.Min(ck1, ck2) <= 0f)
+                return ivory;
+            return d > -0.06f ? mossDark : moss;
+        });
+
+        if (!IsHighResIconPresent($"{IconsFolder}/Icon_CloseFilled.png", 256))
+        WriteRgbaPng($"{IconsFolder}/Icon_CloseFilled.png", 128, p =>
+        {
+            float d = p.magnitude - 0.78f;
+            if (d > 0f)
+                return new Color32(0, 0, 0, 0);
+            float x1 = SdSegment(p, new Vector2(-0.28f, 0.28f), new Vector2(0.28f, -0.28f)) - 0.095f;
+            float x2 = SdSegment(p, new Vector2(-0.28f, -0.28f), new Vector2(0.28f, 0.28f)) - 0.095f;
+            if (Mathf.Min(x1, x2) <= 0f)
+                return ivory;
+            return d > -0.06f ? brickDark : brickRed;
+        });
     }
 }
