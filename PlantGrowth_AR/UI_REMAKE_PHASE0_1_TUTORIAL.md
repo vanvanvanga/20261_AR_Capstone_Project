@@ -10,7 +10,7 @@
 ## Deliverables Checklist (Must Pass Before Starting Phase 2)
 
 ### Phase 0 Deliverables (Clean Slate)
-- [ ] **D0.1 Clean Scene:** [AR_BeanTracking.unity](file:///D:/20261/__AR_Capstone_Project/PlantGrowth_AR/Assets/Scenes/Main/AR_BeanTracking.unity) contains **neither** `GrowthUICanvas` (legacy removed completely) **nor** the old `PlantARHudCanvas`. `ARCamera`, `ImageTarget` / `BeanImageTracker`, 3D plant prefabs, and `EventSystem` (`InputSystemUIInputModule`) remain intact with **0 missing scripts**.
+- [ ] **D0.1 Clean Scene:** [AR_BeanTracking.unity](file:///D:/20261/__AR_Capstone_Project/PlantGrowth_AR/Assets/Scenes/Main/AR_BeanTracking.unity) contains **neither** `GrowthUICanvas` (legacy removed completely) **nor** the old `PlantARHudCanvas`. **`AR Session`** (`ARSession`), **`XR Origin`** (`XROrigin` + `ARTrackedImageManager` + `BeanImageTracker`, with its child `Main Camera` having `ARCameraManager` / `ARCameraBackground`), 3D plant prefabs, and `EventSystem` (`InputSystemUIInputModule`) remain intact with **0 missing scripts**.
 - [ ] **D0.2 Legacy Scripts Deleted:** All 7 legacy root UI/auto-bootstrapper scripts and 25 old view scripts removed; all 8 old monolithic builder/audit scripts removed; all 4 obsolete composite prefabs removed (`PlantARHudCanvas.prefab`, `UI_ComparisonModal.prefab`, `UI_QuizModal.prefab`, `UI_HotspotPin.prefab`).
 - [ ] **D0.3 Foundation Intact:** Running `PlantGrowth → UI → Phase 1 - Verify UI Foundation` prints `[VerifyFoundation] PASS` (`45/45` `256×256` icons, Nunito/Nunito Sans SDF fonts, 9 shapes, 9 base prefabs, `UITheme`, `UITextCatalog`, `UIScaleConfig`, `UISoundCatalog`), Console has **0 errors**, and entering Play Mode shows live AR camera tracking with zero phantom UI.
 
@@ -45,7 +45,7 @@
    - Select **`GrowthUICanvas`** and delete it (`Del`). *(Legacy screen removed per remake plan.)*
    - Select **`PlantARHudCanvas`** and delete it (`Del`).
 3. Verify the remaining scene objects are intact:
-   - `ARCamera` & Vuforia `ImageTarget` (with `BeanImageTracker`).
+   - **`AR Session`** (`ARSession`) & **`XR Origin`** (`XROrigin` + `ARTrackedImageManager` + `BeanImageTracker`, with its child **`Main Camera`** containing `ARCameraManager` and `ARCameraBackground`).
    - `EventSystem` has **EventSystem** and **InputSystemUIInputModule** (with `Actions Asset = DefaultInputActions`). Add or restore one via `GameObject → UI → Event System` if missing.
 4. Save the scene (`Ctrl+S`).
 
@@ -94,7 +94,7 @@ In `Assets/Prefabs/UI/PlantGrowth/`, delete:
 1. Wait for Unity to finish recompiling. Open the **Console** (`Ctrl+Shift+C`) and confirm **0 errors** (clear warnings if unrelated).
 2. In the top menu bar, click **`PlantGrowth → UI → Phase 1 - Verify UI Foundation`**.
    - **Expected Console output:** `[VerifyFoundation] PASS: UITheme, UITextCatalog, UIScaleConfig, UISoundCatalog, TMP Nunito fonts, 9 shapes, 256x256 icons, and 9 base prefabs verified.`
-3. Check the scene for missing scripts by checking `ARCamera` and `ImageTarget` in the Inspector (zero `"The associated script can not be loaded"` warnings).
+3. Check the scene for missing scripts by inspecting `AR Session`, `XR Origin`, and `Main Camera` in the Inspector (zero `"The associated script can not be loaded"` warnings).
 4. Press **Play** for 5 seconds: verify there is **zero** Canvas/UI rendered over the camera feed and zero runtime exceptions, then exit Play Mode.
 
 ---
@@ -786,34 +786,86 @@ public static class UIValidationHarness
 
     public static void AssertButtonsRaycastable(Canvas canvas, params Button[] buttons)
     {
-        Canvas.ForceUpdateCanvases();
+        AssertButtonsRaycastable(canvas, 1280, 2772, buttons);
+    }
+
+    public static void AssertButtonsRaycastable(Canvas canvas, int width, int height, params Button[] buttons)
+    {
         GraphicRaycaster raycaster = canvas.GetComponent<GraphicRaycaster>()
             ?? throw new InvalidOperationException("Canvas missing GraphicRaycaster.");
         EventSystem es = EventSystem.current ?? Object.FindAnyObjectByType<EventSystem>();
         if (es == null)
             throw new InvalidOperationException("No EventSystem found for raycast audit.");
 
-        var corners = new Vector3[4];
-        var hits = new List<RaycastResult>();
-        var pointerData = new PointerEventData(es);
+        bool setupOffscreen = !Application.isPlaying && canvas.renderMode == RenderMode.ScreenSpaceOverlay;
+        RenderMode prevMode = canvas.renderMode;
+        Camera prevCam = canvas.worldCamera;
+        float prevPlaneDist = canvas.planeDistance;
+        GameObject camObj = null;
+        Camera cam = null;
+        RenderTexture rt = null;
 
-        foreach (Button btn in buttons)
+        try
         {
-            if (btn == null || !btn.gameObject.activeInHierarchy || !btn.interactable) continue;
-            ((RectTransform)btn.transform).GetWorldCorners(corners);
-            Vector2 centerWorld = (corners[0] + corners[2]) * 0.5f;
-            pointerData.position = canvas.renderMode == RenderMode.ScreenSpaceOverlay
-                ? centerWorld
-                : RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, centerWorld);
+            if (setupOffscreen)
+            {
+                camObj = new GameObject("__RaycastCam", typeof(Camera));
+                cam = camObj.GetComponent<Camera>();
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Color.clear;
+                cam.orthographic = true;
+                cam.nearClipPlane = 0.1f;
+                cam.farClipPlane = 100f;
+                camObj.transform.position = new Vector3(0f, 0f, -10f);
 
-            hits.Clear();
-            raycaster.Raycast(pointerData, hits);
-            if (hits.Count == 0)
-                throw new InvalidOperationException($"[Raycast] No raycast hit on '{btn.name}'.");
+                rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 5f;
+                Canvas.ForceUpdateCanvases();
 
-            GameObject topHit = hits[0].gameObject;
-            if (!topHit.transform.IsChildOf(btn.transform))
-                throw new InvalidOperationException($"[Raycast] '{btn.name}' blocked by '{topHit.name}'.");
+                cam.targetTexture = rt;
+                cam.Render();
+            }
+            else
+            {
+                Canvas.ForceUpdateCanvases();
+            }
+
+            var corners = new Vector3[4];
+            var hits = new List<RaycastResult>();
+            var pointerData = new PointerEventData(es);
+
+            foreach (Button btn in buttons)
+            {
+                if (btn == null || !btn.gameObject.activeInHierarchy || !btn.interactable) continue;
+                ((RectTransform)btn.transform).GetWorldCorners(corners);
+                Vector2 centerWorld = (corners[0] + corners[2]) * 0.5f;
+                pointerData.position = canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                    ? centerWorld
+                    : RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, centerWorld);
+
+                hits.Clear();
+                raycaster.Raycast(pointerData, hits);
+                if (hits.Count == 0)
+                    throw new InvalidOperationException($"[Raycast] No raycast hit on '{btn.name}'.");
+
+                GameObject topHit = hits[0].gameObject;
+                if (!topHit.transform.IsChildOf(btn.transform))
+                    throw new InvalidOperationException($"[Raycast] '{btn.name}' blocked by '{topHit.name}'.");
+            }
+        }
+        finally
+        {
+            if (setupOffscreen)
+            {
+                if (cam != null) cam.targetTexture = null;
+                canvas.renderMode = prevMode;
+                canvas.worldCamera = prevCam;
+                canvas.planeDistance = prevPlaneDist;
+                if (rt != null) Object.DestroyImmediate(rt);
+                if (camObj != null) Object.DestroyImmediate(camObj);
+            }
         }
     }
 

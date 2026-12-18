@@ -270,13 +270,13 @@ public static class BuildUIFoundation
 
     private static void GenerateShapeSprites()
     {
-        WriteSdfPng($"{SpritesFolder}/Surface_Card_24.png", 128, 128, (px, py) =>
-            SdRoundedRectPx(px, py, 128f, 128f, 24f, 1.5f), supersample: 4);
+        WriteSdfPng($"{SpritesFolder}/Surface_Card_24.png", 256, 256, (px, py) =>
+    SdRoundedRectPx(px, py, 256f, 256f, 44f, 1.5f), supersample: 4);
 
-        WriteSdfPng($"{SpritesFolder}/Surface_CardOutline_24.png", 128, 128, (px, py) =>
+        WriteSdfPng($"{SpritesFolder}/Surface_CardOutline_24.png", 256, 256, (px, py) =>
         {
-            float d = SdRoundedRectPx(px, py, 128f, 128f, 24f, 1.5f);
-            return Mathf.Abs(d + 1.25f) - 1.25f;
+            float d = SdRoundedRectPx(px, py, 256f, 256f, 44f, 1.5f);
+            return Mathf.Abs(d + 4f) - 4f;
         }, supersample: 4);
 
         WriteSdfPng($"{SpritesFolder}/Surface_Pill.png", 128, 128, (px, py) =>
@@ -319,8 +319,8 @@ public static class BuildUIFoundation
 
     private static void ConfigureShapeImporters()
     {
-        ConfigureSpriteImporter($"{SpritesFolder}/Surface_Card_24.png", new Vector4(32, 32, 32, 32));
-        ConfigureSpriteImporter($"{SpritesFolder}/Surface_CardOutline_24.png", new Vector4(32, 32, 32, 32));
+        ConfigureSpriteImporter($"{SpritesFolder}/Surface_Card_24.png", new Vector4(46, 46, 46, 46));
+        ConfigureSpriteImporter($"{SpritesFolder}/Surface_CardOutline_24.png", new Vector4(46, 46, 46, 46));
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_CardDashed_24.png", new Vector4(32, 32, 32, 32));
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_TriangleRight.png", Vector4.zero);
         ConfigureSpriteImporter($"{SpritesFolder}/Surface_Pill.png", new Vector4(63, 63, 63, 63));
@@ -379,14 +379,17 @@ public static class BuildUIFoundation
         foreach (var kvp in icons)
         {
             string iconPath = $"{IconsFolder}/{kvp.Key}.png";
-            if (IsHighResIconPresent(iconPath, 256))
+            bool forceRegen = kvp.Key == "Icon_Back";
+            if (!forceRegen && IsHighResIconPresent(iconPath, 256))
                 continue;
 
+            int res = forceRegen ? 256 : 96;
+            float half = res * 0.5f;
             Func<Vector2, float> sdf = kvp.Value;
-            WriteSdfPng(iconPath, 96, 96, (px, py) =>
+            WriteSdfPng(iconPath, res, res, (px, py) =>
             {
-                Vector2 p = new((px - 48f) / 48f, (py - 48f) / 48f);
-                return sdf(p) * 48f;
+                Vector2 p = new((px - half) / half, (py - half) / half);
+                return sdf(p) * half;
             }, supersample: 4);
         }
 
@@ -1717,8 +1720,8 @@ public static class BuildUIFoundation
 
     private static float SdfBack(Vector2 p)
     {
-        float top = SdSegment(p, new Vector2(0.28f, 0.48f), new Vector2(-0.26f, 0f)) - 0.085f;
-        float bot = SdSegment(p, new Vector2(-0.26f, 0f), new Vector2(0.28f, -0.48f)) - 0.085f;
+        float top = SdSegment(p, new Vector2(0.20f, 0.44f), new Vector2(-0.22f, 0f)) - 0.11f;
+        float bot = SdSegment(p, new Vector2(-0.22f, 0f), new Vector2(0.20f, -0.44f)) - 0.11f;
         return Mathf.Min(top, bot);
     }
 
@@ -1827,102 +1830,102 @@ public static class BuildUIFoundation
         Color32 brickDark = new(161, 42, 36, 255);
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_QuizHero.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_QuizHero.png", 128, p =>
-        {
-            float board = SdRoundedBox(p - new Vector2(0f, -0.06f), new Vector2(0.56f, 0.66f), 0.14f);
-            float clip = SdRoundedBox(p - new Vector2(0f, 0.60f), new Vector2(0.24f, 0.14f), 0.06f);
-            float check = Mathf.Min(
-                SdSegment(p, new Vector2(-0.30f, 0.12f), new Vector2(-0.18f, 0.00f)) - 0.055f,
-                SdSegment(p, new Vector2(-0.18f, 0.00f), new Vector2(0.02f, 0.24f)) - 0.055f);
-            float line1 = SdSegment(p, new Vector2(0.10f, 0.12f), new Vector2(0.34f, 0.12f)) - 0.045f;
-            float line2 = SdSegment(p, new Vector2(-0.28f, -0.22f), new Vector2(0.34f, -0.22f)) - 0.045f;
-            if (check <= 0f)
-                return moss;
-            if (line1 <= 0f || line2 <= 0f)
-                return ivory;
-            if (clip <= 0f)
-                return walnut;
-            if (board <= 0f)
-                return board > -0.06f ? walnut : chestnut;
-            return new Color32(0, 0, 0, 0);
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_QuizHero.png", 128, p =>
+            {
+                float board = SdRoundedBox(p - new Vector2(0f, -0.06f), new Vector2(0.56f, 0.66f), 0.14f);
+                float clip = SdRoundedBox(p - new Vector2(0f, 0.60f), new Vector2(0.24f, 0.14f), 0.06f);
+                float check = Mathf.Min(
+                    SdSegment(p, new Vector2(-0.30f, 0.12f), new Vector2(-0.18f, 0.00f)) - 0.055f,
+                    SdSegment(p, new Vector2(-0.18f, 0.00f), new Vector2(0.02f, 0.24f)) - 0.055f);
+                float line1 = SdSegment(p, new Vector2(0.10f, 0.12f), new Vector2(0.34f, 0.12f)) - 0.045f;
+                float line2 = SdSegment(p, new Vector2(-0.28f, -0.22f), new Vector2(0.34f, -0.22f)) - 0.045f;
+                if (check <= 0f)
+                    return moss;
+                if (line1 <= 0f || line2 <= 0f)
+                    return ivory;
+                if (clip <= 0f)
+                    return walnut;
+                if (board <= 0f)
+                    return board > -0.06f ? walnut : chestnut;
+                return new Color32(0, 0, 0, 0);
+            });
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_TrophyHero.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_TrophyHero.png", 128, p =>
-        {
-            float d = SdfTrophy(p);
-            if (d > 0f)
-                return new Color32(0, 0, 0, 0);
-            if (d > -0.055f || p.y < -0.52f)
-                return starStroke;
-            float highlight = SdSegment(p, new Vector2(-0.24f, 0.42f), new Vector2(-0.20f, 0.06f)) - 0.06f;
-            if (highlight <= 0f)
-                return starHighlight;
-            return starGold;
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_TrophyHero.png", 128, p =>
+            {
+                float d = SdfTrophy(p);
+                if (d > 0f)
+                    return new Color32(0, 0, 0, 0);
+                if (d > -0.055f || p.y < -0.52f)
+                    return starStroke;
+                float highlight = SdSegment(p, new Vector2(-0.24f, 0.42f), new Vector2(-0.20f, 0.06f)) - 0.06f;
+                if (highlight <= 0f)
+                    return starHighlight;
+                return starGold;
+            });
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_StarEarned.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_StarEarned.png", 128, p =>
-        {
-            float star = SdRoundedStar(p, 5, 0.74f, 0.36f, 0.08f);
-            if (star > 0f)
-                return new Color32(0, 0, 0, 0);
-            if (star > -0.065f)
-                return starStroke;
-            float streak = SdSegment(p, new Vector2(-0.24f, 0.36f), new Vector2(-0.08f, 0.18f)) - 0.055f;
-            if (streak <= 0f)
-                return starHighlight;
-            return starGold;
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_StarEarned.png", 128, p =>
+            {
+                float star = SdRoundedStar(p, 5, 0.74f, 0.36f, 0.08f);
+                if (star > 0f)
+                    return new Color32(0, 0, 0, 0);
+                if (star > -0.065f)
+                    return starStroke;
+                float streak = SdSegment(p, new Vector2(-0.24f, 0.36f), new Vector2(-0.08f, 0.18f)) - 0.055f;
+                if (streak <= 0f)
+                    return starHighlight;
+                return starGold;
+            });
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_StarEmpty.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_StarEmpty.png", 128, p =>
-        {
-            float star = SdRoundedStar(p, 5, 0.74f, 0.36f, 0.08f);
-            if (star > 0f)
-                return new Color32(0, 0, 0, 0);
-            return star > -0.06f ? taupe : sandstone;
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_StarEmpty.png", 128, p =>
+            {
+                float star = SdRoundedStar(p, 5, 0.74f, 0.36f, 0.08f);
+                if (star > 0f)
+                    return new Color32(0, 0, 0, 0);
+                return star > -0.06f ? taupe : sandstone;
+            });
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_HeartBroken.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_HeartBroken.png", 128, p =>
-        {
-            float heart = SdfHeartFull(p);
-            if (heart > 0f)
-                return new Color32(0, 0, 0, 0);
-            float z1 = SdSegment(p, new Vector2(0.02f, 0.36f), new Vector2(-0.08f, 0.08f)) - 0.045f;
-            float z2 = SdSegment(p, new Vector2(-0.08f, 0.08f), new Vector2(0.08f, -0.18f)) - 0.045f;
-            float z3 = SdSegment(p, new Vector2(0.08f, -0.18f), new Vector2(0f, -0.58f)) - 0.045f;
-            float crack = Mathf.Min(z1, Mathf.Min(z2, z3));
-            if (crack <= 0f)
-                return new Color32(0, 0, 0, 0);
-            return heart > -0.055f ? brickDark : brickRed;
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_HeartBroken.png", 128, p =>
+            {
+                float heart = SdfHeartFull(p);
+                if (heart > 0f)
+                    return new Color32(0, 0, 0, 0);
+                float z1 = SdSegment(p, new Vector2(0.02f, 0.36f), new Vector2(-0.08f, 0.08f)) - 0.045f;
+                float z2 = SdSegment(p, new Vector2(-0.08f, 0.08f), new Vector2(0.08f, -0.18f)) - 0.045f;
+                float z3 = SdSegment(p, new Vector2(0.08f, -0.18f), new Vector2(0f, -0.58f)) - 0.045f;
+                float crack = Mathf.Min(z1, Mathf.Min(z2, z3));
+                if (crack <= 0f)
+                    return new Color32(0, 0, 0, 0);
+                return heart > -0.055f ? brickDark : brickRed;
+            });
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_CheckFilled.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_CheckFilled.png", 128, p =>
-        {
-            float d = p.magnitude - 0.78f;
-            if (d > 0f)
-                return new Color32(0, 0, 0, 0);
-            float ck1 = SdSegment(p, new Vector2(-0.34f, -0.02f), new Vector2(-0.08f, -0.28f)) - 0.095f;
-            float ck2 = SdSegment(p, new Vector2(-0.08f, -0.28f), new Vector2(0.38f, 0.28f)) - 0.095f;
-            if (Mathf.Min(ck1, ck2) <= 0f)
-                return ivory;
-            return d > -0.06f ? mossDark : moss;
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_CheckFilled.png", 128, p =>
+            {
+                float d = p.magnitude - 0.78f;
+                if (d > 0f)
+                    return new Color32(0, 0, 0, 0);
+                float ck1 = SdSegment(p, new Vector2(-0.34f, -0.02f), new Vector2(-0.08f, -0.28f)) - 0.095f;
+                float ck2 = SdSegment(p, new Vector2(-0.08f, -0.28f), new Vector2(0.38f, 0.28f)) - 0.095f;
+                if (Mathf.Min(ck1, ck2) <= 0f)
+                    return ivory;
+                return d > -0.06f ? mossDark : moss;
+            });
 
         if (!IsHighResIconPresent($"{IconsFolder}/Icon_CloseFilled.png", 256))
-        WriteRgbaPng($"{IconsFolder}/Icon_CloseFilled.png", 128, p =>
-        {
-            float d = p.magnitude - 0.78f;
-            if (d > 0f)
-                return new Color32(0, 0, 0, 0);
-            float x1 = SdSegment(p, new Vector2(-0.28f, 0.28f), new Vector2(0.28f, -0.28f)) - 0.095f;
-            float x2 = SdSegment(p, new Vector2(-0.28f, -0.28f), new Vector2(0.28f, 0.28f)) - 0.095f;
-            if (Mathf.Min(x1, x2) <= 0f)
-                return ivory;
-            return d > -0.06f ? brickDark : brickRed;
-        });
+            WriteRgbaPng($"{IconsFolder}/Icon_CloseFilled.png", 128, p =>
+            {
+                float d = p.magnitude - 0.78f;
+                if (d > 0f)
+                    return new Color32(0, 0, 0, 0);
+                float x1 = SdSegment(p, new Vector2(-0.28f, 0.28f), new Vector2(0.28f, -0.28f)) - 0.095f;
+                float x2 = SdSegment(p, new Vector2(-0.28f, -0.28f), new Vector2(0.28f, 0.28f)) - 0.095f;
+                if (Mathf.Min(x1, x2) <= 0f)
+                    return ivory;
+                return d > -0.06f ? brickDark : brickRed;
+            });
     }
 }

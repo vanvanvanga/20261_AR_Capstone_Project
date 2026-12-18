@@ -1,0 +1,418 @@
+using PlantGrowth.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>Safe modular UI creation primitives aligned strictly with UI_DESIGN_SPEC.md (1280x2772 baseline).</summary>
+public static class UIKitBuilder
+{
+    public static GameObject CreateChild(string name, Transform parent, params System.Type[] components)
+    {
+        var go = new GameObject(name, components);
+        go.transform.SetParent(parent, false);
+        return go;
+    }
+
+    public static T AddViewHost<T>(GameObject visualRoot) where T : Component
+    {
+        GameObject host = CreateChild(visualRoot.name + "_View", visualRoot.transform.parent, typeof(RectTransform), typeof(T));
+        host.transform.SetSiblingIndex(visualRoot.transform.GetSiblingIndex());
+        host.GetComponent<RectTransform>().sizeDelta = Vector2.zero;
+        return host.GetComponent<T>();
+    }
+
+    public static void StretchFull(RectTransform rect, float left = 0f, float bottom = 0f, float right = 0f, float top = 0f)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = new Vector2(left, bottom);
+        rect.offsetMax = new Vector2(-right, -top);
+    }
+
+    public static void ConfigureNoNavButton(Button button, Graphic target)
+    {
+        if (button == null) return;
+        button.transition = Selectable.Transition.None;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        if (target != null) button.targetGraphic = target;
+    }
+
+    public static HorizontalLayoutGroup CreateHRow(
+        string name, Transform parent, float spacing, TextAnchor align = TextAnchor.MiddleLeft,
+        bool controlW = true, bool controlH = true, bool expandW = false, bool expandH = false,
+        RectOffset padding = null)
+    {
+        GameObject go = CreateChild(name, parent, typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        var hlg = go.GetComponent<HorizontalLayoutGroup>();
+        hlg.spacing = spacing;
+        hlg.childAlignment = align;
+        hlg.childControlWidth = controlW;
+        hlg.childControlHeight = controlH;
+        hlg.childForceExpandWidth = expandW;
+        hlg.childForceExpandHeight = expandH;
+        if (padding != null) hlg.padding = padding;
+        return hlg;
+    }
+
+    public static VerticalLayoutGroup CreateVCol(
+        string name, Transform parent, float spacing, TextAnchor align = TextAnchor.UpperLeft,
+        bool controlW = true, bool controlH = true, bool expandW = true, bool expandH = false,
+        RectOffset padding = null)
+    {
+        GameObject go = CreateChild(name, parent, typeof(RectTransform), typeof(VerticalLayoutGroup));
+        var vlg = go.GetComponent<VerticalLayoutGroup>();
+        vlg.spacing = spacing;
+        vlg.childAlignment = align;
+        vlg.childControlWidth = controlW;
+        vlg.childControlHeight = controlH;
+        vlg.childForceExpandWidth = expandW;
+        vlg.childForceExpandHeight = expandH;
+        if (padding != null) vlg.padding = padding;
+        return vlg;
+    }
+
+    public static TextMeshProUGUI CreateLabel(
+        string name, Transform parent, TMP_FontAsset font, float size, Color color,
+        TextAlignmentOptions align, string text = "", bool wrap = true, UIScaleConfig scale = null, UITheme theme = null)
+    {
+        GameObject go = CreateChild(name, parent, typeof(TextMeshProUGUI));
+        var tmp = go.GetComponent<TextMeshProUGUI>();
+        tmp.font = font;
+        tmp.fontSize = size;
+        tmp.color = color;
+        tmp.alignment = align;
+        tmp.text = text ?? string.Empty;
+        tmp.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        tmp.raycastTarget = false;
+        if (scale != null && theme != null)
+            AttachScaled(go, scale, InferTextRole(size, theme));
+        return tmp;
+    }
+
+    public static GameObject CreateStickerCard(
+    string name, Transform parent, UITheme theme, Color faceColor, Color lipColor, Color borderColor,
+    out RectTransform faceRect, out Image borderImg, float lipPx = -1f)
+    {
+        float lip = lipPx >= 0f ? lipPx : theme.stickerLipPx;
+        GameObject root = CreateChild(name, parent, typeof(RectTransform), typeof(VerticalLayoutGroup));
+        var vlg = root.GetComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(lip));
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = true;
+
+        if (lip > 0.01f)
+        {
+            GameObject lipObj = CreateChild("Lip", root.transform, typeof(Image), typeof(LayoutElement));
+            StretchFull(lipObj.GetComponent<RectTransform>());
+            lipObj.GetComponent<LayoutElement>().ignoreLayout = true;
+            var lipImg = lipObj.GetComponent<Image>();
+            lipImg.sprite = theme.cardSprite;
+            lipImg.type = Image.Type.Sliced;
+            lipImg.color = lipColor;
+            lipImg.raycastTarget = false;
+        }
+
+        GameObject faceObj = CreateChild("Face", root.transform, typeof(RectTransform));
+        faceRect = faceObj.GetComponent<RectTransform>();
+        StretchFull(faceRect);
+
+        float fillInset = borderColor.a > 0.01f ? 3f : 0f;
+        GameObject fillObj = CreateChild("Fill", faceObj.transform, typeof(Image), typeof(LayoutElement));
+        StretchFull(fillObj.GetComponent<RectTransform>(), fillInset, fillInset, fillInset, fillInset);
+        fillObj.GetComponent<LayoutElement>().ignoreLayout = true;
+        var faceBg = fillObj.GetComponent<Image>();
+        faceBg.sprite = theme.cardSprite;
+        faceBg.type = Image.Type.Sliced;
+        faceBg.color = faceColor;
+
+        GameObject borderObj = CreateChild("Border", faceObj.transform, typeof(Image), typeof(LayoutElement));
+        StretchFull(borderObj.GetComponent<RectTransform>());
+        borderObj.GetComponent<LayoutElement>().ignoreLayout = true;
+        borderImg = borderObj.GetComponent<Image>();
+        borderImg.sprite = theme.cardOutlineSprite;
+        borderImg.type = Image.Type.Sliced;
+        borderImg.color = borderColor;
+        borderImg.raycastTarget = false;
+        return root;
+    }
+
+    public static UIButtonVisual CreateStickerButton(
+        string name, Transform parent, UITheme theme, UIScaleConfig scale,
+        Color faceColor, Color lipColor, Color textColor, string labelText,
+        Sprite iconSprite = null, float minWidth = 96f, float height = 108f, Color? borderColor = null)
+    {
+        float safeH = Mathf.Max(theme.minTouchTarget, height);
+        float lip = Mathf.Max(8f, theme.stickerLipPx);
+        GameObject root = CreateChild(name, parent, typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(UIButtonVisual));
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(Mathf.Max(theme.minTouchTarget, minWidth), safeH);
+
+        var hitImg = root.GetComponent<Image>();
+        hitImg.color = Color.clear;
+        hitImg.canvasRenderer.cullTransparentMesh = false;
+
+        var le = root.GetComponent<LayoutElement>();
+        le.minWidth = Mathf.Max(theme.minTouchTarget, minWidth);
+        le.minHeight = safeH;
+        le.preferredHeight = safeH;
+
+        GameObject lipObj = CreateChild("Lip", root.transform, typeof(Image));
+        StretchFull(lipObj.GetComponent<RectTransform>());
+        var lipImg = lipObj.GetComponent<Image>();
+        lipImg.sprite = theme.cardSprite;
+        lipImg.type = Image.Type.Sliced;
+        lipImg.color = lipColor;
+        lipImg.raycastTarget = false;
+
+        GameObject faceObj = CreateChild("Face", root.transform, typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        RectTransform faceRect = faceObj.GetComponent<RectTransform>();
+        StretchFull(faceRect, 0f, lip, 0f, 0f);
+
+        GameObject fillObj = CreateChild("Fill", faceObj.transform, typeof(Image), typeof(LayoutElement));
+        StretchFull(fillObj.GetComponent<RectTransform>(), 3f, 3f, 3f, 3f);
+        fillObj.GetComponent<LayoutElement>().ignoreLayout = true;
+        var faceBg = fillObj.GetComponent<Image>();
+        faceBg.sprite = theme.cardSprite;
+        faceBg.type = Image.Type.Sliced;
+        faceBg.color = faceColor;
+        faceBg.raycastTarget = false;
+
+        var hlg = faceObj.GetComponent<HorizontalLayoutGroup>();
+        hlg.padding = new RectOffset(24, 24, 8, 8);
+        hlg.spacing = 12f;
+        hlg.childAlignment = TextAnchor.MiddleCenter;
+        hlg.childControlWidth = true;
+        hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = false;
+
+        GameObject borderObj = CreateChild("Border", faceObj.transform, typeof(Image), typeof(LayoutElement));
+        StretchFull(borderObj.GetComponent<RectTransform>());
+        borderObj.GetComponent<LayoutElement>().ignoreLayout = true;
+        var borderImg = borderObj.GetComponent<Image>();
+        borderImg.sprite = theme.cardOutlineSprite;
+        borderImg.type = Image.Type.Sliced;
+        borderImg.color = borderColor ?? lipColor;
+        borderImg.raycastTarget = false;
+
+        Image iconImg = null;
+        if (iconSprite != null)
+        {
+            GameObject iconObj = CreateChild("Icon", faceObj.transform, typeof(Image), typeof(LayoutElement));
+            var iconLe = iconObj.GetComponent<LayoutElement>();
+            iconLe.minWidth = iconLe.preferredWidth = 38f;
+            iconLe.minHeight = iconLe.preferredHeight = 38f;
+            iconImg = iconObj.GetComponent<Image>();
+            iconImg.sprite = iconSprite;
+            iconImg.preserveAspect = true;
+            iconImg.color = textColor;
+            iconImg.raycastTarget = false;
+        }
+
+        TMP_Text tmp = CreateLabel("Label", faceObj.transform, theme.fontBold, theme.labelSize, textColor, TextAlignmentOptions.Center, labelText, false, scale, theme);
+        Button button = root.GetComponent<Button>();
+        ConfigureNoNavButton(button, hitImg);
+
+        var visual = root.GetComponent<UIButtonVisual>();
+        visual.Wire(button, faceBg, borderImg, iconImg, tmp, null, null, root.GetComponent<CanvasGroup>());
+        visual.ConfigureColors(faceColor, textColor, faceColor, textColor, borderColor ?? lipColor);
+        visual.ConfigureDisabledColors(theme.disabledBg, theme.disabledInk);
+        visual.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, lipColor);
+        AttachScaled(root, scale, UIScaleRole.StickerButton, safeH / Mathf.Max(1f, theme.buttonHeightPx));
+        return visual;
+    }
+
+    public static ScrollRect CreateScrollArea(string name, Transform parent, float spacing, out RectTransform content)
+    {
+        GameObject scrollObj = CreateChild(name, parent, typeof(Image), typeof(ScrollRect), typeof(RectMask2D), typeof(LayoutElement));
+        scrollObj.GetComponent<LayoutElement>().flexibleHeight = 1f;
+        var hit = scrollObj.GetComponent<Image>();
+        hit.color = Color.clear;
+        hit.canvasRenderer.cullTransparentMesh = false;
+
+        GameObject viewport = CreateChild("Viewport", scrollObj.transform, typeof(RectTransform));
+        var vpRect = viewport.GetComponent<RectTransform>();
+        StretchFull(vpRect);
+
+        VerticalLayoutGroup contentVlg = CreateVCol("Content", viewport.transform, spacing);
+        content = contentVlg.GetComponent<RectTransform>();
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.sizeDelta = new Vector2(0f, 0f);
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var sr = scrollObj.GetComponent<ScrollRect>();
+        sr.horizontal = false;
+        sr.vertical = true;
+        sr.viewport = vpRect;
+        sr.content = content;
+        return sr;
+    }
+
+    public static GameObject CreateHeaderDivider(Transform header, UITheme theme)
+    {
+        GameObject div = CreateChild("BottomDivider", header, typeof(Image), typeof(LayoutElement));
+        div.GetComponent<LayoutElement>().ignoreLayout = true;
+        var r = div.GetComponent<RectTransform>();
+        r.anchorMin = new Vector2(0f, 0f);
+        r.anchorMax = new Vector2(1f, 0f);
+        r.pivot = new Vector2(0.5f, 0f);
+        r.anchoredPosition = Vector2.zero;
+        r.sizeDelta = new Vector2(0f, 4f);
+        var img = div.GetComponent<Image>();
+        img.color = theme.sandstone;
+        img.raycastTarget = false;
+        return div;
+    }
+
+    /// <summary>
+    /// Creates an inward-facing L corner bracket using Unity UI Y-up coordinates (0 = bottom, 1 = top).
+    /// Pass cornerAnchor = (0,1) Top-Left, (1,1) Top-Right, (0,0) Bottom-Left, (1,0) Bottom-Right.
+    /// </summary>
+    public static void CreateCornerBracket(Transform parent, UITheme theme, Vector2 cornerAnchor, float legLen = 84f, float thickness = 14f)
+    {
+        GameObject corner = CreateChild($"Corner_{cornerAnchor.x:0}_{cornerAnchor.y:0}", parent, typeof(RectTransform));
+        var cr = corner.GetComponent<RectTransform>();
+        cr.anchorMin = cornerAnchor;
+        cr.anchorMax = cornerAnchor;
+        cr.pivot = cornerAnchor;
+        cr.anchoredPosition = Vector2.zero;
+        cr.sizeDelta = new Vector2(legLen, legLen);
+
+        void MakeBar(string barName, Vector2 size)
+        {
+            GameObject bar = CreateChild(barName, corner.transform, typeof(Image));
+            var r = bar.GetComponent<RectTransform>();
+            r.anchorMin = cornerAnchor;
+            r.anchorMax = cornerAnchor;
+            r.pivot = cornerAnchor;
+            r.anchoredPosition = Vector2.zero;
+            r.sizeDelta = size;
+            var img = bar.GetComponent<Image>();
+            img.sprite = theme.pillSprite;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 6f; // shrinks pill cap radius to match 14 uPx thickness (or set img.sprite = null for sharp corners)
+            img.color = theme.chestnut;
+            img.raycastTarget = false;
+        }
+
+        MakeBar("H", new Vector2(legLen, thickness));
+        MakeBar("V", new Vector2(thickness, legLen));
+    }
+
+    public static Image CreateIconGlyph(string name, Transform parent, Sprite sprite, Color color, float size)
+    {
+        GameObject go = CreateChild(name, parent, typeof(Image), typeof(LayoutElement));
+        var rect = go.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(size, size);
+        var le = go.GetComponent<LayoutElement>();
+        le.minWidth = le.preferredWidth = size;
+        le.minHeight = le.preferredHeight = size;
+        le.flexibleWidth = 0f;
+        le.flexibleHeight = 0f;
+
+        var img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.preserveAspect = true;
+        img.color = color;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    public static UIButtonVisual CreateRoundedFab(
+        string name, Transform parent, UITheme theme, UIScaleConfig scale,
+        Color faceColor, Color lipColor, Color iconColor, Sprite iconSprite,
+        float size = 132f, Color? borderColor = null)
+    {
+        float safeSize = Mathf.Max(theme.minTouchTarget, size);
+        float lip = Mathf.Max(10f, theme.stickerLipPx);
+        Color effectiveBorder = borderColor ?? lipColor;
+
+        GameObject root = CreateChild(name, parent, typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(UIButtonVisual));
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(safeSize, safeSize);
+
+        var hitImg = root.GetComponent<Image>();
+        hitImg.color = Color.clear;
+        hitImg.canvasRenderer.cullTransparentMesh = false;
+
+        var le = root.GetComponent<LayoutElement>();
+        le.minWidth = le.preferredWidth = safeSize;
+        le.minHeight = le.preferredHeight = safeSize;
+
+        GameObject lipObj = CreateChild("Lip", root.transform, typeof(Image));
+        StretchFull(lipObj.GetComponent<RectTransform>());
+        var lipImg = lipObj.GetComponent<Image>();
+        lipImg.sprite = theme.cardSprite;
+        lipImg.type = Image.Type.Sliced;
+        lipImg.color = lipColor;
+        lipImg.raycastTarget = false;
+
+        GameObject faceObj = CreateChild("Face", root.transform, typeof(RectTransform));
+        RectTransform faceRect = faceObj.GetComponent<RectTransform>();
+        StretchFull(faceRect, 0f, lip, 0f, 0f);
+
+        GameObject fillObj = CreateChild("Fill", faceObj.transform, typeof(Image));
+        StretchFull(fillObj.GetComponent<RectTransform>(), 3f, 3f, 3f, 3f);
+        var faceBg = fillObj.GetComponent<Image>();
+        faceBg.sprite = theme.cardSprite;
+        faceBg.type = Image.Type.Sliced;
+        faceBg.color = faceColor;
+        faceBg.raycastTarget = false;
+
+        GameObject borderObj = CreateChild("Border", faceObj.transform, typeof(Image));
+        StretchFull(borderObj.GetComponent<RectTransform>());
+        var borderImg = borderObj.GetComponent<Image>();
+        borderImg.sprite = theme.cardOutlineSprite;
+        borderImg.type = Image.Type.Sliced;
+        borderImg.color = effectiveBorder;
+        borderImg.raycastTarget = false;
+
+        GameObject iconObj = CreateChild("Icon", faceObj.transform, typeof(Image));
+        var iconRect = iconObj.GetComponent<RectTransform>();
+        iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        float iconPx = Mathf.Round(safeSize * 0.44f);
+        iconRect.sizeDelta = new Vector2(iconPx, iconPx);
+        var iconImg = iconObj.GetComponent<Image>();
+        iconImg.sprite = iconSprite;
+        iconImg.preserveAspect = true;
+        iconImg.color = iconColor;
+        iconImg.raycastTarget = false;
+
+        Button button = root.GetComponent<Button>();
+        ConfigureNoNavButton(button, hitImg);
+
+        var visual = root.GetComponent<UIButtonVisual>();
+        visual.Wire(button, faceBg, borderImg, iconImg, null, null, null, root.GetComponent<CanvasGroup>());
+        visual.ConfigureColors(faceColor, iconColor, faceColor, iconColor, effectiveBorder);
+        visual.ConfigureDisabledColors(theme.disabledBg, theme.disabledInk);
+        visual.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, lipColor);
+        AttachScaled(root, scale, UIScaleRole.FabButton, safeSize / Mathf.Max(1f, theme.fabSizePx));
+        return visual;
+    }
+
+    public static UIScaledElement AttachScaled(GameObject go, UIScaleConfig config, UIScaleRole role, float mult = 1f)
+    {
+        if (go == null || config == null) return null;
+        UIScaledElement el = go.TryGetComponent(out UIScaledElement existing) && existing != null
+            ? existing
+            : go.AddComponent<UIScaledElement>();
+        el.Configure(config, role, mult, false);
+        return el;
+    }
+
+    private static UIScaleRole InferTextRole(float size, UITheme theme)
+    {
+        if (size >= theme.displayScoreSize - 4f) return UIScaleRole.DisplayScore;
+        if (size >= theme.displaySize - 2f) return UIScaleRole.Display;
+        if (size >= theme.titleSize - 2f) return UIScaleRole.Title;
+        if (size >= theme.headingSize - 2f) return UIScaleRole.Heading;
+        if (size >= theme.bodySize - 1f) return UIScaleRole.Body;
+        if (size >= theme.labelSize - 1f) return UIScaleRole.Label;
+        return size >= theme.captionSize - 1f ? UIScaleRole.Caption : UIScaleRole.Micro;
+    }
+}
