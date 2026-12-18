@@ -20,7 +20,8 @@ namespace PlantGrowth.UI
         IconMedium,
         IconHero,
         FabButton,
-        TabBar
+        TabBar,
+        BottomDockAboveTabBar
     }
 
     /// <summary>
@@ -118,6 +119,15 @@ namespace PlantGrowth.UI
                     break;
                 case UIScaleRole.TabBar:
                     ApplyMinHeight(scaleConfig.EvaluateLayoutPx(scaleConfig.tabBarHeightEm * mult, scaleConfig.EffectiveMinTouchTarget));
+                    break;
+                case UIScaleRole.BottomDockAboveTabBar:
+                    if (TryGetComponent(out RectTransform dockRt))
+                    {
+                        float tabH = scaleConfig.EvaluateLayoutPx(scaleConfig.tabBarHeightEm, scaleConfig.EffectiveMinTouchTarget);
+                        Vector2 pos = dockRt.anchoredPosition;
+                        pos.y = tabH + 12f * mult;
+                        dockRt.anchoredPosition = pos;
+                    }
                     break;
                 case UIScaleRole.IconSmall:
                     ApplySquareSize(scaleConfig.EvaluateLayoutPx(scaleConfig.iconSmallEm * mult, 16f), enforceLayout: false);

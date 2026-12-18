@@ -156,6 +156,7 @@ internal static partial class BuildEarthUIScreens
         idleRect.pivot = new Vector2(0.5f, 0f);
         idleRect.anchoredPosition = new Vector2(0f, 184f);
         idleRect.sizeDelta = new Vector2(960f, 136f);
+        H.AttachScaled(idleCard, UIScaleRole.BottomDockAboveTabBar, 4f);
         var idleTmp = H.CreateLabel("Label", idleFace, theme.fontBold, theme.labelSize, theme.espresso, TextAlignmentOptions.Center, "Point camera at mung bean marker card");
         H.StretchFull(idleTmp.rectTransform, 28f, 12f, 28f, 12f);
 
@@ -167,6 +168,7 @@ internal static partial class BuildEarthUIScreens
         detRect.pivot = new Vector2(0.5f, 0f);
         detRect.anchoredPosition = new Vector2(0f, 184f);
         detRect.sizeDelta = new Vector2(720f, 112f);
+        H.AttachScaled(detectPill, UIScaleRole.BottomDockAboveTabBar, 4f);
         var detHlg = detFace.gameObject.AddComponent<HorizontalLayoutGroup>();
         detHlg.padding = new RectOffset(28, 28, 12, 12);
         detHlg.spacing = 16f;
@@ -343,6 +345,7 @@ internal static partial class BuildEarthUIScreens
         bottomStackRect.pivot = new Vector2(0.5f, 0f);
         bottomStackRect.anchoredPosition = new Vector2(0f, 148f);
         bottomStackRect.sizeDelta = new Vector2(-48f, 440f);
+        H.AttachScaled(bottomStack, UIScaleRole.BottomDockAboveTabBar, 1f);
         var stackVlg = bottomStack.GetComponent<VerticalLayoutGroup>();
         stackVlg.spacing = 14f;
         stackVlg.childAlignment = TextAnchor.LowerCenter;

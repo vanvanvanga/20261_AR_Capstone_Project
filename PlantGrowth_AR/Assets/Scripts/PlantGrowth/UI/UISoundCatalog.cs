@@ -137,6 +137,29 @@ namespace PlantGrowth.UI
             _ => SoundCueSlot.Default()
         };
 
+        public void SetSlot(UISoundCue cue, SoundCueSlot slot)
+        {
+            SanitizeSlot(ref slot);
+            switch (cue)
+            {
+                case UISoundCue.CameraSnap: cameraSnap = slot; break;
+                case UISoundCue.QuizCorrect: quizCorrect = slot; break;
+                case UISoundCue.QuizIncorrect: quizIncorrect = slot; break;
+                case UISoundCue.QuizStarEarned1: quizStarEarned1 = slot; break;
+                case UISoundCue.QuizStarEarned2: quizStarEarned2 = slot; break;
+                case UISoundCue.QuizStarEarned3: quizStarEarned3 = slot; break;
+                case UISoundCue.QuizStarEmpty: quizStarEmpty = slot; break;
+                case UISoundCue.ScoreTick: scoreTick = slot; break;
+                case UISoundCue.ScoreLanding: scoreLanding = slot; break;
+                case UISoundCue.OutOfLives: outOfLives = slot; break;
+                case UISoundCue.CelebrationFanfare: celebrationFanfare = slot; break;
+                case UISoundCue.ButtonPress: buttonPress = slot; break;
+                case UISoundCue.ModalOpen: modalOpen = slot; break;
+                case UISoundCue.AccordionToggle: accordionToggle = slot; break;
+                case UISoundCue.ToastShow: toastShow = slot; break;
+            }
+        }
+
         public static string GetResourceCueName(UISoundCue cue) => cue switch
         {
             UISoundCue.CameraSnap => "cameraSnap",

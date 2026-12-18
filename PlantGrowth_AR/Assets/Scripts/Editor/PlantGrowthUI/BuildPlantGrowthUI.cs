@@ -396,6 +396,13 @@ public static class BuildPlantGrowthUI
         GameObject hudRoot = scene.GetRootGameObjects().FirstOrDefault(r => r.GetComponent<PlantARHudCoordinator>() != null)
             ?? throw new InvalidOperationException("PlantARHudCanvas missing.");
 
+        var coord = hudRoot.GetComponent<PlantARHudCoordinator>()
+            ?? throw new InvalidOperationException("PlantARHudCoordinator missing on PlantARHudCanvas.");
+        UIScaleConfig scaleConfig = coord.ScaleConfig
+            ?? throw new InvalidOperationException("UIScaleConfig missing on PlantARHudCoordinator.");
+        UITheme theme = coord.Theme
+            ?? throw new InvalidOperationException("UITheme missing on PlantARHudCoordinator.");
+
         var hudRect = (RectTransform)hudRoot.transform;
         var safeRect = hudRoot.transform.Find("SafeArea") as RectTransform
             ?? throw new InvalidOperationException("SafeArea missing.");
@@ -407,11 +414,29 @@ public static class BuildPlantGrowthUI
         var tabBar = safeRect.Find("BottomTabBar") as RectTransform
             ?? throw new InvalidOperationException("BottomTabBar missing.");
 
+        var screenNames = new[] { "GalleryScreen", "ComparisonScreen", "QuizScreen", "ProgressScreen", "HelpScreen" };
+        var screenRects = new RectTransform[screenNames.Length];
+        var prevScreenActive = new bool[screenNames.Length];
+        for (int i = 0; i < screenNames.Length; i++)
+        {
+            Transform child = safeRect.Find(screenNames[i]);
+            Require(child != null, $"Missing {screenNames[i]} under SafeArea.");
+            screenRects[i] = (RectTransform)child;
+            prevScreenActive[i] = child.gameObject.activeSelf;
+        }
+
+        UIScaledElement[] scaledElements = hudRoot.GetComponentsInChildren<UIScaledElement>(true);
+        FieldInfo roleField = typeof(UIScaledElement).GetField("role", NonPublicInstance)
+            ?? throw new InvalidOperationException("Missing UIScaledElement.role field.");
+
+        float origBaseFontSize = scaleConfig.baseFontSize;
         Vector2 origHudSize = hudRect.sizeDelta;
         Vector2 origSafeMin = safeRect.offsetMin;
         Vector2 origSafeMax = safeRect.offsetMax;
         bool prevActiveHud = activeHud != null && activeHud.activeSelf;
+        bool prevTabBar = tabBar.gameObject.activeSelf;
 
+        float[] scalePresets = { 0.85f, 1.0f, 1.25f };
         var profiles = new[]
         {
             new ScreenProfile("1280x2772 (Ref)", 1280f, 2772f, 0f, 0f),
@@ -426,45 +451,98 @@ public static class BuildPlantGrowthUI
                 activeHud.SetActive(true);
             tabBar.gameObject.SetActive(true);
 
-            foreach (ScreenProfile p in profiles)
+            foreach (float preset in scalePresets)
             {
-                float scale = p.Width / 1280f;
-                float canvasW = 1280f;
-                float canvasH = p.Height / scale;
-                float topInset = p.NotchTopPx / scale;
-                float bottomInset = p.NavBottomPx / scale;
-                float safeH = canvasH - topInset - bottomInset;
+                scaleConfig.baseFontSize = Mathf.Round(origBaseFontSize * preset);
+                theme.ApplyScaleConfig(scaleConfig);
+                for (int i = 0; i < scaledElements.Length; i++)
+                    scaledElements[i].ApplyScale();
 
-                hudRect.sizeDelta = new Vector2(canvasW, canvasH);
-                safeRect.offsetMin = new Vector2(0f, bottomInset);
-                safeRect.offsetMax = new Vector2(0f, -topInset);
+                // Assert >= 96 uPx touch-target floor on every interactive UIScaledElement
+                for (int i = 0; i < scaledElements.Length; i++)
+                {
+                    UIScaledElement el = scaledElements[i];
+                    var role = (UIScaleRole)roleField.GetValue(el);
+                    if (role != UIScaleRole.StickerButton && role != UIScaleRole.FabButton && role != UIScaleRole.TabBar)
+                        continue;
 
-                LayoutRebuilder.ForceRebuildLayoutImmediate(hudRect);
-                LayoutRebuilder.ForceRebuildLayoutImmediate(bottomStack);
+                    if (el.TryGetComponent(out LayoutElement le) && le != null)
+                    {
+                        Require(le.minHeight >= 95.5f,
+                            $"[{preset:0.00}x] UIScaledElement '{el.name}' ({role}) dropped below 96 uPx minHeight ({le.minHeight:0.0}).");
+                        if (role == UIScaleRole.FabButton)
+                        {
+                            Require(le.minWidth >= 95.5f,
+                                $"[{preset:0.00}x] FabButton '{el.name}' dropped below 96 uPx minWidth ({le.minWidth:0.0}).");
+                        }
+                    }
+                    else
+                    {
+                        var rt = (RectTransform)el.transform;
+                        Require(rt.sizeDelta.y >= 95.5f,
+                            $"[{preset:0.00}x] UIScaledElement '{el.name}' ({role}) dropped below 96 uPx height ({rt.sizeDelta.y:0.0}).");
+                    }
+                }
 
-                float topH = topBar.rect.height;
-                float topBottomY = safeH - 20f - topH;
-                float stackH = LayoutUtility.GetPreferredHeight(bottomStack);
-                float stackBottomY = bottomStack.anchoredPosition.y;
-                float stackTopY = stackBottomY + stackH;
-                float tabTopY = tabBar.sizeDelta.y;
+                foreach (ScreenProfile p in profiles)
+                {
+                    float scale = p.Width / 1280f;
+                    float canvasW = 1280f;
+                    float canvasH = p.Height / scale;
+                    float topInset = p.NotchTopPx / scale;
+                    float bottomInset = p.NavBottomPx / scale;
+                    float safeH = canvasH - topInset - bottomInset;
 
-                if (stackBottomY < tabTopY - 0.5f)
-                    throw new InvalidOperationException($"[{p.Name}] BottomHudStack ({stackBottomY:0.0}) overlaps BottomTabBar ({tabTopY:0.0}).");
-                if (topBottomY <= stackTopY + 120f)
-                    throw new InvalidOperationException($"[{p.Name}] Insufficient center AR viewport between TopBar ({topBottomY:0.0}) and BottomHudStack ({stackTopY:0.0}).");
+                    hudRect.sizeDelta = new Vector2(canvasW, canvasH);
+                    safeRect.offsetMin = new Vector2(0f, bottomInset);
+                    safeRect.offsetMax = new Vector2(0f, -topInset);
 
-                float clearPct = (topBottomY - stackTopY) / safeH * 100f;
-                Debug.Log($"[BuildPlantGrowthUI] Profile '{p.Name}': safe={canvasW:0}x{safeH:0}, centerClear={clearPct:0.0}% ({stackTopY:0}..{topBottomY:0}).");
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(hudRect);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(bottomStack);
+
+                    float topH = topBar.rect.height;
+                    float topBottomY = safeH - 20f - topH;
+                    float stackH = LayoutUtility.GetPreferredHeight(bottomStack);
+                    float stackBottomY = bottomStack.anchoredPosition.y;
+                    float stackTopY = stackBottomY + stackH;
+                    float tabTopY = tabBar.rect.height > 1f ? tabBar.rect.height : tabBar.sizeDelta.y;
+
+                    if (stackBottomY < tabTopY - 0.5f)
+                        throw new InvalidOperationException($"[{preset:0.00}x | {p.Name}] BottomHudStack ({stackBottomY:0.0}) overlaps BottomTabBar ({tabTopY:0.0}).");
+                    if (topBottomY <= stackTopY + 120f)
+                        throw new InvalidOperationException($"[{preset:0.00}x | {p.Name}] Insufficient center AR viewport between TopBar ({topBottomY:0.0}) and BottomHudStack ({stackTopY:0.0}).");
+
+                    for (int i = 0; i < screenRects.Length; i++)
+                    {
+                        RectTransform sr = screenRects[i];
+                        sr.gameObject.SetActive(true);
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(sr);
+                        Require(!float.IsNaN(sr.rect.width) && !float.IsNaN(sr.rect.height) &&
+                                sr.rect.width >= canvasW - 2f && sr.rect.height >= safeH - 2f,
+                            $"[{preset:0.00}x | {p.Name}] Screen '{screenNames[i]}' collapsed to {sr.rect.width:0.0}x{sr.rect.height:0.0} (expected ~{canvasW:0}x{safeH:0}).");
+                        sr.gameObject.SetActive(false);
+                    }
+
+                    float clearPct = (topBottomY - stackTopY) / safeH * 100f;
+                    Debug.Log($"[BuildPlantGrowthUI] Scale {preset:0.00}x | Profile '{p.Name}': safe={canvasW:0}x{safeH:0}, centerClear={clearPct:0.0}% ({stackTopY:0}..{topBottomY:0}).");
+                }
             }
         }
         finally
         {
+            scaleConfig.baseFontSize = origBaseFontSize;
+            theme.ApplyScaleConfig(scaleConfig);
+            for (int i = 0; i < scaledElements.Length; i++)
+                scaledElements[i].ApplyScale();
+
             hudRect.sizeDelta = origHudSize;
             safeRect.offsetMin = origSafeMin;
             safeRect.offsetMax = origSafeMax;
             if (activeHud != null)
                 activeHud.SetActive(prevActiveHud);
+            tabBar.gameObject.SetActive(prevTabBar);
+            for (int i = 0; i < screenRects.Length; i++)
+                screenRects[i].gameObject.SetActive(prevScreenActive[i]);
         }
     }
 
@@ -483,9 +561,15 @@ public static class BuildPlantGrowthUI
             var toast = instance.GetComponentInChildren<ToastOverlayView>(true);
             var confirm = instance.GetComponentInChildren<ConfirmDialogView>(true);
             var celebration = instance.GetComponentInChildren<CelebrationModalView>(true);
+            var scan = instance.GetComponentInChildren<EarthScanOverlayView>(true);
+            var activeHud = instance.GetComponentInChildren<ActiveARHudView>(true);
+            var parts = instance.GetComponentInChildren<PartsSheetView>(true);
+            var conditions = instance.GetComponentInChildren<EarthConditionSheetView>(true);
+            var gallery = instance.GetComponentInChildren<GalleryView>(true);
+            var comparison = instance.GetComponentInChildren<ComparisonScreenView>(true);
             var quiz = instance.GetComponentInChildren<QuizScreenView>(true);
             var progView = instance.GetComponentInChildren<ProgressView>(true);
-            var gallery = instance.GetComponentInChildren<GalleryView>(true);
+            var help = instance.GetComponentInChildren<HelpScreenView>(true);
 
             InvokeLifecycle(audio, "Awake");
             InvokeLifecycle(progress, "Awake");
@@ -493,18 +577,30 @@ public static class BuildPlantGrowthUI
             InvokeLifecycle(toast, "Awake");
             InvokeLifecycle(confirm, "Awake");
             InvokeLifecycle(celebration, "Awake");
+            InvokeLifecycle(scan, "Awake");
+            InvokeLifecycle(activeHud, "Awake");
+            InvokeLifecycle(parts, "Awake");
+            InvokeLifecycle(conditions, "Awake");
+            InvokeLifecycle(gallery, "Awake");
+            InvokeLifecycle(comparison, "Awake");
             InvokeLifecycle(quiz, "Awake");
             InvokeLifecycle(progView, "Awake");
-            InvokeLifecycle(gallery, "Awake");
+            InvokeLifecycle(help, "Awake");
 
             InvokeLifecycle(coord, "OnEnable");
             InvokeLifecycle(tabBar, "OnEnable");
             InvokeLifecycle(toast, "OnEnable");
             InvokeLifecycle(confirm, "OnEnable");
             InvokeLifecycle(celebration, "OnEnable");
+            InvokeLifecycle(scan, "OnEnable");
+            InvokeLifecycle(activeHud, "OnEnable");
+            InvokeLifecycle(parts, "OnEnable");
+            InvokeLifecycle(conditions, "OnEnable");
+            InvokeLifecycle(gallery, "OnEnable");
+            InvokeLifecycle(comparison, "OnEnable");
             InvokeLifecycle(quiz, "OnEnable");
             InvokeLifecycle(progView, "OnEnable");
-            InvokeLifecycle(gallery, "OnEnable");
+            InvokeLifecycle(help, "OnEnable");
 
             progress.ResetPillar(ProgressPillar.All, results);
 
@@ -540,7 +636,7 @@ public static class BuildPlantGrowthUI
             Require(receivedCel != null && receivedCel.Title == coord.Text.celebrations.allPartsTitle,
                 "FlushPendingPartsCelebration must emit All 5 Parts Explored celebration.");
 
-            // 4. Restoring 2 results unlocks Quiz; DeleteSavedResult drops count to 1
+            // 4. Restoring 2 results unlocks Quiz; Gallery compare & DeleteSavedResult update state cleanly
             Guid id1 = Guid.NewGuid();
             Guid id2 = Guid.NewGuid();
             results.RestoreResults(new[]
@@ -549,16 +645,8 @@ public static class BuildPlantGrowthUI
                 ExperimentResult.FromSaved(id2, WaterCondition.NoWater, LightCondition.NoLight, 30f, 5, 0f, 0, "Dormant", 0f, 0f, null, null, "Dormant")
             });
             Require(coord.TryOpenQuizTab(), "Quiz tab must unlock after collecting >= 1 condition.");
-            Require(coord.DeleteSavedResult(id1), "DeleteSavedResult must remove saved entry.");
-            Require(results.Results.Count == 1, $"Expected 1 remaining saved result, got {results.Results.Count}.");
 
-            // 5. Reset Quiz pillar returns QuizConfirmedOnce to false
-            progress.RecordQuizCompletion(800, 8, 8, 22, 3, true);
-            Require(progress.QuizConfirmedOnce && progress.QuizBestScore == 800, "RecordQuizCompletion must persist stats.");
-            coord.ResetProgressPillar(ProgressPillar.Quiz);
-            Require(!progress.QuizConfirmedOnce && progress.QuizBestScore == 0, "ResetProgressPillar(Quiz) must reset Quiz state.");
-
-            // 6. ScaleConfig proportional scaling across 0.85x, 1.0x, 1.25x presets + >= 96 uPx floor
+            // 5. ScaleConfig proportional scaling across 0.85x, 1.0x, 1.25x presets + >= 96 uPx floor
             UITheme tempTheme = ScriptableObject.Instantiate(coord.Theme);
             UIScaleConfig tempScale = ScriptableObject.Instantiate(coord.ScaleConfig);
             try
@@ -590,28 +678,29 @@ public static class BuildPlantGrowthUI
                 Object.DestroyImmediate(tempScale);
             }
 
-            // 7. UISoundCatalog override toggle & custom AudioClip resolution
+            // 6. Exhaustive 15-cue UISoundCatalog override toggle & custom AudioClip resolution
             Require(audio.SoundCatalog != null, "UIAudioPlayer.SoundCatalog must be wired.");
             UISoundCatalog tempSounds = ScriptableObject.Instantiate(audio.SoundCatalog);
-            AudioClip tempClip = AudioClip.Create("TestCustomSnap", 256, 1, 44100, false);
+            AudioClip tempClip = AudioClip.Create("TestCustomCue", 256, 1, 44100, false);
             try
             {
                 tempSounds.EnsureDefaultScales();
-                tempSounds.cameraSnap.customClip = null;
-                Require(!tempSounds.TryGetCustomClip(UISoundCue.CameraSnap, out _, out _, out _),
-                    "Null customClip must fall back to procedural PCM synthesis.");
+                foreach (UISoundCue cue in Enum.GetValues(typeof(UISoundCue)))
+                {
+                    tempSounds.useCustomAudioOverrides = true;
+                    tempSounds.SetSlot(cue, new SoundCueSlot { customClip = null, volumeScale = 1f, pitchScale = 1f });
+                    Require(!tempSounds.TryGetCustomClip(cue, out _, out _, out _),
+                        $"Cue '{cue}' with null customClip must fall back to procedural PCM synthesis.");
 
-                tempSounds.cameraSnap.customClip = tempClip;
-                tempSounds.cameraSnap.volumeScale = 1.25f;
-                tempSounds.cameraSnap.pitchScale = 0.9f;
-                tempSounds.useCustomAudioOverrides = true;
-                Require(tempSounds.TryGetCustomClip(UISoundCue.CameraSnap, out AudioClip resolvedClip, out float vol, out float pitch)
-                        && resolvedClip == tempClip && Mathf.Approximately(vol, 1.25f) && Mathf.Approximately(pitch, 0.9f),
-                    "Custom AudioClip override must return configured clip, volumeScale, and pitchScale.");
+                    tempSounds.SetSlot(cue, new SoundCueSlot { customClip = tempClip, volumeScale = 1.15f, pitchScale = 0.92f });
+                    Require(tempSounds.TryGetCustomClip(cue, out AudioClip resolvedClip, out float vol, out float pitch)
+                            && resolvedClip == tempClip && Mathf.Approximately(vol, 1.15f) && Mathf.Approximately(pitch, 0.92f),
+                        $"Cue '{cue}' custom AudioClip override must return configured clip, volumeScale, and pitchScale.");
 
-                tempSounds.useCustomAudioOverrides = false;
-                Require(!tempSounds.TryGetCustomClip(UISoundCue.CameraSnap, out _, out _, out _),
-                    "Disabling useCustomAudioOverrides must disable custom clip resolution.");
+                    tempSounds.useCustomAudioOverrides = false;
+                    Require(!tempSounds.TryGetCustomClip(cue, out _, out _, out _),
+                        $"Cue '{cue}' must ignore custom overrides when useCustomAudioOverrides is false.");
+                }
             }
             finally
             {
@@ -619,7 +708,104 @@ public static class BuildPlantGrowthUI
                 Object.DestroyImmediate(tempSounds);
             }
 
+            // 7. UIAudioPlayer pre-synthesized PCM clips must all be non-null & non-silent (4-layer DSLR snap + chimes + ticks + fanfare)
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "snapClip"), "snapClip (4-layer DSLR shutter)");
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "correctClip"), "correctClip");
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "wrongClip"), "wrongClip");
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "starEmptyClip"), "starEmptyClip");
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "tickLandingClip"), "tickLandingClip");
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "outOfLivesClip"), "outOfLivesClip");
+            AssertNonSilentClip(GetPrivateField<AudioClip>(audio, "celebrationClip"), "celebrationClip");
+
+            var starEarned = GetPrivateField<AudioClip[]>(audio, "starEarnedClips");
+            Require(starEarned != null && starEarned.Length == 3, "Expected 3 pre-synthesized starEarnedClips.");
+            for (int i = 0; i < starEarned.Length; i++)
+                AssertNonSilentClip(starEarned[i], $"starEarnedClips[{i}]");
+
+            var tickClips = GetPrivateField<AudioClip[]>(audio, "tickClips");
+            Require(tickClips != null && tickClips.Length == 8, "Expected 8 pre-synthesized tickClips.");
+            for (int i = 0; i < tickClips.Length; i++)
+                AssertNonSilentClip(tickClips[i], $"tickClips[{i}]");
+
+            // 8. ComparisonScreenView full Water + Light takeaway labels & codes
+            coord.SetActiveTab(AppTab.ARLab);
+            coord.OpenSheet(HudSheet.Gallery);
+            // GalleryView pre-selects slots 0 and 1 when >= 2 results exist; toggle both off/on to preserve [AA, NN] order
+            InvokeLifecycle(gallery, "OnSlotShortClicked", 0);
+            InvokeLifecycle(gallery, "OnSlotShortClicked", 1);
+            InvokeLifecycle(gallery, "OnSlotShortClicked", 0);
+            InvokeLifecycle(gallery, "OnSlotShortClicked", 1);
+            InvokeLifecycle(gallery, "OnCompareClicked");
+            Require(coord.CurrentSnapshot.ActiveSheet == HudSheet.Compare, "Gallery Compare CTA must open ComparisonScreen.");
+            var cmpTakeaway = GetPrivateField<TMPro.TMP_Text>(comparison, "takeawayBodyLabel");
+            var cmpCardA = GetPrivateField<ComparisonScreenView.ConditionCardRefs>(comparison, "cardA");
+            var cmpCardB = GetPrivateField<ComparisonScreenView.ConditionCardRefs>(comparison, "cardB");
+            Require(cmpCardA != null && cmpCardA.codeLabel.text == "AA", $"Expected cardA short code 'AA', got '{cmpCardA?.codeLabel?.text}'.");
+            Require(cmpCardB != null && cmpCardB.codeLabel.text == "NN", $"Expected cardB short code 'NN', got '{cmpCardB?.codeLabel?.text}'.");
+            Require(cmpTakeaway != null &&
+                    cmpTakeaway.text.IndexOf("Adequate Water + Adequate Light", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                    cmpTakeaway.text.IndexOf("No Water + No Light", StringComparison.OrdinalIgnoreCase) >= 0,
+                $"Expected full Water+Light labels in Comparison takeaway, got '{cmpTakeaway?.text}'.");
+
+            // DeleteSavedResult drops count from 2 -> 1
+            Require(coord.DeleteSavedResult(id1), "DeleteSavedResult must remove saved entry.");
+            Require(results.Results.Count == 1, $"Expected 1 remaining saved result, got {results.Results.Count}.");
+
+            // 9. PartsSheetView & HelpScreenView dynamic accordion heights
+            InvokeLifecycle(parts, "RefreshRows", coord.CurrentSnapshot);
+            var partRows = GetPrivateField<PartsSheetView.PartRowRefs[]>(parts, "rows");
+            Require(partRows != null && partRows.Length == 5 && partRows[0].descLayout != null && partRows[0].descLayout.preferredHeight > 20f,
+                $"Expected PartsSheet row 0 expanded height > 20 uPx, got {partRows?[0]?.descLayout?.preferredHeight:0.0}.");
+
+            coord.OpenSheet(HudSheet.Help);
+            var helpSteps = GetPrivateField<HelpScreenView.HelpStepRefs[]>(help, "steps");
+            Require(helpSteps != null && helpSteps.Length == 4 && helpSteps[0].bodyLayout != null && helpSteps[0].bodyLayout.preferredHeight > 100f,
+                $"Expected HelpScreen step 0 expanded height > 100 uPx, got {helpSteps?[0]?.bodyLayout?.preferredHeight:0.0}.");
+            coord.CloseSheet();
+
+            // 10. QuizScreenView unified top bar + Review + Reset Quiz -> Confirm regression
+            progress.ResetPillar(ProgressPillar.Quiz, results);
+            coord.SetActiveTab(AppTab.ARLab);
+            Require(coord.TryOpenQuizTab(), "Quiz must open when 1 condition remains.");
+            var quizSharedTopBar = GetPrivateField<GameObject>(quiz, "sharedTopBar");
+            var quizConfirmPanel = GetPrivateField<GameObject>(quiz, "confirmPanel");
+            var quizReviewPanel = GetPrivateField<GameObject>(quiz, "reviewPanel");
+            Require(quizSharedTopBar != null && quizSharedTopBar.activeSelf, "Quiz unified SharedTopBar must remain active.");
+            Require(quizConfirmPanel != null && quizConfirmPanel.activeSelf, "First-time Quiz must display Confirm panel.");
+
+            progress.RecordQuizCompletion(800, 8, 8, 22, 3, true);
+            Require(progress.QuizConfirmedOnce && progress.QuizBestScore == 800, "RecordQuizCompletion must persist stats.");
+            coord.SetActiveTab(AppTab.ARLab);
+            Require(coord.TryOpenQuizTab(), "Quiz must reopen after completion.");
+            Require(quizSharedTopBar.activeSelf && quizReviewPanel != null && quizReviewPanel.activeSelf,
+                "Returning Quiz must keep SharedTopBar active and display Review panel.");
+
+            coord.ResetProgressPillar(ProgressPillar.Quiz);
+            Require(!progress.QuizConfirmedOnce && progress.QuizBestScore == 0, "ResetProgressPillar(Quiz) must reset Quiz state.");
+            Require(quizConfirmPanel.activeSelf && !quizReviewPanel.activeSelf,
+                "ResetProgressPillar(Quiz) while on Quiz tab must immediately return to First-Time Confirm panel.");
+
+            // 11. ProgressView 100% full mastery -> Reset All returns 0%
+            results.RestoreResults(new[]
+            {
+                ExperimentResult.FromSaved(Guid.NewGuid(), WaterCondition.AdequateWater, LightCondition.AdequateLight, 30f, 5, 1f, 4, "Sprout", 32f, 48f, 95f, Color.green, "Healthy"),
+                ExperimentResult.FromSaved(Guid.NewGuid(), WaterCondition.NoWater, LightCondition.AdequateLight, 30f, 5, 0f, 0, "Dormant", 0f, 0f, null, null, "Dry"),
+                ExperimentResult.FromSaved(Guid.NewGuid(), WaterCondition.ExcessWater, LightCondition.AdequateLight, 30f, 5, 0.2f, 1, "Stunted", 8f, 0f, null, null, "Waterlogged"),
+                ExperimentResult.FromSaved(Guid.NewGuid(), WaterCondition.AdequateWater, LightCondition.NoLight, 30f, 5, 0.9f, 4, "Etiolated", 28f, 65f, 15f, Color.yellow, "Pale"),
+                ExperimentResult.FromSaved(Guid.NewGuid(), WaterCondition.NoWater, LightCondition.NoLight, 30f, 5, 0f, 0, "Dormant", 0f, 0f, null, null, "Dormant"),
+                ExperimentResult.FromSaved(Guid.NewGuid(), WaterCondition.ExcessWater, LightCondition.NoLight, 30f, 5, 0.15f, 1, "Stunted", 5f, 0f, null, null, "Dark wet")
+            });
+            int totalQ = quiz.TotalQuizQuestions;
+            progress.SyncSavedResults(results.Results);
+            progress.RecordQuizCompletion(totalQ * 100, totalQ, totalQ, 19, 3, true);
+            coord.SetActiveTab(AppTab.Progress);
+            var progPctLabel = GetPrivateField<TMPro.TMP_Text>(progView, "overallPercentLabel");
+            Require(progPctLabel != null && progPctLabel.text == "100%",
+                $"Expected ProgressView 100% under full mastery, got '{progPctLabel?.text}'.");
+
             progress.ResetPillar(ProgressPillar.All, results);
+            Require(progPctLabel.text == "0%",
+                $"Expected ProgressView 0% after Reset All, got '{progPctLabel.text}'.");
         }
         finally
         {
@@ -627,12 +813,36 @@ public static class BuildPlantGrowthUI
         }
     }
 
-    private static void InvokeLifecycle(object target, string methodName)
+    private static void InvokeLifecycle(object target, string methodName, params object[] args)
     {
         if (target == null)
             return;
         MethodInfo m = target.GetType().GetMethod(methodName, NonPublicInstance);
-        m?.Invoke(target, null);
+        m?.Invoke(target, args != null && args.Length > 0 ? args : null);
+    }
+
+    private static T GetPrivateField<T>(object target, string fieldName) where T : class
+    {
+        Require(target != null, $"Cannot read '{fieldName}' from null target.");
+        FieldInfo f = target.GetType().GetField(fieldName, NonPublicInstance)
+            ?? throw new InvalidOperationException($"Field '{fieldName}' not found on {target.GetType().Name}.");
+        return f.GetValue(target) as T;
+    }
+
+    private static void AssertNonSilentClip(AudioClip clip, string label)
+    {
+        Require(clip != null, $"Missing AudioClip '{label}'.");
+        Require(clip.samples > 0 && clip.channels > 0, $"Empty AudioClip '{label}' ({clip.samples} samples, {clip.channels} ch).");
+        var samples = new float[clip.samples * clip.channels];
+        Require(clip.GetData(samples, 0), $"AudioClip.GetData failed for '{label}'.");
+        float maxAbs = 0f;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            float a = Mathf.Abs(samples[i]);
+            if (a > maxAbs)
+                maxAbs = a;
+        }
+        Require(maxAbs > 0.01f, $"AudioClip '{label}' appears silent (maxAbs={maxAbs:0.0000}).");
     }
 
     private static void Require(bool condition, string message)
