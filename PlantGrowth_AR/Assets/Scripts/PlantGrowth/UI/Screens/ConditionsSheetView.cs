@@ -29,6 +29,7 @@ namespace PlantGrowth.UI
         [SerializeField] private UIButtonVisual doneButton;
 
         private bool wasOpen;
+        private bool committed;
         private WaterCondition initialWater;
         private LightCondition initialLight;
         private float initialObservationProgress;
@@ -152,18 +153,23 @@ namespace PlantGrowth.UI
         private void OnCancelClicked()
         {
             if (coordinator == null) return;
+            committed = true; // Prevent OnStateChanged from restoring a second time
             coordinator.RestoreConditionsSnapshot(initialWater, initialLight, initialObservationProgress);
             coordinator.CloseSheet();
         }
 
-        private void OnDoneClicked() => coordinator?.CloseSheet();
+        private void OnDoneClicked()
+        {
+            committed = true;
+            coordinator?.CloseSheet();
+        }
 
         private void OnOutsideTap()
         {
             if (!wasOpen || coordinator == null)
                 return;
 
-            // Ignore taps directly on ConditionsFab so clicking the FAB toggles cleanly.
+            // Ignore taps directly on ConditionsFab so clicking the FAB toggles cleanly (OnStateChanged will revert).
             if (toggleFabRect != null && UnityEngine.InputSystem.Pointer.current != null &&
                 RectTransformUtility.RectangleContainsScreenPoint(
                     toggleFabRect,
@@ -171,10 +177,9 @@ namespace PlantGrowth.UI
                     ResolveEventCamera()))
                 return;
 
-            // Auto-commit current values and pass the tap through to sibling HUD buttons.
-            coordinator.CloseSheet();
+            // Same effect as pressing Cancel, while still passing the tap through to sibling HUD buttons.
+            OnCancelClicked();
         }
-
         public void SetPointerTriangle(RectTransform pointer) => pointerTriangleRect = pointer;
 
         private void LateUpdate()
@@ -232,6 +237,7 @@ namespace PlantGrowth.UI
             bool open = snapshot.ActiveSheet == HudSheet.Conditions && !snapshot.ShowBlockingSystemScrim;
             if (!open)
             {
+                bool shouldRevert = wasOpen && !committed;
                 wasOpen = false;
                 if (popCoroutine != null)
                 {
@@ -240,6 +246,11 @@ namespace PlantGrowth.UI
                 }
                 if (cardRoot != null && cardRoot.activeSelf)
                     cardRoot.SetActive(false);
+                if (shouldRevert)
+                {
+                    committed = true;
+                    coordinator?.RestoreConditionsSnapshot(initialWater, initialLight, initialObservationProgress);
+                }
                 return;
             }
 
@@ -247,6 +258,7 @@ namespace PlantGrowth.UI
             wasOpen = true;
             if (justOpened)
             {
+                committed = false;
                 initialWater = snapshot.Water;
                 initialLight = snapshot.Light;
                 initialObservationProgress = snapshot.ObservationProgress;
