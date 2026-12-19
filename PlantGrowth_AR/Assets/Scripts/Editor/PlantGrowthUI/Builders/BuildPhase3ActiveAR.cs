@@ -1268,19 +1268,31 @@ public static class BuildPhase3ActiveAR
             string p6 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase3_zoom_drawer.png", theme.darkRoast);
             zoom.CloseDrawer(animate: false);
 
-            // Check 7: Conditions Popover + Cancel Revert (preserves playback progress)
+            // Check 7: Conditions Popover (draft sliders don't touch playback until Done; Cancel discards)
             float preOpenProgress = mockPlant.ObservationProgress;
             coord.OpenSheet(HudSheet.Conditions);
-            cond.SetSlidersForTest(2, 0); // ExcessWater, NoLight
-            if (mockPlant.Condition != WaterCondition.ExcessWater || mockPlant.Light != LightCondition.NoLight)
-                throw new InvalidOperationException("[Phase3] Conditions sliders failed to update PlantGrowthController.");
+            cond.SetSlidersForTest(2, 0); // ExcessWater, NoLight (draft only)
+            if (mockPlant.Condition != WaterCondition.AdequateWater || mockPlant.Light != LightCondition.AdequateLight)
+                throw new InvalidOperationException("[Phase3] Conditions sliders must not mutate PlantGrowthController before Done.");
+            if (Mathf.Abs(mockPlant.ObservationProgress - preOpenProgress) > 0.01f)
+                throw new InvalidOperationException("[Phase3] Conditions sliders must not reset playback bar before Done.");
             UIValidationHarness.AssertButtonsRaycastable(canvas, cond.CancelButton, cond.DoneButton, toggleHotspotsBtn);
             string p7 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase3_conditions_popover.png", theme.darkRoast);
             cond.CancelButton.onClick.Invoke();
-            if (mockPlant.Condition != WaterCondition.AdequateWater || mockPlant.Light != LightCondition.AdequateLight)
-                throw new InvalidOperationException("[Phase3] Conditions Cancel must restore pre-open Water & Light snapshot.");
-            if (Mathf.Abs(mockPlant.ObservationProgress - preOpenProgress) > 0.01f)
-                throw new InvalidOperationException($"[Phase3] Conditions Cancel must preserve ObservationProgress ({preOpenProgress:0.00}), got {mockPlant.ObservationProgress:0.00}.");
+            if (mockPlant.Condition != WaterCondition.AdequateWater || mockPlant.Light != LightCondition.AdequateLight ||
+                Mathf.Abs(mockPlant.ObservationProgress - preOpenProgress) > 0.01f)
+                throw new InvalidOperationException("[Phase3] Conditions Cancel must leave conditions and playback untouched.");
+
+            // Verify Done commits pending values & resets timeline to Day 0, then restore Adequate for Check 8.
+            coord.OpenSheet(HudSheet.Conditions);
+            cond.SetSlidersForTest(2, 0);
+            cond.DoneButton.onClick.Invoke();
+            if (mockPlant.Condition != WaterCondition.ExcessWater || mockPlant.Light != LightCondition.NoLight)
+                throw new InvalidOperationException("[Phase3] Conditions Done must commit pending Water & Light to PlantGrowthController.");
+            if (mockPlant.ObservationProgress > 0.01f)
+                throw new InvalidOperationException("[Phase3] Conditions Done with changed values must reset playback bar to Day 0.");
+            coord.SetWaterCondition(WaterCondition.AdequateWater);
+            coord.SetLightCondition(LightCondition.AdequateLight);
 
             // Check 8: Hotspot Callout + Delayed 5/5 Celebration
             mockPlant.SetObservationProgress(1f);

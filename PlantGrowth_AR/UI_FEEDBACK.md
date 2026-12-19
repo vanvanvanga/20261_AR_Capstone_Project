@@ -52,7 +52,7 @@
 
 - When conditions sheet is open, tapping outside the sheet should have the same effect as pressing Cancel.
 
-## [PENDING] Environment conditions pop up modal Done behavior
+## [DONE] Environment conditions pop up modal Done behavior
 
 - Changing values on each of the condition slider should not affect the playback bar until Done is tapped.
 

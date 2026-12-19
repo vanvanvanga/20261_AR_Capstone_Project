@@ -29,10 +29,8 @@ namespace PlantGrowth.UI
         [SerializeField] private UIButtonVisual doneButton;
 
         private bool wasOpen;
-        private bool committed;
-        private WaterCondition initialWater;
-        private LightCondition initialLight;
-        private float initialObservationProgress;
+        private WaterCondition pendingWater;
+        private LightCondition pendingLight;
         private Coroutine popCoroutine;
 
         public RectTransform CardRect => cardRect;
@@ -133,35 +131,29 @@ namespace PlantGrowth.UI
 
         private void OnWaterChanged(int index)
         {
-            WaterCondition next = index switch
+            pendingWater = index switch
             {
                 0 => WaterCondition.NoWater,
                 2 => WaterCondition.ExcessWater,
                 _ => WaterCondition.AdequateWater
             };
-            coordinator?.SetWaterCondition(next);
-            RefreshLabels(next, coordinator != null ? coordinator.CurrentSnapshot.Light : LightCondition.AdequateLight);
+            RefreshLabels(pendingWater, pendingLight);
         }
 
         private void OnLightChanged(int index)
         {
-            LightCondition next = index == 0 ? LightCondition.NoLight : LightCondition.AdequateLight;
-            coordinator?.SetLightCondition(next);
-            RefreshLabels(coordinator != null ? coordinator.CurrentSnapshot.Water : WaterCondition.AdequateWater, next);
+            pendingLight = index == 0 ? LightCondition.NoLight : LightCondition.AdequateLight;
+            RefreshLabels(pendingWater, pendingLight);
         }
 
-        private void OnCancelClicked()
-        {
-            if (coordinator == null) return;
-            committed = true; // Prevent OnStateChanged from restoring a second time
-            coordinator.RestoreConditionsSnapshot(initialWater, initialLight, initialObservationProgress);
-            coordinator.CloseSheet();
-        }
+        private void OnCancelClicked() => coordinator?.CloseSheet();
 
         private void OnDoneClicked()
         {
-            committed = true;
-            coordinator?.CloseSheet();
+            if (coordinator == null) return;
+            coordinator.SetWaterCondition(pendingWater);
+            coordinator.SetLightCondition(pendingLight);
+            coordinator.CloseSheet();
         }
 
         private void OnOutsideTap()
@@ -169,7 +161,7 @@ namespace PlantGrowth.UI
             if (!wasOpen || coordinator == null)
                 return;
 
-            // Ignore taps directly on ConditionsFab so clicking the FAB toggles cleanly (OnStateChanged will revert).
+            // Ignore taps directly on ConditionsFab so clicking the FAB toggles cleanly.
             if (toggleFabRect != null && UnityEngine.InputSystem.Pointer.current != null &&
                 RectTransformUtility.RectangleContainsScreenPoint(
                     toggleFabRect,
@@ -177,7 +169,7 @@ namespace PlantGrowth.UI
                     ResolveEventCamera()))
                 return;
 
-            // Same effect as pressing Cancel, while still passing the tap through to sibling HUD buttons.
+            // Same effect as pressing Cancel (discards draft), passing the tap through to sibling HUD buttons.
             OnCancelClicked();
         }
         public void SetPointerTriangle(RectTransform pointer) => pointerTriangleRect = pointer;
@@ -237,7 +229,6 @@ namespace PlantGrowth.UI
             bool open = snapshot.ActiveSheet == HudSheet.Conditions && !snapshot.ShowBlockingSystemScrim;
             if (!open)
             {
-                bool shouldRevert = wasOpen && !committed;
                 wasOpen = false;
                 if (popCoroutine != null)
                 {
@@ -246,11 +237,6 @@ namespace PlantGrowth.UI
                 }
                 if (cardRoot != null && cardRoot.activeSelf)
                     cardRoot.SetActive(false);
-                if (shouldRevert)
-                {
-                    committed = true;
-                    coordinator?.RestoreConditionsSnapshot(initialWater, initialLight, initialObservationProgress);
-                }
                 return;
             }
 
@@ -258,10 +244,8 @@ namespace PlantGrowth.UI
             wasOpen = true;
             if (justOpened)
             {
-                committed = false;
-                initialWater = snapshot.Water;
-                initialLight = snapshot.Light;
-                initialObservationProgress = snapshot.ObservationProgress;
+                pendingWater = snapshot.Water;
+                pendingLight = snapshot.Light;
             }
 
             if (cardRoot != null && !cardRoot.activeSelf)
@@ -276,14 +260,14 @@ namespace PlantGrowth.UI
                 doneButton?.SetLabel(c.done);
             }
 
-            waterSlider?.SetValueWithoutNotify(snapshot.Water switch
+            waterSlider?.SetValueWithoutNotify(pendingWater switch
             {
                 WaterCondition.NoWater => 0,
                 WaterCondition.ExcessWater => 2,
                 _ => 1
             });
-            lightSlider?.SetValueWithoutNotify(snapshot.Light == LightCondition.NoLight ? 0 : 1);
-            RefreshLabels(snapshot.Water, snapshot.Light);
+            lightSlider?.SetValueWithoutNotify(pendingLight == LightCondition.NoLight ? 0 : 1);
+            RefreshLabels(pendingWater, pendingLight);
             AlignToFab();
 
             if (justOpened)
