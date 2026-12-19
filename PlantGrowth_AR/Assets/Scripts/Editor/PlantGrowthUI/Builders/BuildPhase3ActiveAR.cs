@@ -437,16 +437,24 @@ public static class BuildPhase3ActiveAR
         GameObject zRailObj = UIKitBuilder.CreateChild("VerticalRail", zFace, typeof(Image));
         var zrRect = zRailObj.GetComponent<RectTransform>();
         zrRect.anchorMin = zrRect.anchorMax = new Vector2(0.5f, 0.5f);
-        zrRect.sizeDelta = new Vector2(30f, ZoomSliderDrawerView.HalfTravel * 2f);
+        zrRect.sizeDelta = new Vector2(30f, ZoomSliderDrawerView.RailHeight);
         var zrImg = zRailObj.GetComponent<Image>();
-        zrImg.sprite = theme.pillSprite; zrImg.type = Image.Type.Sliced; zrImg.color = theme.sandstone; zrImg.raycastTarget = false;
+        zrImg.sprite = theme.pillSprite;
+        zrImg.type = Image.Type.Sliced;
+        zrImg.pixelsPerUnitMultiplier = 4.2f; // 63px pill border / 4.2 = 15uPx -> true semicircular ends on 30uPx bar
+        zrImg.color = theme.sandstone;
+        zrImg.raycastTarget = false;
 
         GameObject zFillObj = UIKitBuilder.CreateChild("Fill", zRailObj.transform, typeof(Image));
         var zfFillRect = zFillObj.GetComponent<RectTransform>();
         zfFillRect.anchorMin = Vector2.zero; zfFillRect.anchorMax = new Vector2(1f, 0.25f);
         zfFillRect.offsetMin = zfFillRect.offsetMax = Vector2.zero;
         var zfFillImg = zFillObj.GetComponent<Image>();
-        zfFillImg.sprite = theme.pillSprite; zfFillImg.type = Image.Type.Sliced; zfFillImg.color = theme.slateBlue; zfFillImg.raycastTarget = false;
+        zfFillImg.sprite = theme.pillSprite;
+        zfFillImg.type = Image.Type.Sliced;
+        zfFillImg.pixelsPerUnitMultiplier = 4.2f;
+        zfFillImg.color = theme.slateBlue;
+        zfFillImg.raycastTarget = false;
 
         GameObject zThumbObj = UIKitBuilder.CreateChild("ZoomStationaryThumb", zFace, typeof(Image));
         var zThumbRect = zThumbObj.GetComponent<RectTransform>();

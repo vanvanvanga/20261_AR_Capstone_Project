@@ -14,9 +14,10 @@ namespace PlantGrowth.UI
     [DisallowMultipleComponent]
     public sealed class ZoomSliderDrawerView : MonoBehaviour
     {
-        public const float TrackHeight = 530f;
-        public const float HalfTrack = TrackHeight * 0.5f;   // 265 uPx
-        public const float HalfTravel = 117f;                // Leaves 74 thumb radius + 74 label strip at both ends
+        public const float TrackHeight = 680f;
+        public const float HalfTrack = TrackHeight * 0.5f;   // 340 uPx
+        public const float HalfTravel = 186f;                // Leaves 74 thumb radius + 80 label strip at both ends
+        public const float RailHeight = (HalfTravel + 56f) * 2f; // 484 uPx (reaches near 3.0x/1.0x labels; ends stay hidden under 148uPx thumb at extremes)
         public const float FabRestOffsetY = 176f;            // ±48 cssPx -> ±176 uPx
         public const float FabClearanceFromEdge = 102f;      // 74 FAB half + 28 gap
 
