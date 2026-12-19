@@ -31,6 +31,7 @@ namespace PlantGrowth.UI
         private bool wasOpen;
         private WaterCondition initialWater;
         private LightCondition initialLight;
+        private float initialObservationProgress;
         private Coroutine popCoroutine;
 
         public RectTransform CardRect => cardRect;
@@ -151,8 +152,7 @@ namespace PlantGrowth.UI
         private void OnCancelClicked()
         {
             if (coordinator == null) return;
-            coordinator.SetWaterCondition(initialWater);
-            coordinator.SetLightCondition(initialLight);
+            coordinator.RestoreConditionsSnapshot(initialWater, initialLight, initialObservationProgress);
             coordinator.CloseSheet();
         }
 
@@ -249,6 +249,7 @@ namespace PlantGrowth.UI
             {
                 initialWater = snapshot.Water;
                 initialLight = snapshot.Light;
+                initialObservationProgress = snapshot.ObservationProgress;
             }
 
             if (cardRoot != null && !cardRoot.activeSelf)

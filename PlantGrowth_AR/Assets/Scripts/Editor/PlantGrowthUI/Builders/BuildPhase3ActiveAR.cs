@@ -1268,7 +1268,8 @@ public static class BuildPhase3ActiveAR
             string p6 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase3_zoom_drawer.png", theme.darkRoast);
             zoom.CloseDrawer(animate: false);
 
-            // Check 7: Conditions Popover + Cancel Revert
+            // Check 7: Conditions Popover + Cancel Revert (preserves playback progress)
+            float preOpenProgress = mockPlant.ObservationProgress;
             coord.OpenSheet(HudSheet.Conditions);
             cond.SetSlidersForTest(2, 0); // ExcessWater, NoLight
             if (mockPlant.Condition != WaterCondition.ExcessWater || mockPlant.Light != LightCondition.NoLight)
@@ -1278,6 +1279,8 @@ public static class BuildPhase3ActiveAR
             cond.CancelButton.onClick.Invoke();
             if (mockPlant.Condition != WaterCondition.AdequateWater || mockPlant.Light != LightCondition.AdequateLight)
                 throw new InvalidOperationException("[Phase3] Conditions Cancel must restore pre-open Water & Light snapshot.");
+            if (Mathf.Abs(mockPlant.ObservationProgress - preOpenProgress) > 0.01f)
+                throw new InvalidOperationException($"[Phase3] Conditions Cancel must preserve ObservationProgress ({preOpenProgress:0.00}), got {mockPlant.ObservationProgress:0.00}.");
 
             // Check 8: Hotspot Callout + Delayed 5/5 Celebration
             mockPlant.SetObservationProgress(1f);

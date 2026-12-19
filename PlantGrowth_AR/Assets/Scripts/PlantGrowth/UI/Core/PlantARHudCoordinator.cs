@@ -255,6 +255,17 @@ namespace PlantGrowth.UI
             BroadcastIfChanged();
         }
 
+        public void RestoreConditionsSnapshot(WaterCondition water, LightCondition light, float observationProgress)
+        {
+            if (!CanControl)
+                return;
+
+            activePlant.SetWaterCondition(water);
+            activePlant.SetLightCondition(light);
+            activePlant.SetObservationProgress(Mathf.Clamp01(observationProgress));
+            BroadcastIfChanged();
+        }
+
         public bool TrySaveCurrentResult(out ExperimentResult saved)
         {
             saved = null;
