@@ -64,7 +64,7 @@ public static class BuildPhase3ActiveAR
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-            GameObject hotspotPrefab = SaveModulePrefab(BuildHotspotLayer(safe, coord, viewport, pinPrefab, theme, scale), ScreensFolder + "/Screen_HotspotLayer.prefab");
+            GameObject hotspotPrefab = SaveModulePrefab(BuildHotspotLayer(safe, coord, viewport, dismiss, pinPrefab, theme, scale), ScreensFolder + "/Screen_HotspotLayer.prefab");
             GameObject activePrefab = SaveModulePrefab(BuildActiveARHud(safe, coord, dismiss, audio, theme, scale), ScreensFolder + "/Screen_ActiveARHud.prefab");
             GameObject partsPrefab = SaveModulePrefab(BuildPartsSheet(safe, coord, dismiss, audio, theme, scale), ScreensFolder + "/Screen_PartsSheet.prefab");
             GameObject condPrefab = SaveModulePrefab(BuildConditionsSheet(safe, coord, dismiss, theme, scale), ScreensFolder + "/Screen_ConditionsSheet.prefab");
@@ -210,20 +210,11 @@ public static class BuildPhase3ActiveAR
         var tagBg = tag.GetComponent<Image>();
         tagBg.sprite = theme.cardSprite;
         tagBg.type = Image.Type.Sliced;
-        tagBg.color = theme.ivory;
+        tagBg.color = theme.espresso;
         tagBg.raycastTarget = false;
 
-        GameObject tagBorder = UIKitBuilder.CreateChild("Border", tag.transform, typeof(Image), typeof(LayoutElement));
-        tagBorder.GetComponent<LayoutElement>().ignoreLayout = true;
-        UIKitBuilder.StretchFull(tagBorder.GetComponent<RectTransform>());
-        var tbImg = tagBorder.GetComponent<Image>();
-        tbImg.sprite = theme.cardOutlineSprite;
-        tbImg.type = Image.Type.Sliced;
-        tbImg.color = theme.espresso;
-        tbImg.raycastTarget = false;
-
         var tagHlg = tag.GetComponent<HorizontalLayoutGroup>();
-        tagHlg.padding = new RectOffset(20, 20, 8, 8);
+        tagHlg.padding = new RectOffset(24, 24, 10, 10);
         tagHlg.childAlignment = TextAnchor.MiddleCenter;
         tagHlg.childControlWidth = true;
         tagHlg.childControlHeight = true;
@@ -234,7 +225,7 @@ public static class BuildPhase3ActiveAR
         tagFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         tagFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        TMP_Text tagLabel = UIKitBuilder.CreateLabel("Label", tag.transform, theme.fontBold, theme.microSize, theme.espresso, TextAlignmentOptions.Center, "Part", false, scale, theme);
+        TMP_Text tagLabel = UIKitBuilder.CreateLabel("Label", tag.transform, theme.fontBold, theme.microSize, theme.ivory, TextAlignmentOptions.Center, "Part", false, scale, theme);
         tagLabel.gameObject.AddComponent<LayoutElement>();
         tag.SetActive(false);
 
@@ -243,8 +234,8 @@ public static class BuildPhase3ActiveAR
     }
 
     private static GameObject BuildHotspotLayer(
-        Transform safe, PlantARHudCoordinator coord, PlantARViewportController viewport,
-        GameObject pinPrefab, UITheme theme, UIScaleConfig scale)
+    Transform safe, PlantARHudCoordinator coord, PlantARViewportController viewport,
+    OutsideTapDismissController dismiss, GameObject pinPrefab, UITheme theme, UIScaleConfig scale)
     {
         GameObject host = UIKitBuilder.CreateChild("Screen_HotspotLayer", safe, typeof(RectTransform));
         UIKitBuilder.StretchFull(host.GetComponent<RectTransform>());
@@ -287,8 +278,8 @@ public static class BuildPhase3ActiveAR
         callout.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         var cVlg = cFace.gameObject.AddComponent<VerticalLayoutGroup>();
-        cVlg.padding = new RectOffset(32, 24, 24, 28);
-        cVlg.spacing = 12f;
+        cVlg.padding = new RectOffset(36, 36, 36, 36);
+        cVlg.spacing = 16f;
         cVlg.childControlWidth = true;
         cVlg.childControlHeight = true;
         cVlg.childForceExpandWidth = true;
@@ -297,15 +288,26 @@ public static class BuildPhase3ActiveAR
         HorizontalLayoutGroup cHdr = UIKitBuilder.CreateHRow("Header", cFace, 12f, TextAnchor.MiddleLeft);
         var cTitle = UIKitBuilder.CreateLabel("Title", cHdr.transform, theme.fontBold, theme.labelSize, theme.chestnut, TextAlignmentOptions.Left, "Plant Part", true, scale, theme);
         cTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-        UIButtonVisual closeVis = UIKitBuilder.CreateBorderlessIconButton("CloseBtn", cHdr.transform, theme, theme.iconClose, theme.umber, 96f, 44f);
+        GameObject closeSpacer = UIKitBuilder.CreateChild("CloseSpacer", cHdr.transform, typeof(RectTransform), typeof(LayoutElement));
+        var csLe = closeSpacer.GetComponent<LayoutElement>();
+        csLe.minWidth = csLe.preferredWidth = 64f;
+        csLe.minHeight = csLe.preferredHeight = 0f;
 
         var cBody = UIKitBuilder.CreateLabel("Body", cFace, theme.fontRegular, theme.captionSize, theme.umber, TextAlignmentOptions.TopLeft, "Part description", true, scale, theme);
         cBody.gameObject.AddComponent<LayoutElement>().minHeight = 64f;
 
+        // Place CloseBtn as an ignoreLayout overlay so its 96x96 touch target never inflates Header's top padding.
+        UIButtonVisual closeVis = UIKitBuilder.CreateBorderlessIconButton("CloseBtn", cFace, theme, theme.iconClose, theme.umber, 96f, 44f);
+        closeVis.GetComponent<LayoutElement>().ignoreLayout = true;
+        var closeRect = closeVis.GetComponent<RectTransform>();
+        closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, 1f);
+        closeRect.pivot = new Vector2(1f, 1f);
+        closeRect.anchoredPosition = new Vector2(-10f, -14f);
+
         callout.SetActive(false);
         visual.SetActive(false);
 
-        view.Wire(coord, viewport, visual, stageRect, pinInstances, callout, cRect, cGroup, cTitle, cBody, closeVis.Button);
+        view.Wire(coord, viewport, dismiss, visual, stageRect, pinInstances, callout, cRect, cGroup, cTitle, cBody, closeVis.Button);
         return host;
     }
 
@@ -1020,7 +1022,7 @@ public static class BuildPhase3ActiveAR
         BindField(toast.GetComponent<ToastOverlayView>(), "coordinator", coord);
 
         var hotspotView = hotspot.GetComponent<HotspotLayerView>();
-        hotspotView.BindRuntimeServices(coord, viewport);
+        hotspotView.BindRuntimeServices(coord, viewport, dismiss);
 
         var activeView = active.GetComponent<ActiveARHudView>();
         activeView.BindRuntimeCoordinator(coord);

@@ -326,7 +326,7 @@ RectTransform:
   - {fileID: 5498549557317677683}
   - {fileID: 7619941687526399180}
   - {fileID: 7664752316826535568}
-  - {fileID: 8387636794738620603}
+  - {fileID: 1649772704873377522}
   - {fileID: 427085191045808170}
   m_Father: {fileID: 7047804989790478506}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -573,7 +573,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d45fe02d08137245a8faa5f9c524d3e, type: 3}
---- !u!224 &8387636794738620603 stripped
+--- !u!224 &1649772704873377522 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3123964608808237922, guid: 9d45fe02d08137245a8faa5f9c524d3e, type: 3}
   m_PrefabInstance: {fileID: 4449458344938493328}
@@ -1148,6 +1148,10 @@ PrefabInstance:
       propertyPath: coordinator
       value: 
       objectReference: {fileID: 233300314774022929}
+    - target: {fileID: 5189068962016560396, guid: 1d2c84630b42d704db5c87530582721f, type: 3}
+      propertyPath: outsideDismiss
+      value: 
+      objectReference: {fileID: 2486727330354219318}
     - target: {fileID: 5189068962016560396, guid: 1d2c84630b42d704db5c87530582721f, type: 3}
       propertyPath: viewportController
       value: 

@@ -22,19 +22,20 @@
 - The connecting border between the connector and the modal is the dark brown (I'd want this to be the background color)
 - I want to add more padding to the container box of the popup modal
 
-## [PEDNING] In addition, in `phase3_parts_popover.png`:
+## [DONE] In addition, in `phase3_parts_popover.png`:
 
 - Similar problems as above, plus:
 - The radius, border thickness and gap spacing between the discovered parts and undiscovered parts seem ununiform
 - Make the notification-style indicator lie on the top right of the button, not the icon
 - I want to see a preview with description text of a part expanded
 
-## [PEDNING] In addition, in `phase3_hotspot_callout.png`:
+## [DONE] In addition, in `phase3_hotspot_callout.png`:
 
 - The "Cotyledons" name toast has a light hairline border around the container. I want this removed.
-- The above also has a light background; I want this dark, like the current border color, and make the text light to be readable.
+  - The above also has a light background; I want this dark, like the current border color, and make the text light to be readable.
 - The top and bottom padding of the part explanation popup aren't consistent in width.
+- Is the explanation popup dismissed when user taps outside of it? If not, then I want to implement this.
 
-## [PEDNING] In addition, in `phase3_hotspot_callout.png`:
+## [PEDNING] In addition, in `phase3_zoom_drawer.png`:
 
 - The zoom slider bar is too short and the ends are tapered, when they should be rounded.

@@ -38,6 +38,7 @@ namespace PlantGrowth.UI
 
         [SerializeField] private PlantARHudCoordinator coordinator;
         [SerializeField] private PlantARViewportController viewportController;
+        [SerializeField] private OutsideTapDismissController outsideDismiss;
         [SerializeField] private GameObject root;
         [SerializeField] private RectTransform pinsStageRect;
         [SerializeField] private UIHotspotPin[] pins = new UIHotspotPin[5];
@@ -62,20 +63,22 @@ namespace PlantGrowth.UI
         public Button CalloutCloseButton => calloutCloseButton;
 
         public void Wire(
-            PlantARHudCoordinator hudCoordinator,
-            PlantARViewportController viewport,
-            GameObject layerRoot,
-            RectTransform stageRect,
-            UIHotspotPin[] pinInstances,
-            GameObject card,
-            RectTransform cardRect,
-            CanvasGroup cardGroup,
-            TMP_Text titleLabel,
-            TMP_Text bodyLabel,
-            Button closeBtn)
+    PlantARHudCoordinator hudCoordinator,
+    PlantARViewportController viewport,
+    OutsideTapDismissController dismissController,
+    GameObject layerRoot,
+    RectTransform stageRect,
+    UIHotspotPin[] pinInstances,
+    GameObject card,
+    RectTransform cardRect,
+    CanvasGroup cardGroup,
+    TMP_Text titleLabel,
+    TMP_Text bodyLabel,
+    Button closeBtn)
         {
             coordinator = hudCoordinator;
             viewportController = viewport;
+            outsideDismiss = dismissController;
             root = layerRoot;
             pinsStageRect = stageRect;
             pins = pinInstances ?? Array.Empty<UIHotspotPin>();
@@ -87,10 +90,14 @@ namespace PlantGrowth.UI
             calloutCloseButton = closeBtn;
         }
 
-        public void BindRuntimeServices(PlantARHudCoordinator hudCoordinator, PlantARViewportController viewport)
+        public void BindRuntimeServices(
+            PlantARHudCoordinator hudCoordinator,
+            PlantARViewportController viewport,
+            OutsideTapDismissController dismissController = null)
         {
             coordinator = hudCoordinator;
             viewportController = viewport;
+            outsideDismiss = dismissController;
         }
 
         private void Awake()
@@ -108,6 +115,8 @@ namespace PlantGrowth.UI
             }
             if (viewportController != null)
                 viewportController.EmptyViewportTapped += CloseCallout;
+            if (outsideDismiss != null && calloutRect != null)
+                outsideDismiss.Register(calloutRect, () => calloutCard != null && calloutCard.activeSelf, OnOutsideTap);
             calloutCloseButton?.onClick.AddListener(CloseCallout);
 
             for (int i = 0; i < pins.Length; i++)
@@ -125,6 +134,9 @@ namespace PlantGrowth.UI
                 coordinator.StateChanged -= OnStateChanged;
             if (viewportController != null)
                 viewportController.EmptyViewportTapped -= CloseCallout;
+            if (outsideDismiss != null && calloutRect != null)
+                outsideDismiss.Unregister(calloutRect);
+
             calloutCloseButton?.onClick.RemoveListener(CloseCallout);
 
             for (int i = 0; i < pins.Length; i++)
@@ -162,8 +174,48 @@ namespace PlantGrowth.UI
             }
         }
 
+        private void OnOutsideTap()
+        {
+            if (calloutCard == null || !calloutCard.activeSelf)
+                return;
+
+            // Ignore taps directly on an active hotspot pin so switching pins (or tapping the selected pin) stays seamless.
+            if (UnityEngine.InputSystem.Pointer.current != null)
+            {
+                Vector2 pos = UnityEngine.InputSystem.Pointer.current.position.ReadValue();
+                Camera cam = ResolveEventCamera();
+                for (int i = 0; i < pins.Length; i++)
+                {
+                    UIHotspotPin pin = pins[i];
+                    if (pin == null || !pin.gameObject.activeInHierarchy) continue;
+                    if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)pin.transform, pos, cam))
+                        return;
+                }
+            }
+
+            CloseCallout();
+        }
+
+        private Camera ResolveEventCamera()
+        {
+            if (uiCamera != null)
+                return uiCamera;
+
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+                return null;
+            uiCamera = canvas.worldCamera;
+            return uiCamera;
+        }
+
         private void OnPinClicked(string partId)
         {
+            if (selectedPartId == partId && calloutCard != null && calloutCard.activeSelf)
+            {
+                CloseCallout();
+                return;
+            }
+
             if (coordinator == null || string.IsNullOrEmpty(partId))
                 return;
 
