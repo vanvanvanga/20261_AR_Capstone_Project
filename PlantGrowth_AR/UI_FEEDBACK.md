@@ -36,6 +36,18 @@
 - The top and bottom padding of the part explanation popup aren't consistent in width.
 - Is the explanation popup dismissed when user taps outside of it? If not, then I want to implement this.
 
-## [PEDNING] In addition, in `phase3_zoom_drawer.png`:
+## [DONE] In addition, in `phase3_zoom_drawer.png`:
 
 - The zoom slider bar is too short and the ends are tapered, when they should be rounded.
+
+## [DONE] Scroll when overflow
+
+- In the Help screen and the popup Parts modal, when text overflows (e.g. when accordion items are expanded), the overall container box isn't scrollable so the user can see all of the content. I want them to scroll then.
+
+## [PENDING] Environment conditions pop up modal Cancel behavior
+
+- Pressing Cancel should not reset the playback bar.
+
+## [PENDING] Narration box overflow
+
+- The day narration box should fit content, but allow for a description with a max height of 4 lines, then allow scrolling.

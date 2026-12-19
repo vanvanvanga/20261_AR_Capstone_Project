@@ -227,13 +227,16 @@ public static class UIKitBuilder
 
     public static ScrollRect CreateScrollArea(string name, Transform parent, float spacing, out RectTransform content)
     {
-        GameObject scrollObj = CreateChild(name, parent, typeof(Image), typeof(ScrollRect), typeof(RectMask2D), typeof(LayoutElement));
-        scrollObj.GetComponent<LayoutElement>().flexibleHeight = 1f;
+        GameObject scrollObj = CreateChild(name, parent, typeof(Image), typeof(ScrollRect), typeof(LayoutElement));
+        var le = scrollObj.GetComponent<LayoutElement>();
+        le.minHeight = 0f;
+        le.preferredHeight = 0f;
+        le.flexibleHeight = 1f;
         var hit = scrollObj.GetComponent<Image>();
         hit.color = Color.clear;
         hit.canvasRenderer.cullTransparentMesh = false;
 
-        GameObject viewport = CreateChild("Viewport", scrollObj.transform, typeof(RectTransform));
+        GameObject viewport = CreateChild("Viewport", scrollObj.transform, typeof(RectTransform), typeof(RectMask2D));
         var vpRect = viewport.GetComponent<RectTransform>();
         StretchFull(vpRect);
 
@@ -245,11 +248,43 @@ public static class UIKitBuilder
         content.sizeDelta = new Vector2(0f, 0f);
         content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
+        // Subtle auto-hiding vertical scrollbar (appears only when content overflows viewport)
+        GameObject sbObj = CreateChild("VerticalScrollbar", scrollObj.transform, typeof(RectTransform), typeof(Scrollbar));
+        var sbRect = sbObj.GetComponent<RectTransform>();
+        sbRect.anchorMin = new Vector2(1f, 0f);
+        sbRect.anchorMax = new Vector2(1f, 1f);
+        sbRect.pivot = new Vector2(1f, 0.5f);
+        sbRect.anchoredPosition = new Vector2(-2f, 0f);
+        sbRect.sizeDelta = new Vector2(10f, -16f);
+
+        GameObject slidingArea = CreateChild("SlidingArea", sbObj.transform, typeof(RectTransform));
+        StretchFull(slidingArea.GetComponent<RectTransform>());
+
+        GameObject handleObj = CreateChild("Handle", slidingArea.transform, typeof(Image));
+        var handleRect = handleObj.GetComponent<RectTransform>();
+        StretchFull(handleRect);
+        var handleImg = handleObj.GetComponent<Image>();
+        handleImg.color = new Color(0.72f, 0.65f, 0.57f, 0.80f); // Warm taupe handle
+
+        var sb = sbObj.GetComponent<Scrollbar>();
+        sb.direction = Scrollbar.Direction.BottomToTop;
+        sb.handleRect = handleRect;
+        sb.targetGraphic = handleImg;
+        sb.transition = Selectable.Transition.None;
+        sb.navigation = new Navigation { mode = Navigation.Mode.None };
+
         var sr = scrollObj.GetComponent<ScrollRect>();
         sr.horizontal = false;
         sr.vertical = true;
+        sr.movementType = ScrollRect.MovementType.Elastic;
+        sr.elasticity = 0.1f;
+        sr.inertia = true;
+        sr.decelerationRate = 0.135f;
+        sr.scrollSensitivity = 64f;
         sr.viewport = vpRect;
         sr.content = content;
+        sr.verticalScrollbar = sb;
+        sr.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
         return sr;
     }
 
@@ -602,3 +637,5 @@ public static class UIKitBuilder
         return size >= theme.captionSize - 1f ? UIScaleRole.Caption : UIScaleRole.Micro;
     }
 }
+
+// Stream DOPING DANCE by STEAKA

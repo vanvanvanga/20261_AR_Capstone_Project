@@ -82,6 +82,10 @@ namespace PlantGrowth.UI
 
         private void ApplyState(bool animate)
         {
+            // Activate body BEFORE measuring so UIScaledElement.OnEnable applies scaled font sizes first.
+            if (expanded && bodyGroup != null && !bodyGroup.gameObject.activeSelf)
+                bodyGroup.gameObject.SetActive(true);
+
             float targetH = expanded ? MeasureContentHeight() : 0f;
             if (chevronRect != null)
                 chevronRect.localRotation = Quaternion.Euler(0f, 0f, expanded ? 180f : 0f);
@@ -98,11 +102,26 @@ namespace PlantGrowth.UI
                     bodyGroup.alpha = expanded ? 1f : 0f;
                     bodyGroup.gameObject.SetActive(expanded);
                 }
+                RebuildEnclosingScrollContent();
                 return;
             }
 
             float fromH = bodyLayout != null ? bodyLayout.preferredHeight : 0f;
-            animCoroutine = UITransitionHelper.AnimatePreferredHeight(this, bodyLayout, bodyGroup, fromH, targetH, expanded, 0.24f);
+            animCoroutine = UITransitionHelper.AnimatePreferredHeight(
+                this, bodyLayout, bodyGroup, fromH, targetH, expanded, 0.24f, RebuildEnclosingScrollContent);
+        }
+
+        private void RebuildEnclosingScrollContent()
+        {
+            ScrollRect sr = GetComponentInParent<ScrollRect>();
+            if (sr != null && sr.content != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(sr.content);
+                return;
+            }
+
+            if (transform.parent is RectTransform parentRect)
+                LayoutRebuilder.MarkLayoutForRebuild(parentRect);
         }
 
         private float MeasureContentHeight()

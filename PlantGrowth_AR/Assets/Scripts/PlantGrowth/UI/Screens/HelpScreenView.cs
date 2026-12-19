@@ -129,6 +129,14 @@ namespace PlantGrowth.UI
 
                 step.accordion?.RefreshExpandedHeight();
             }
+
+            ScrollRect sr = root != null ? root.GetComponentInChildren<ScrollRect>(true) : null;
+            if (sr != null)
+            {
+                if (sr.scrollSensitivity < 32f) sr.scrollSensitivity = 64f;
+                if (sr.content != null) LayoutRebuilder.ForceRebuildLayoutImmediate(sr.content);
+                sr.verticalNormalizedPosition = 1f;
+            }
         }
     }
 }

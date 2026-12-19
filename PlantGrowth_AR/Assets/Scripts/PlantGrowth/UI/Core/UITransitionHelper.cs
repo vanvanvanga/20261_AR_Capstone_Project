@@ -188,7 +188,7 @@ namespace PlantGrowth.UI
         }
 
         public static Coroutine AnimatePreferredHeight(MonoBehaviour host, LayoutElement layout, CanvasGroup contentGroup,
-            float fromH, float toH, bool expanding, float duration = 0.24f)
+    float fromH, float toH, bool expanding, float duration = 0.24f, Action onTick = null)
         {
             if (layout == null)
                 return null;
@@ -201,10 +201,11 @@ namespace PlantGrowth.UI
                     contentGroup.alpha = expanding ? 1f : 0f;
                     contentGroup.gameObject.SetActive(expanding);
                 }
+                onTick?.Invoke();
                 return null;
             }
 
-            return host.StartCoroutine(PreferredHeightRoutine(layout, contentGroup, fromH, toH, expanding, Mathf.Max(0.01f, duration)));
+            return host.StartCoroutine(PreferredHeightRoutine(layout, contentGroup, fromH, toH, expanding, Mathf.Max(0.01f, duration), onTick));
         }
 
         public static Coroutine PulseScale(MonoBehaviour host, RectTransform rect, float minScale, float maxScale, float period)
@@ -533,7 +534,7 @@ namespace PlantGrowth.UI
         }
 
         private static IEnumerator PreferredHeightRoutine(LayoutElement layout, CanvasGroup contentGroup,
-            float fromH, float toH, bool expanding, float duration)
+    float fromH, float toH, bool expanding, float duration, Action onTick)
         {
             if (expanding && contentGroup != null)
                 contentGroup.gameObject.SetActive(true);
@@ -546,6 +547,7 @@ namespace PlantGrowth.UI
                 layout.preferredHeight = Mathf.Lerp(fromH, toH, t);
                 if (contentGroup != null)
                     contentGroup.alpha = expanding ? t : (1f - t);
+                onTick?.Invoke();
                 yield return null;
             }
 
@@ -556,6 +558,7 @@ namespace PlantGrowth.UI
                 if (!expanding)
                     contentGroup.gameObject.SetActive(false);
             }
+            onTick?.Invoke();
         }
 
         private static IEnumerator PulseRoutine(RectTransform rect, float minScale, float maxScale, float period)

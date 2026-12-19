@@ -148,7 +148,8 @@ namespace PlantGrowth.UI
             if (hostRect == null)
                 return;
 
-            LayoutRebuilder.ForceRebuildLayoutImmediate(cardRect);
+            if (cardRect.rect.height <= 1f)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(cardRect);
             Rect hr = hostRect.rect;
             if (hr.height <= 1f)
                 return;
@@ -212,6 +213,14 @@ namespace PlantGrowth.UI
 
             if (justOpened)
             {
+                ScrollRect sr = cardRoot != null ? cardRoot.GetComponentInChildren<ScrollRect>(true) : null;
+                if (sr != null)
+                {
+                    if (sr.scrollSensitivity < 32f) sr.scrollSensitivity = 64f;
+                    if (sr.content != null) LayoutRebuilder.ForceRebuildLayoutImmediate(sr.content);
+                    sr.verticalNormalizedPosition = 1f;
+                }
+
                 if (popCoroutine != null) StopCoroutine(popCoroutine);
                 if (Application.isPlaying && isActiveAndEnabled)
                     popCoroutine = UITransitionHelper.PopIn(this, cardRect, cardGroup, 0.92f, 0.20f);
