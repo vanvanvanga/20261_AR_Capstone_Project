@@ -439,15 +439,17 @@ public static class UIKitBuilder
     }
 
     public static RectTransform AttachBadgePill(
-        UIButtonVisual visual, UITheme theme, UIScaleConfig scale,
-        Color pillColor, Color inkColor, float offsetX = -10f, float offsetY = -10f)
+    UIButtonVisual visual, UITheme theme, UIScaleConfig scale,
+    Color pillColor, Color inkColor, float offsetX = -18f, float offsetY = -4f)
     {
         GameObject badge = CreateChild("BadgePill", visual.transform, typeof(Image), typeof(LayoutElement));
+        badge.transform.SetAsLastSibling();
         badge.GetComponent<LayoutElement>().ignoreLayout = true;
         var rect = badge.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = new Vector2(offsetX, offsetY);
-        rect.sizeDelta = new Vector2(58f, 52f);
+        rect.sizeDelta = new Vector2(62f, 56f);
 
         var bg = badge.GetComponent<Image>();
         bg.sprite = theme.pillSprite;
@@ -456,14 +458,17 @@ public static class UIKitBuilder
         bg.color = pillColor;
         bg.raycastTarget = false;
 
-        GameObject border = CreateChild("Border", badge.transform, typeof(Image));
-        StretchFull(border.GetComponent<RectTransform>());
-        var bImg = border.GetComponent<Image>();
-        bImg.sprite = theme.pillSprite;
-        bImg.type = Image.Type.Sliced;
-        bImg.pixelsPerUnitMultiplier = 2.4f;
-        bImg.color = Color.clear;
-        bImg.raycastTarget = false;
+        // Draw colored pill fill on top of Halo via child Fill, OR keep Halo behind by putting Halo as sibling:
+        // Move Halo behind BadgePill's own Graphic by making BadgePill transparent and putting Fill inside:
+        bg.color = Color.clear;
+        GameObject fill = CreateChild("PillFill", badge.transform, typeof(Image));
+        StretchFull(fill.GetComponent<RectTransform>());
+        var fillImg = fill.GetComponent<Image>();
+        fillImg.sprite = theme.pillSprite;
+        fillImg.type = Image.Type.Sliced;
+        fillImg.pixelsPerUnitMultiplier = 2.4f;
+        fillImg.color = pillColor;
+        fillImg.raycastTarget = false;
 
         TMP_Text countLabel = CreateLabel("Count", badge.transform, theme.fontBold, theme.microSize, inkColor, TextAlignmentOptions.Center, "0", false, scale, theme);
         StretchFull(countLabel.rectTransform, 4f, 0f, 4f, 0f);
@@ -481,7 +486,6 @@ public static class UIKitBuilder
 
         badge.SetActive(false);
 
-        // Re-wire UIButtonVisual while keeping all existing references intact.
         visual.Wire(
             visual.Button,
             visual.Background,
@@ -493,7 +497,6 @@ public static class UIKitBuilder
             visual.CanvasGroup);
         return rect;
     }
-
     public static UIAttentionRing AttachAttentionRing(UIButtonVisual visual, UITheme theme, Color ringColor)
     {
         GameObject ringObj = CreateChild("AttentionRing", visual.transform, typeof(Image), typeof(LayoutElement), typeof(UIAttentionRing));

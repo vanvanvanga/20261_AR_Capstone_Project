@@ -82,6 +82,8 @@ public static class UIValidationHarness
                     hud.RefreshFabColumnPosition();
                 foreach (ConditionsSheetView cs in canvas.GetComponentsInChildren<ConditionsSheetView>(true))
                     cs.AlignToFab();
+                foreach (PartsSheetView ps in canvas.GetComponentsInChildren<PartsSheetView>(true))
+                    ps.AlignToFab();
                 Canvas.ForceUpdateCanvases();
 
                 cam.Render();
@@ -160,6 +162,8 @@ public static class UIValidationHarness
                 hud.RefreshFabColumnPosition();
             foreach (ConditionsSheetView cs in canvas.GetComponentsInChildren<ConditionsSheetView>(true))
                 cs.AlignToFab();
+            foreach (PartsSheetView ps in canvas.GetComponentsInChildren<PartsSheetView>(true))
+                ps.AlignToFab();
             Canvas.ForceUpdateCanvases();
 
             cam.Render();

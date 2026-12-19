@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PlantGrowth.UI
 {
@@ -27,6 +28,7 @@ namespace PlantGrowth.UI
         [SerializeField] private OutsideTapDismissController outsideDismiss;
         [SerializeField] private RectTransform toggleFabRect;
         [SerializeField] private GameObject cardRoot;
+        [SerializeField] private RectTransform pointerTriangleRect;
         [SerializeField] private RectTransform cardRect;
         [SerializeField] private CanvasGroup cardGroup;
         [SerializeField] private TMP_Text headerTitleLabel;
@@ -117,6 +119,71 @@ namespace PlantGrowth.UI
             coordinator.CloseSheet();
         }
 
+        public void SetPointerTriangle(RectTransform pointer) => pointerTriangleRect = pointer;
+
+        public void SetPartExpandedForPreview(string partId, bool expanded)
+        {
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (rows[i] != null && rows[i].partId == partId && rows[i].accordion != null)
+                {
+                    rows[i].accordion.SetExpanded(expanded, playAudio: false, animate: false);
+                    break;
+                }
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (wasOpen && cardRoot != null && cardRoot.activeInHierarchy)
+                AlignToFab();
+        }
+
+        public void AlignToFab()
+        {
+            if (cardRoot == null || !cardRoot.activeInHierarchy || cardRect == null || toggleFabRect == null)
+                return;
+
+            var hostRect = transform as RectTransform;
+            if (hostRect == null)
+                return;
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(cardRect);
+            Rect hr = hostRect.rect;
+            if (hr.height <= 1f)
+                return;
+
+            var fabCorners = new Vector3[4];
+            toggleFabRect.GetWorldCorners(fabCorners);
+            Vector3 fabBottomLeft = hostRect.InverseTransformPoint(fabCorners[0]);
+            Vector3 fabTopLeft = hostRect.InverseTransformPoint(fabCorners[1]);
+            float fabLeftX = fabBottomLeft.x;
+            float fabCenterY = (fabBottomLeft.y + fabTopLeft.y) * 0.5f;
+
+            // Place modal's right edge 27 uPx left of PartsFab so the seamless diamond pointer tip meets the button.
+            const float pointerGap = 27f;
+            float rightOffset = (fabLeftX - pointerGap) - hr.xMax;
+
+            float cardH = cardRect.rect.height > 1f ? cardRect.rect.height : cardRect.sizeDelta.y;
+            float halfCardH = cardH * 0.5f;
+
+            float anchorBaseY = Mathf.Lerp(hr.yMin, hr.yMax, cardRect.anchorMin.y);
+            // Anchor modal slightly below PartsFab so the pointer sits cleanly near the top-right edge.
+            float desiredCenterY = fabCenterY - halfCardH * 0.45f;
+            float minCenterY = hr.yMin + 260f + halfCardH;
+            float maxCenterY = hr.yMax - 180f - halfCardH;
+            float clampedCenterY = Mathf.Clamp(desiredCenterY, minCenterY, Mathf.Max(minCenterY, maxCenterY));
+
+            cardRect.anchoredPosition = new Vector2(rightOffset, clampedCenterY - anchorBaseY);
+
+            if (pointerTriangleRect != null)
+            {
+                float cardBottomY = clampedCenterY - halfCardH;
+                float localYFromBottom = Mathf.Clamp(fabCenterY - cardBottomY, 72f, Mathf.Max(72f, cardH - 72f));
+                pointerTriangleRect.anchoredPosition = new Vector2(0f, localYFromBottom);
+            }
+        }
+
         private void OnStateChanged(PlantARHudSnapshot snapshot)
         {
             bool open = snapshot.ActiveSheet == HudSheet.Parts && !snapshot.ShowBlockingSystemScrim;
@@ -140,6 +207,8 @@ namespace PlantGrowth.UI
                 cardRoot.SetActive(true);
 
             BindRows(snapshot);
+
+            AlignToFab();
 
             if (justOpened)
             {

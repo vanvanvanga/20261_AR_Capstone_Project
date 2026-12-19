@@ -223,8 +223,14 @@ namespace PlantGrowth.UI
                 if (check != null)
                     check.gameObject.SetActive(showCheck);
 
-                if (badgeColor.HasValue && badgeRoot.TryGetComponent(out Image pill))
-                    pill.color = badgeColor.Value;
+                if (badgeColor.HasValue)
+                {
+                    Transform pillFill = badgeRoot.transform.Find("PillFill");
+                    if (pillFill != null && pillFill.TryGetComponent(out Image fillImg))
+                        fillImg.color = badgeColor.Value;
+                    else if (badgeRoot.TryGetComponent(out Image pill))
+                        pill.color = badgeColor.Value;
+                }
 
                 badgeRoot.SetActive(visible);
             }

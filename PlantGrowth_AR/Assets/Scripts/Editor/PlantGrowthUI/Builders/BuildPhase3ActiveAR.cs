@@ -397,7 +397,7 @@ public static class BuildPhase3ActiveAR
         var partsRect = partsFab.GetComponent<RectTransform>();
         partsRect.anchorMin = partsRect.anchorMax = partsRect.pivot = new Vector2(0.5f, 0.5f);
         partsRect.anchoredPosition = new Vector2(0f, ZoomSliderDrawerView.FabRestOffsetY);
-        UIKitBuilder.AttachBadgePill(partsFab, theme, scale, theme.moss, Color.white, -12f, -12f);
+        UIKitBuilder.AttachBadgePill(partsFab, theme, scale, theme.moss, Color.white, -18f, -4f);
         UIAttentionRing partsRing = UIKitBuilder.AttachAttentionRing(partsFab, theme, theme.chestnut);
 
         UIButtonVisual zoomFab = UIKitBuilder.CreateRoundedFab("ZoomFab", fabCol.transform, theme, scale, theme.slateBlueTint, theme.slateBlue, theme.slateBlueDark, theme.iconZoomPlus, 148f, theme.slateBlue);
@@ -705,10 +705,10 @@ public static class BuildPhase3ActiveAR
         caFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         UIButtonVisual galleryBtn = UIKitBuilder.CreateBorderlessIconButton("GalleryBtn", centerActions.transform, theme, theme.iconGallery, theme.honeyDark, 148f, 76f);
-        UIKitBuilder.AttachBadgePill(galleryBtn, theme, scale, theme.moss, Color.white, -12f, -12f);
+        UIKitBuilder.AttachBadgePill(galleryBtn, theme, scale, theme.moss, Color.white, -26f, -26f);
 
         UIButtonVisual saveShutter = UIKitBuilder.CreateRoundedFab("SaveShutterBtn", centerActions.transform, theme, scale, theme.chestnut, theme.walnut, Color.white, theme.iconCamera, shutterSize, theme.chestnut);
-        UIKitBuilder.AttachBadgePill(saveShutter, theme, scale, theme.moss, Color.white, -8f, -8f);
+        UIKitBuilder.AttachBadgePill(saveShutter, theme, scale, theme.moss, Color.white, -18f, -4f);
         UIAttentionRing saveRing = UIKitBuilder.AttachAttentionRing(saveShutter, theme, theme.chestnut);
 
         UIButtonVisual toggleHotspots = UIKitBuilder.CreateBorderlessIconButton("ToggleHotspotsBtn", centerActions.transform, theme, theme.iconHotspot, theme.slateBlue, 148f, 76f);
@@ -745,34 +745,39 @@ public static class BuildPhase3ActiveAR
     }
 
     private static GameObject BuildPartsSheet(
-        Transform safe, PlantARHudCoordinator coord, OutsideTapDismissController dismiss,
-        UIAudioPlayer audio, UITheme theme, UIScaleConfig scale)
+    Transform safe, PlantARHudCoordinator coord, OutsideTapDismissController dismiss,
+    UIAudioPlayer audio, UITheme theme, UIScaleConfig scale)
     {
         GameObject host = UIKitBuilder.CreateChild("Screen_PartsSheet", safe, typeof(RectTransform));
         UIKitBuilder.StretchFull(host.GetComponent<RectTransform>());
         var view = host.AddComponent<PartsSheetView>();
 
         // Right-anchored card ONLY — NO full-screen backdrop button (outside clicks pass through).
-        GameObject card = UIKitBuilder.CreateStickerCard("PartsModalCard", host.transform, theme, theme.ivory, theme.walnut, theme.chestnut, out RectTransform face, out _, 14f);
+        GameObject card = UIKitBuilder.CreateStickerCard("PartsModalCard", host.transform, theme, theme.ivory, theme.chestnut, theme.chestnut, out RectTransform face, out _, 14f);
         var cGroup = card.AddComponent<CanvasGroup>();
         var cRect = card.GetComponent<RectTransform>();
         cRect.anchorMin = cRect.anchorMax = new Vector2(1f, 0.52f);
         cRect.pivot = new Vector2(1f, 0.5f);
-        cRect.anchoredPosition = new Vector2(-206f, ZoomSliderDrawerView.FabRestOffsetY - 40f);
-        cRect.sizeDelta = new Vector2(824f, 760f);
+        cRect.anchoredPosition = new Vector2(-220f, 0f);
+        cRect.sizeDelta = new Vector2(860f, 840f);
 
-        UIKitBuilder.CreateRightPointerTriangle("PartsTriangleConnector", card.transform, theme, theme.ivory, theme.chestnut,
-            new Vector2(1f, 1f), new Vector2(-4f, -92f), 48f);
+        GameObject pointer = UIKitBuilder.CreateRightPointerTriangle("PartsTriangleConnector", card.transform, theme, theme.ivory, theme.chestnut,
+            new Vector2(1f, 0f), new Vector2(0f, 92f), 40f);
 
         var cVlg = face.gameObject.AddComponent<VerticalLayoutGroup>();
-        cVlg.padding = new RectOffset(28, 28, 24, 24);
-        cVlg.spacing = 16f;
+        cVlg.padding = new RectOffset(44, 44, 40, 44);
+        cVlg.spacing = 22f;
         cVlg.childControlWidth = true; cVlg.childControlHeight = true;
         cVlg.childForceExpandWidth = true; cVlg.childForceExpandHeight = false;
 
         TMP_Text hdrTitle = UIKitBuilder.CreateLabel("Title", face, theme.fontDisplay, theme.headingSize, theme.chestnut, TextAlignmentOptions.Left, "Parts (0/5)", false, scale, theme);
-        UIKitBuilder.CreateScrollArea("PartsScroll", face, 14f, out RectTransform content);
-        content.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(2, 2, 4, 8);
+        UIKitBuilder.CreateScrollArea("PartsScroll", face, 18f, out RectTransform content);
+        content.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(4, 4, 6, 10);
+
+        const float rowPpu = 1.5f;      // 44 / 1.5 = 29.3 uPx radius, 8 / 1.5 = 5.33 uPx border
+        const float rowRadius = 29f;
+        const float rowStroke = 5.5f;
+        const float rowMinHeight = 104f;
 
         var rows = new PartsSheetView.PartRowRefs[HotspotLayerView.PartIds.Length];
         for (int i = 0; i < HotspotLayerView.PartIds.Length; i++)
@@ -780,17 +785,21 @@ public static class BuildPhase3ActiveAR
             string partId = HotspotLayerView.PartIds[i];
             Color dotCol = HotspotLayerView.PartColors[i];
 
-            // Discovered accordion row
-            GameObject dCard = UIKitBuilder.CreateStickerCard($"PartDiscovered_{partId}", content, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform dFace, out _, 0f);
+            // Discovered accordion row (exact same radius, stroke, height & padding as undiscovered)
+            GameObject dCard = UIKitBuilder.CreateStickerCard($"PartDiscovered_{partId}", content, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform dFace, out Image dBorder, 0f);
+            dBorder.pixelsPerUnitMultiplier = rowPpu;
+            var dFill = dFace.Find("Fill")?.GetComponent<Image>();
+            if (dFill != null) dFill.pixelsPerUnitMultiplier = rowPpu;
+
             var acc = dCard.AddComponent<UIAccordionItem>();
             var dVlg = dFace.gameObject.AddComponent<VerticalLayoutGroup>();
-            dVlg.padding = new RectOffset(24, 24, 16, 16);
-            dVlg.spacing = 10f;
+            dVlg.padding = new RectOffset(28, 28, 18, 18);
+            dVlg.spacing = 12f;
             dVlg.childControlWidth = true; dVlg.childControlHeight = true;
             dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
 
             HorizontalLayoutGroup dHdr = UIKitBuilder.CreateHRow("Header", dFace, 16f, TextAnchor.MiddleLeft);
-            dHdr.gameObject.AddComponent<LayoutElement>().minHeight = 68f;
+            dHdr.gameObject.AddComponent<LayoutElement>().minHeight = rowMinHeight - 36f;
             var dhHit = dHdr.gameObject.AddComponent<Image>();
             dhHit.color = Color.clear; dhHit.canvasRenderer.cullTransparentMesh = false;
             var dhBtn = dHdr.gameObject.AddComponent<Button>();
@@ -805,23 +814,30 @@ public static class BuildPhase3ActiveAR
             var bLe = body.GetComponent<LayoutElement>();
             var bGrp = body.GetComponent<CanvasGroup>();
             var bVlg = body.GetComponent<VerticalLayoutGroup>();
-            bVlg.padding = new RectOffset(50, 0, 2, 4);
+            bVlg.padding = new RectOffset(50, 0, 2, 6);
             bVlg.childControlWidth = true; bVlg.childControlHeight = true;
             bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
             TMP_Text pBody = UIKitBuilder.CreateLabel("BodyText", body.transform, theme.fontRegular, theme.captionSize, theme.umber, TextAlignmentOptions.TopLeft, "Description", true, scale, theme);
-            acc.Wire(dhBtn, chev.rectTransform, bLe, bGrp, audio, startExpanded: false, widthFallback: 660f);
+            acc.Wire(dhBtn, chev.rectTransform, bLe, bGrp, audio, startExpanded: false, widthFallback: 640f);
 
-            // Undiscovered dashed placeholder row
+            // Undiscovered dashed placeholder row (matching radius, stroke, inset, height & padding)
             GameObject uCard = UIKitBuilder.CreateChild($"PartUndiscovered_{partId}", content, typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-            uCard.GetComponent<LayoutElement>().minHeight = 96f;
+            var uLe = uCard.GetComponent<LayoutElement>();
+            uLe.minHeight = uLe.preferredHeight = rowMinHeight;
             var uBg = uCard.GetComponent<Image>();
-            uBg.sprite = theme.cardSprite; uBg.type = Image.Type.Sliced; uBg.color = theme.ivory; uBg.raycastTarget = false;
+            uBg.sprite = theme.cardSprite;
+            uBg.type = Image.Type.Sliced;
+            uBg.pixelsPerUnitMultiplier = rowPpu;
+            uBg.color = theme.ivory;
+            uBg.raycastTarget = false;
+
             GameObject uDash = UIKitBuilder.CreateChild("DashedBorder", uCard.transform, typeof(UIDashedRoundedBorder), typeof(LayoutElement));
             uDash.GetComponent<LayoutElement>().ignoreLayout = true;
-            UIKitBuilder.StretchFull(uDash.GetComponent<RectTransform>());
-            uDash.GetComponent<UIDashedRoundedBorder>().Configure(theme.taupe, 44f, 6f, 22f, 14f);
+            UIKitBuilder.StretchFull(uDash.GetComponent<RectTransform>(), 1f, 1f, 1f, 1f);
+            uDash.GetComponent<UIDashedRoundedBorder>().Configure(theme.taupe, rowRadius, rowStroke, 20f, 12f);
+
             var uHlg = uCard.GetComponent<HorizontalLayoutGroup>();
-            uHlg.padding = new RectOffset(28, 28, 16, 16);
+            uHlg.padding = new RectOffset(28, 28, 18, 18);
             uHlg.childAlignment = TextAnchor.MiddleLeft;
             uHlg.childControlWidth = true; uHlg.childControlHeight = true;
             uHlg.childForceExpandWidth = true; uHlg.childForceExpandHeight = false;
@@ -843,6 +859,7 @@ public static class BuildPhase3ActiveAR
 
         card.SetActive(false);
         view.Wire(coord, dismiss, null, card, cRect, cGroup, hdrTitle, rows);
+        view.SetPointerTriangle(pointer.GetComponent<RectTransform>());
         return host;
     }
 
@@ -1226,7 +1243,10 @@ public static class BuildPhase3ActiveAR
             var partsTitle = parts.transform.Find("PartsModalCard/Face/Title")?.GetComponent<TMP_Text>();
             if (partsTitle == null || partsTitle.text != "Parts (2/5)")
                 throw new InvalidOperationException($"[Phase3] Parts title expected 'Parts (2/5)', got '{partsTitle?.text}'.");
+            parts.SetPartExpandedForPreview("SeedCoat", true);
             string p5 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase3_parts_popover.png", theme.darkRoast);
+            parts.SetPartExpandedForPreview("SeedCoat", false);
+            string p55 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase3_parts_popover_summarized.png", theme.darkRoast);
             coord.CloseSheet();
 
             // Check 6: Zoom Stationary-Thumb Drawer (1.8x)

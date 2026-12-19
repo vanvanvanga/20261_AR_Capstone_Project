@@ -12,7 +12,7 @@
 - I want to make the bottom tab bar taller, with screen names capitalized
 - I want to increase all current font sizes by 1.5x, and for the UI to scale accordingly, but this change should be adjustable in a script so I can try out different sizes
 
-## [PEDNING] In addition, in `phase3_conditions_popover.png`:
+## [DONE] In addition, in `phase3_conditions_popover.png`:
 
 - The ends of each slider bar seems tapered. I want the slider bar to be a straight horzontal bar.
 - The notches seem too oval; I want them to be rounded rectangles.
@@ -26,6 +26,7 @@
 
 - Similar problems as above, plus:
 - The radius, border thickness and gap spacing between the discovered parts and undiscovered parts seem ununiform
+- Make the notification-style indicator lie on the top right of the button, not the icon
 - I want to see a preview with description text of a part expanded
 
 ## [PEDNING] In addition, in `phase3_hotspot_callout.png`:
