@@ -395,6 +395,189 @@ public static class UIKitBuilder
         return visual;
     }
 
+    public static UIButtonVisual CreateBorderlessIconButton(
+    string name, Transform parent, UITheme theme, Sprite iconSprite, Color iconColor,
+    float hitSize = 118f, float iconSize = 68f)
+    {
+        float safeHit = Mathf.Max(theme.minTouchTarget, hitSize);
+        GameObject root = CreateChild(name, parent, typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(UIButtonVisual));
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(safeHit, safeHit);
+
+        var hitImg = root.GetComponent<Image>();
+        hitImg.color = Color.clear;
+        hitImg.canvasRenderer.cullTransparentMesh = false;
+
+        var le = root.GetComponent<LayoutElement>();
+        le.minWidth = le.preferredWidth = safeHit;
+        le.minHeight = le.preferredHeight = safeHit;
+        le.flexibleWidth = 0f;
+        le.flexibleHeight = 0f;
+
+        GameObject faceObj = CreateChild("Face", root.transform, typeof(RectTransform));
+        RectTransform faceRect = faceObj.GetComponent<RectTransform>();
+        StretchFull(faceRect);
+
+        GameObject iconObj = CreateChild("Icon", faceObj.transform, typeof(Image));
+        var iconRect = iconObj.GetComponent<RectTransform>();
+        iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+        var iconImg = iconObj.GetComponent<Image>();
+        iconImg.sprite = iconSprite;
+        iconImg.preserveAspect = true;
+        iconImg.color = iconColor;
+        iconImg.raycastTarget = false;
+
+        Button button = root.GetComponent<Button>();
+        ConfigureNoNavButton(button, hitImg);
+
+        var visual = root.GetComponent<UIButtonVisual>();
+        visual.Wire(button, null, null, iconImg, null, null, null, root.GetComponent<CanvasGroup>());
+        visual.ConfigureColors(Color.clear, iconColor, Color.clear, iconColor, Color.clear);
+        visual.ConfigureDisabledColors(Color.clear, theme.disabledInk);
+        visual.WireSticker(faceRect, null, UIButtonVisual.PressStyle.BorderlessTap, null);
+        return visual;
+    }
+
+    public static RectTransform AttachBadgePill(
+        UIButtonVisual visual, UITheme theme, UIScaleConfig scale,
+        Color pillColor, Color inkColor, float offsetX = -10f, float offsetY = -10f)
+    {
+        GameObject badge = CreateChild("BadgePill", visual.transform, typeof(Image), typeof(LayoutElement));
+        badge.GetComponent<LayoutElement>().ignoreLayout = true;
+        var rect = badge.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
+        rect.anchoredPosition = new Vector2(offsetX, offsetY);
+        rect.sizeDelta = new Vector2(58f, 52f);
+
+        var bg = badge.GetComponent<Image>();
+        bg.sprite = theme.pillSprite;
+        bg.type = Image.Type.Sliced;
+        bg.pixelsPerUnitMultiplier = 2.4f;
+        bg.color = pillColor;
+        bg.raycastTarget = false;
+
+        GameObject border = CreateChild("Border", badge.transform, typeof(Image));
+        StretchFull(border.GetComponent<RectTransform>());
+        var bImg = border.GetComponent<Image>();
+        bImg.sprite = theme.pillSprite;
+        bImg.type = Image.Type.Sliced;
+        bImg.pixelsPerUnitMultiplier = 2.4f;
+        bImg.color = Color.clear;
+        bImg.raycastTarget = false;
+
+        TMP_Text countLabel = CreateLabel("Count", badge.transform, theme.fontBold, theme.microSize, inkColor, TextAlignmentOptions.Center, "0", false, scale, theme);
+        StretchFull(countLabel.rectTransform, 4f, 0f, 4f, 0f);
+
+        GameObject checkObj = CreateChild("CheckGlyph", badge.transform, typeof(Image));
+        var checkRect = checkObj.GetComponent<RectTransform>();
+        checkRect.anchorMin = checkRect.anchorMax = new Vector2(0.5f, 0.5f);
+        checkRect.sizeDelta = new Vector2(30f, 30f);
+        var checkImg = checkObj.GetComponent<Image>();
+        checkImg.sprite = theme.iconCheck;
+        checkImg.preserveAspect = true;
+        checkImg.color = inkColor;
+        checkImg.raycastTarget = false;
+        checkObj.SetActive(false);
+
+        badge.SetActive(false);
+
+        // Re-wire UIButtonVisual while keeping all existing references intact.
+        visual.Wire(
+            visual.Button,
+            visual.Background,
+            visual.Border,
+            visual.Icon,
+            visual.Label,
+            badge,
+            countLabel,
+            visual.CanvasGroup);
+        return rect;
+    }
+
+    public static UIAttentionRing AttachAttentionRing(UIButtonVisual visual, UITheme theme, Color ringColor)
+    {
+        GameObject ringObj = CreateChild("AttentionRing", visual.transform, typeof(Image), typeof(LayoutElement), typeof(UIAttentionRing));
+        ringObj.transform.SetAsFirstSibling();
+        ringObj.GetComponent<LayoutElement>().ignoreLayout = true;
+
+        var ringRect = ringObj.GetComponent<RectTransform>();
+        StretchFull(ringRect);
+
+        var ringImg = ringObj.GetComponent<Image>();
+        ringImg.sprite = theme.cardOutlineSprite;
+        ringImg.type = Image.Type.Sliced;
+        Color initial = ringColor;
+        initial.a = 0f;
+        ringImg.color = initial;
+        ringImg.raycastTarget = false;
+
+        var attention = ringObj.GetComponent<UIAttentionRing>();
+        attention.Wire(ringRect, ringImg);
+        return attention;
+    }
+
+    public static GameObject CreateRightPointerTriangle(
+    string name, Transform parent, UITheme theme, Color fillColor, Color borderColor,
+    Vector2 anchor, Vector2 anchoredPos, float size = 40f)
+    {
+        // Surface_CardOutline_24 has an exact 8.0 uPx stroke from x = -9.5 to x = -1.5 inside the card's right edge (x = 0).
+        const float borderStroke = 8f;
+        const float outerEdgeX = -1.5f;
+        float fillShift = borderStroke * 1.41421356f; // 11.314 uPx horizontal shift => exact 8.0 uPx perpendicular border
+        float clipWidth = size + 16f;
+        float clipHeight = size * 1.8f;
+
+        GameObject holder = CreateChild(name, parent, typeof(RectTransform), typeof(LayoutElement));
+        holder.transform.SetAsLastSibling();
+        holder.GetComponent<LayoutElement>().ignoreLayout = true;
+        var hRect = holder.GetComponent<RectTransform>();
+        hRect.anchorMin = hRect.anchorMax = anchor;
+        hRect.pivot = new Vector2(0f, 0.5f);
+        hRect.anchoredPosition = anchoredPos;
+        hRect.sizeDelta = Vector2.zero;
+
+        // 1. Outer Chestnut diamond clipped strictly to x >= -2 so its left half never enters the card interior.
+        GameObject outerClip = CreateChild("OuterClip", holder.transform, typeof(RectTransform), typeof(RectMask2D));
+        var ocRect = outerClip.GetComponent<RectTransform>();
+        ocRect.anchorMin = ocRect.anchorMax = new Vector2(0f, 0.5f);
+        ocRect.pivot = new Vector2(0f, 0.5f);
+        ocRect.anchoredPosition = new Vector2(-2f, 0f);
+        ocRect.sizeDelta = new Vector2(clipWidth, clipHeight);
+
+        GameObject borderDiamond = CreateChild("BorderDiamond", outerClip.transform, typeof(Image));
+        var bdRect = borderDiamond.GetComponent<RectTransform>();
+        bdRect.anchorMin = bdRect.anchorMax = new Vector2(0f, 0.5f);
+        bdRect.pivot = new Vector2(0.5f, 0.5f);
+        bdRect.anchoredPosition = new Vector2(outerEdgeX - (-2f), 0f); // card-local x = -1.5
+        bdRect.sizeDelta = new Vector2(size, size);
+        bdRect.localRotation = Quaternion.Euler(0f, 0f, -45f);
+        var bdImg = borderDiamond.GetComponent<Image>();
+        bdImg.color = borderColor;
+        bdImg.raycastTarget = false;
+
+        // 2. Inner Ivory diamond shifted left by 8*sqrt(2) and clipped at x >= -11 (just inside inner border edge -9.5)
+        //    so it seamlessly carves the modal's vertical right border along exact 45-degree miter lines.
+        GameObject fillClip = CreateChild("FillClip", holder.transform, typeof(RectTransform), typeof(RectMask2D));
+        var fcRect = fillClip.GetComponent<RectTransform>();
+        fcRect.anchorMin = fcRect.anchorMax = new Vector2(0f, 0.5f);
+        fcRect.pivot = new Vector2(0f, 0.5f);
+        fcRect.anchoredPosition = new Vector2(-11f, 0f);
+        fcRect.sizeDelta = new Vector2(clipWidth + 12f, clipHeight);
+
+        GameObject fillDiamond = CreateChild("FillDiamond", fillClip.transform, typeof(Image));
+        var fdRect = fillDiamond.GetComponent<RectTransform>();
+        fdRect.anchorMin = fdRect.anchorMax = new Vector2(0f, 0.5f);
+        fdRect.pivot = new Vector2(0.5f, 0.5f);
+        fdRect.anchoredPosition = new Vector2((outerEdgeX - fillShift) - (-11f), 0f); // card-local x = -12.814
+        fdRect.sizeDelta = new Vector2(size, size);
+        fdRect.localRotation = Quaternion.Euler(0f, 0f, -45f);
+        var fdImg = fillDiamond.GetComponent<Image>();
+        fdImg.color = fillColor;
+        fdImg.raycastTarget = false;
+
+        return holder;
+    }
+
     public static UIScaledElement AttachScaled(GameObject go, UIScaleConfig config, UIScaleRole role, float mult = 1f)
     {
         if (go == null || config == null) return null;

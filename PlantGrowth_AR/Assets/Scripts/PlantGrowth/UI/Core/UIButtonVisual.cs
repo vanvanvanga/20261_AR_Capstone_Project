@@ -46,11 +46,12 @@ namespace PlantGrowth.UI
         [SerializeField] private Color selectedBg = Color.white;
         [SerializeField] private Color selectedFg = Color.black;
         [SerializeField] private bool useCustomDisabledPalette;
-        [SerializeField] private Color disabledBg = new(227, 214, 198, 255);
-        [SerializeField] private Color disabledFg = new(156, 139, 122, 255);
-
-        private Color? customBorderColor;
-        private Color? customLipColor;
+        [SerializeField] private Color disabledBg = new Color32(227, 214, 198, 255);
+        [SerializeField] private Color disabledFg = new Color32(156, 139, 122, 255);
+        [SerializeField] private bool hasCustomBorderColor;
+        [SerializeField] private Color customBorderColor = Color.clear;
+        [SerializeField] private bool hasCustomLipColor;
+        [SerializeField] private Color customLipColor = Color.clear;
         private bool isSelected;
         private InteractionState interactionState = InteractionState.Enabled;
         public InteractionState CurrentState => interactionState;
@@ -106,19 +107,28 @@ namespace PlantGrowth.UI
             faceRect = targetFace;
             lipImage = targetLip;
             pressStyle = style;
-            customLipColor = lipColor;
+            hasCustomLipColor = lipColor.HasValue;
+            if (lipColor.HasValue)
+                customLipColor = lipColor.Value;
             CaptureRestPose();
             ApplySelectionVisual();
         }
 
         public void ConfigureColors(Color normalBackground, Color normalForeground,
-            Color selectedBackground, Color selectedForeground, Color? borderColor = null)
+    Color selectedBackground, Color selectedForeground, Color? borderColor = null, Color? lipColor = null)
         {
             normalBg = normalBackground;
             normalFg = normalForeground;
             selectedBg = selectedBackground;
             selectedFg = selectedForeground;
-            customBorderColor = borderColor;
+            hasCustomBorderColor = borderColor.HasValue;
+            if (borderColor.HasValue)
+                customBorderColor = borderColor.Value;
+            if (lipColor.HasValue)
+            {
+                hasCustomLipColor = true;
+                customLipColor = lipColor.Value;
+            }
             ApplySelectionVisual();
         }
 
@@ -157,7 +167,10 @@ namespace PlantGrowth.UI
 
             if (canvasGroup != null)
             {
-                canvasGroup.alpha = fullVisual ? 1f : DisabledAlpha;
+                // Keep flat-sticker buttons opaque when using a custom disabled palette so Border
+                // never double-blends over Lip underneath.
+                bool useOpaqueDisabledPalette = useCustomDisabledPalette && lipImage != null;
+                canvasGroup.alpha = (fullVisual || useOpaqueDisabledPalette) ? 1f : DisabledAlpha;
                 canvasGroup.interactable = allowClick;
                 canvasGroup.blocksRaycasts = allowClick;
             }
@@ -334,12 +347,15 @@ namespace PlantGrowth.UI
                 label.color = fg;
             if (border != null)
             {
-                border.color = mutedDisabled
-                    ? disabledFg
-                    : (customBorderColor ?? (isSelected ? selectedFg : new Color(fg.r, fg.g, fg.b, 0.22f)));
+                bool explicitlyTransparent = hasCustomBorderColor && customBorderColor.a <= 0.001f;
+                border.color = explicitlyTransparent
+                    ? Color.clear
+                    : (mutedDisabled
+                        ? disabledFg
+                        : (hasCustomBorderColor ? customBorderColor : (isSelected ? selectedFg : new Color(fg.r, fg.g, fg.b, 0.22f))));
             }
-            if (lipImage != null && customLipColor.HasValue)
-                lipImage.color = mutedDisabled ? disabledFg : customLipColor.Value;
+            if (lipImage != null && hasCustomLipColor)
+                lipImage.color = mutedDisabled ? disabledFg : customLipColor;
         }
     }
 }

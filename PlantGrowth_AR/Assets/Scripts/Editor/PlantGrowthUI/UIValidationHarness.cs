@@ -75,9 +75,15 @@ public static class UIValidationHarness
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = cam;
                 canvas.planeDistance = 5f;
+                cam.targetTexture = rt;
                 Canvas.ForceUpdateCanvases();
 
-                cam.targetTexture = rt;
+                foreach (ActiveARHudView hud in canvas.GetComponentsInChildren<ActiveARHudView>(true))
+                    hud.RefreshFabColumnPosition();
+                foreach (ConditionsSheetView cs in canvas.GetComponentsInChildren<ConditionsSheetView>(true))
+                    cs.AlignToFab();
+                Canvas.ForceUpdateCanvases();
+
                 cam.Render();
             }
             else
@@ -147,9 +153,15 @@ public static class UIValidationHarness
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 5f;
+            cam.targetTexture = rt;
             Canvas.ForceUpdateCanvases();
 
-            cam.targetTexture = rt;
+            foreach (ActiveARHudView hud in canvas.GetComponentsInChildren<ActiveARHudView>(true))
+                hud.RefreshFabColumnPosition();
+            foreach (ConditionsSheetView cs in canvas.GetComponentsInChildren<ConditionsSheetView>(true))
+                cs.AlignToFab();
+            Canvas.ForceUpdateCanvases();
+
             cam.Render();
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);

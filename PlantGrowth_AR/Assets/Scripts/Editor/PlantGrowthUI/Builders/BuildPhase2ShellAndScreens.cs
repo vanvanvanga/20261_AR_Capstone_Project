@@ -182,27 +182,50 @@ public static class BuildPhase2ShellAndScreens
         hRect.anchorMin = hRect.anchorMax = hRect.pivot = new Vector2(1f, 1f);
         hRect.anchoredPosition = new Vector2(-36f, -36f);
 
-        // Bottom Idle Prompt Card (BottomTabBar is hidden on Scan)
+        // Bottom Idle Prompt Card (BottomTabBar is hidden on Scan; grows vertically to fit any font scale)
         GameObject idleCard = UIKitBuilder.CreateStickerCard("IdlePromptCard", visual.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform iFace, out _, 11f);
         var iRect = idleCard.GetComponent<RectTransform>();
         iRect.anchorMin = iRect.anchorMax = new Vector2(0.5f, 0f);
         iRect.pivot = new Vector2(0.5f, 0f);
         iRect.anchoredPosition = new Vector2(0f, 96f);
-        iRect.sizeDelta = new Vector2(960f, 132f);
-        var idleTmp = UIKitBuilder.CreateLabel("Label", iFace, theme.fontBold, theme.labelSize, theme.umber, TextAlignmentOptions.Center, "Point camera at mung bean marker card", true, scale, theme);
-        UIKitBuilder.StretchFull(idleTmp.rectTransform, 32f, 12f, 32f, 12f);
+        iRect.sizeDelta = new Vector2(1080f, 0f);
+        var iFit = idleCard.AddComponent<ContentSizeFitter>();
+        iFit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        iFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        // Sand Wash Detecting Pill (swaps with IdlePromptCard)
+        var iVlg = iFace.gameObject.AddComponent<VerticalLayoutGroup>();
+        iVlg.padding = new RectOffset(40, 40, 26, 26);
+        iVlg.childAlignment = TextAnchor.MiddleCenter;
+        iVlg.childControlWidth = true;
+        iVlg.childControlHeight = true;
+        iVlg.childForceExpandWidth = true;
+        iVlg.childForceExpandHeight = false;
+
+        var idleTmp = UIKitBuilder.CreateLabel("Label", iFace, theme.fontBold, theme.labelSize, theme.umber, TextAlignmentOptions.Center, "Point camera at mung bean marker card", true, scale, theme);
+
+        // Sand Wash Detecting Pill (swaps with IdlePromptCard; auto-grows width & height to fit scaled text)
         GameObject detPill = UIKitBuilder.CreateStickerCard("DetectingPill", visual.transform, theme, theme.sandWash, theme.chestnut, theme.chestnut, out RectTransform dFace, out _, 8f);
         var dRect = detPill.GetComponent<RectTransform>();
         dRect.anchorMin = dRect.anchorMax = new Vector2(0.5f, 0f);
         dRect.pivot = new Vector2(0.5f, 0f);
         dRect.anchoredPosition = new Vector2(0f, 96f);
-        dRect.sizeDelta = new Vector2(780f, 112f);
-        var dRow = UIKitBuilder.CreateHRow("Inner", dFace, 18f, TextAnchor.MiddleCenter, padding: new RectOffset(28, 28, 12, 12));
-        UIKitBuilder.StretchFull(dRow.GetComponent<RectTransform>());
-        Image dotImg = UIKitBuilder.CreateIconGlyph("PulseDot", dRow.transform, theme.circleSprite, theme.chestnut, 32f);
-        var detTmp = UIKitBuilder.CreateLabel("Label", dRow.transform, theme.fontBold, theme.labelSize, theme.walnut, TextAlignmentOptions.Center, "Detecting mung bean marker...", false, scale, theme);
+        dRect.sizeDelta = Vector2.zero;
+        var dFit = detPill.AddComponent<ContentSizeFitter>();
+        dFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        dFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var dRow = dFace.gameObject.AddComponent<HorizontalLayoutGroup>();
+        dRow.padding = new RectOffset(36, 40, 22, 22);
+        dRow.spacing = 18f;
+        dRow.childAlignment = TextAnchor.MiddleCenter;
+        dRow.childControlWidth = true;
+        dRow.childControlHeight = true;
+        dRow.childForceExpandWidth = false;
+        dRow.childForceExpandHeight = false;
+
+        Image dotImg = UIKitBuilder.CreateIconGlyph("PulseDot", dFace, theme.circleSprite, theme.chestnut, 32f);
+        var detTmp = UIKitBuilder.CreateLabel("Label", dFace, theme.fontBold, theme.labelSize, theme.walnut, TextAlignmentOptions.Center, "Detecting mung bean marker...", false, scale, theme);
+        detTmp.gameObject.AddComponent<LayoutElement>();
         detPill.SetActive(false);
 
         view.Wire(coord, visual, reticle.GetComponent<CanvasGroup>(), idleCard, idleTmp, detPill, dotImg.rectTransform, detTmp, helpBtn);
@@ -401,7 +424,7 @@ public static class BuildPhase2ShellAndScreens
         barRect.anchorMax = new Vector2(1f, 0f);
         barRect.pivot = new Vector2(0.5f, 0f);
         barRect.anchoredPosition = Vector2.zero;
-        barRect.sizeDelta = new Vector2(0f, 152f);
+        barRect.sizeDelta = new Vector2(0f, theme.tabBarHeightPx);
         UIKitBuilder.AttachScaled(bar, scale, UIScaleRole.TabBar);
         bar.GetComponent<Image>().color = theme.ivory;
 
@@ -416,8 +439,7 @@ public static class BuildPhase2ShellAndScreens
         topBorder.GetComponent<Image>().raycastTarget = false;
 
         var hlg = bar.GetComponent<HorizontalLayoutGroup>();
-        hlg.padding = new RectOffset(28, 28, 16, 16);
-        hlg.spacing = 22f;
+        hlg.padding = new RectOffset(28, 28, 20, 20); hlg.spacing = 22f;
         hlg.childControlWidth = true;
         hlg.childControlHeight = true;
         hlg.childForceExpandWidth = true;
@@ -455,12 +477,15 @@ public static class BuildPhase2ShellAndScreens
         UIKitBuilder.StretchFull(faceVlg.GetComponent<RectTransform>());
 
         HorizontalLayoutGroup icons = UIKitBuilder.CreateHRow("Icons", faceVlg.transform, 6f, TextAnchor.MiddleCenter);
-        Image iconImg = UIKitBuilder.CreateIconGlyph("Icon", icons.transform, iconSprite, theme.umber, 48f);
-        Image lockImg = UIKitBuilder.CreateIconGlyph("Lock", icons.transform, theme.iconLock, theme.mutedStone, 32f);
+        float iconPx = Mathf.Round(48f * Mathf.Clamp(scale.LayoutScaleFactor, 1f, 1.35f));
+        Image iconImg = UIKitBuilder.CreateIconGlyph("Icon", icons.transform, iconSprite, theme.umber, iconPx);
+        Image lockImg = UIKitBuilder.CreateIconGlyph("Lock", icons.transform, theme.iconLock, theme.mutedStone, Mathf.Round(32f * Mathf.Clamp(scale.LayoutScaleFactor, 1f, 1.35f)));
         lockObj = lockImg.gameObject;
         lockObj.SetActive(false);
 
-        TMP_Text tmp = UIKitBuilder.CreateLabel("Label", faceVlg.transform, theme.fontBold, theme.microSize, theme.umber, TextAlignmentOptions.Center, label, false, scale, theme);
+        TMP_Text tmp = UIKitBuilder.CreateLabel("Label", faceVlg.transform, theme.fontBold, theme.microSize, theme.umber, TextAlignmentOptions.Center, label.ToUpperInvariant(), false, scale, theme);
+        tmp.fontStyle = FontStyles.UpperCase;
+        tmp.characterSpacing = 5.3f;
 
         Button btn = root.GetComponent<Button>();
         UIKitBuilder.ConfigureNoNavButton(btn, bg);

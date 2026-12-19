@@ -17,10 +17,15 @@ namespace PlantGrowth.UI
         public const string DefaultResourcePath = "PlantUIScaleConfig";
         public const string DefaultJsonAssetPath = "Assets/Resources/PlantUIScaleConfig.json";
 
+        // Adjust this multiplier in code to test different font + UI scales (e.g. 1.0f, 1.25f, 1.5f, 1.75f).
+        // Set UseScriptFontScaleOverride = false when you want to drive scale from the Inspector / JSON instead.
+        public const bool UseScriptFontScaleOverride = true;
+        public const float ScriptFontScaleOverride = 1.5f;
+
         [Header("Root Base Font Size & Scale Controls (1280×2772 Baseline)")]
         [Range(28f, 64f)] public float baseFontSize = 44f;
         public float referenceBaseFontSize = 44f;
-        [Range(0.5f, 1.75f)] public float globalScaleMultiplier = 1f;
+        [Range(0.5f, 2.5f)] public float globalScaleMultiplier = 1.5f;
         public bool scaleLayoutWithFont = true;
         public float minTouchTargetPx = 96f;
 
@@ -45,13 +50,12 @@ namespace PlantGrowth.UI
         public float iconHeroEm = 3.10f;
         public float buttonHeightEm = 2.36f;
         public float fabSizeEm = 2.36f;
-        public float tabBarHeightEm = 3.10f;
+        public float tabBarHeightEm = 3.60f; // Taller tab bar (158 uPx @ 1.0x, 238 uPx @ 1.5x)
 
         public event Action Changed;
 
         public float EffectiveBaseFontSize => Mathf.Clamp(baseFontSize, 24f, 80f);
-        public float EffectiveGlobalMultiplier => Mathf.Clamp(globalScaleMultiplier, 0.5f, 2f);
-        public float FontScaleFactor => (EffectiveBaseFontSize / Mathf.Max(1f, referenceBaseFontSize)) * EffectiveGlobalMultiplier;
+        public float EffectiveGlobalMultiplier => Mathf.Clamp(UseScriptFontScaleOverride ? ScriptFontScaleOverride : globalScaleMultiplier, 0.5f, 2.5f); public float FontScaleFactor => (EffectiveBaseFontSize / Mathf.Max(1f, referenceBaseFontSize)) * EffectiveGlobalMultiplier;
         public float LayoutScaleFactor => scaleLayoutWithFont ? FontScaleFactor : EffectiveGlobalMultiplier;
         public float EffectiveMinTouchTarget => Mathf.Max(96f, minTouchTargetPx);
 
@@ -70,7 +74,7 @@ namespace PlantGrowth.UI
         {
             baseFontSize = Mathf.Clamp(baseFontSize, 24f, 80f);
             referenceBaseFontSize = Mathf.Max(1f, referenceBaseFontSize);
-            globalScaleMultiplier = Mathf.Clamp(globalScaleMultiplier, 0.5f, 2f);
+            globalScaleMultiplier = Mathf.Clamp(globalScaleMultiplier, 0.5f, 2.5f);
             minTouchTargetPx = Mathf.Max(96f, minTouchTargetPx);
             Changed?.Invoke();
         }

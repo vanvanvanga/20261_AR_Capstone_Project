@@ -88,7 +88,7 @@ namespace PlantGrowth.UI
             Color activeBorder = theme != null ? (Color)theme.chestnut : new Color32(143, 79, 32, 255);
             Color inactiveBg = Color.clear;
             Color inactiveFg = theme != null ? (Color)theme.umber : new Color32(112, 90, 71, 255);
-            Color lockedBg = new Color32(243, 236, 226, 255);
+            Color lockedBg = Color.clear;
             Color lockedFg = theme != null ? (Color)theme.mutedStone : new Color32(156, 139, 122, 255);
 
             ConfigureTab(arLabTab, tabs.arLab, snapshot.ActiveTab == AppTab.ARLab, activeBg, activeFg, activeBorder, inactiveBg, inactiveFg);
@@ -100,7 +100,7 @@ namespace PlantGrowth.UI
 
             if (quizTab != null)
             {
-                quizTab.SetLabel(tabs.quiz);
+                quizTab.SetLabel((tabs.quiz ?? string.Empty).ToUpperInvariant());
                 if (!quizUnlocked && snapshot.ActiveTab != AppTab.Quiz)
                 {
                     quizTab.ConfigureColors(lockedBg, lockedFg, activeBg, activeFg, Color.clear);
@@ -124,7 +124,7 @@ namespace PlantGrowth.UI
             Color inactiveBg, Color inactiveFg)
         {
             if (tab == null) return;
-            tab.SetLabel(label);
+            tab.SetLabel((label ?? string.Empty).ToUpperInvariant());
             tab.ConfigureColors(inactiveBg, inactiveFg, activeBg, activeFg, selected ? activeBorder : Color.clear);
             tab.SetSelected(selected);
             tab.SetState(UIButtonVisual.InteractionState.Enabled);
