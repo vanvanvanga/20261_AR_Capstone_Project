@@ -45,7 +45,7 @@ namespace PlantGrowth.UI
         }
 
         private void OnDisable() => Unsubscribe();
-
+        private void OnDestroy() => Unsubscribe();
         private void OnValidate()
         {
             customMultiplier = Mathf.Max(0.1f, customMultiplier);
@@ -75,6 +75,12 @@ namespace PlantGrowth.UI
 
         public void ApplyScale()
         {
+            if (this == null)
+            {
+                Unsubscribe();
+                return;
+            }
+
             if (scaleConfig == null)
                 return;
 

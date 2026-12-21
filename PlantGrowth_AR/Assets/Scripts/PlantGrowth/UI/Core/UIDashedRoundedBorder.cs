@@ -21,11 +21,13 @@ namespace PlantGrowth.UI
         private readonly List<float> cumLen = new(64);
         private readonly List<Vector2> dashPts = new(16);
 
+#if UNITY_EDITOR
         protected override void Reset()
         {
             base.Reset();
             raycastTarget = false;
         }
+#endif
 
         public void Configure(Color borderColor, float radiusPx = 44f, float thicknessPx = 8f, float dashPx = 22f, float gapPx = 16f)
         {

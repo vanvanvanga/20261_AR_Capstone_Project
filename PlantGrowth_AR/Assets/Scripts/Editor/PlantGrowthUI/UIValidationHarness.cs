@@ -187,6 +187,245 @@ public static class UIValidationHarness
         return outPath;
     }
 
+    // =========================================================================
+    // PHASE 7 — MULTI-RESOLUTION, SAFE-AREA CUTOUT & TOUCH-TARGET EXTENSIONS
+    // =========================================================================
+
+    public readonly struct ScreenProfile
+    {
+        public readonly string Name;
+        public readonly int Width;
+        public readonly int Height;
+        public readonly float TopInsetPx;
+        public readonly float BottomInsetPx;
+        public readonly float LeftInsetPx;
+        public readonly float RightInsetPx;
+
+        public ScreenProfile(string name, int width, int height, float topPx, float bottomPx, float leftPx = 0f, float rightPx = 0f)
+        {
+            Name = name;
+            Width = width;
+            Height = height;
+            TopInsetPx = topPx;
+            BottomInsetPx = bottomPx;
+            LeftInsetPx = leftPx;
+            RightInsetPx = rightPx;
+        }
+
+        public override string ToString() => $"{Name} ({Width}x{Height}, T:{TopInsetPx} B:{BottomInsetPx} L:{LeftInsetPx} R:{RightInsetPx})";
+    }
+
+    public static readonly ScreenProfile[] DefaultProfiles =
+    {
+        new("1280x2772_Full",      1280, 2772,   0f,   0f, 0f, 0f),
+        new("1280x2772_Notch3Btn", 1280, 2772, 126f, 148f, 0f, 0f),
+        new("1080x2340_Notch",     1080, 2340, 108f,  84f, 0f, 0f),
+        new("720x1280_Compact",     720, 1280,  48f,  72f, 0f, 0f)
+    };
+
+    /// <summary>
+    /// Overrides the temporary instance's SafeArea child to match a simulated device cutout/nav profile.
+    /// Disables UnityEngine.UI.SafeArea on the instance so [ExecuteAlways] won't revert anchors to Editor Screen.safeArea.
+    /// </summary>
+    public static void ApplySafeAreaProfile(GameObject canvasRoot, ScreenProfile profile)
+    {
+        if (canvasRoot == null) return;
+        Transform safeTf = canvasRoot.transform.Find("SafeArea");
+        if (safeTf is not RectTransform safeRt) return;
+
+        var safeComp = safeTf.GetComponent<SafeArea>();
+        if (safeComp != null)
+            safeComp.enabled = false;
+
+        float w = Mathf.Max(1f, profile.Width);
+        float h = Mathf.Max(1f, profile.Height);
+        safeRt.anchorMin = new Vector2(profile.LeftInsetPx / w, profile.BottomInsetPx / h);
+        safeRt.anchorMax = new Vector2(1f - profile.RightInsetPx / w, 1f - profile.TopInsetPx / h);
+        safeRt.offsetMin = Vector2.zero;
+        safeRt.offsetMax = Vector2.zero;
+    }
+
+    /// <summary>
+    /// Runs an entire batch of layout, raycast, scrim-block, and capture checks inside ONE reusable
+    /// offscreen ScreenSpaceCamera canvas sized precisely to the given ScreenProfile.
+    /// </summary>
+    public static void RunInOffscreenCanvas(Canvas canvas, ScreenProfile profile, Action<Camera> body)
+    {
+        RenderMode prevMode = canvas.renderMode;
+        Camera prevCam = canvas.worldCamera;
+        float prevPlaneDist = canvas.planeDistance;
+
+        var camObj = new GameObject("__QaOffscreenCam", typeof(Camera));
+        var cam = camObj.GetComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Color.clear;
+        cam.orthographic = true;
+        cam.nearClipPlane = 0.1f;
+        cam.farClipPlane = 100f;
+        camObj.transform.position = new Vector3(0f, 0f, -10f);
+
+        var rt = new RenderTexture(profile.Width, profile.Height, 24, RenderTextureFormat.ARGB32);
+
+        try
+        {
+            ApplySafeAreaProfile(canvas.gameObject, profile);
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = 5f;
+            cam.targetTexture = rt;
+
+            RefreshDynamicHudPositions(canvas);
+            cam.Render();
+
+            body?.Invoke(cam);
+        }
+        finally
+        {
+            if (cam != null) cam.targetTexture = null;
+            canvas.renderMode = prevMode;
+            canvas.worldCamera = prevCam;
+            canvas.planeDistance = prevPlaneDist;
+            Object.DestroyImmediate(rt);
+            Object.DestroyImmediate(camObj);
+        }
+    }
+
+    public static void RefreshDynamicHudPositions(Canvas canvas)
+    {
+        Canvas.ForceUpdateCanvases();
+        foreach (ActiveARHudView hud in canvas.GetComponentsInChildren<ActiveARHudView>(true))
+            hud.RefreshFabColumnPosition();
+        foreach (ConditionsSheetView cs in canvas.GetComponentsInChildren<ConditionsSheetView>(true))
+            cs.AlignToFab();
+        foreach (PartsSheetView ps in canvas.GetComponentsInChildren<PartsSheetView>(true))
+            ps.AlignToFab();
+        Canvas.ForceUpdateCanvases();
+    }
+
+    public static void AssertButtonsRaycastableInActiveCanvas(Canvas canvas, Camera offscreenCam, params Button[] buttons)
+    {
+        GraphicRaycaster raycaster = canvas.GetComponent<GraphicRaycaster>()
+            ?? throw new InvalidOperationException("Canvas missing GraphicRaycaster.");
+        EventSystem es = EventSystem.current ?? Object.FindAnyObjectByType<EventSystem>()
+            ?? throw new InvalidOperationException("No EventSystem found for raycast audit.");
+
+        RefreshDynamicHudPositions(canvas);
+        offscreenCam.Render();
+
+        var corners = new Vector3[4];
+        var hits = new List<RaycastResult>();
+        var pointerData = new PointerEventData(es);
+
+        foreach (Button btn in buttons)
+        {
+            if (btn == null || !btn.gameObject.activeInHierarchy || !btn.interactable) continue;
+            ((RectTransform)btn.transform).GetWorldCorners(corners);
+            Vector2 centerWorld = (corners[0] + corners[2]) * 0.5f;
+            pointerData.position = RectTransformUtility.WorldToScreenPoint(offscreenCam, centerWorld);
+
+            hits.Clear();
+            raycaster.Raycast(pointerData, hits);
+            if (hits.Count == 0)
+                throw new InvalidOperationException($"[Raycast] No raycast hit on '{btn.name}'.");
+
+            GameObject topHit = hits[0].gameObject;
+            if (!topHit.transform.IsChildOf(btn.transform))
+                throw new InvalidOperationException($"[Raycast] '{btn.name}' blocked by '{topHit.name}'.");
+        }
+    }
+
+    public static void AssertButtonBlockedInActiveCanvas(
+        Canvas canvas,
+        Camera offscreenCam,
+        Button underlyingButton,
+        GameObject expectedBlockerRoot)
+    {
+        if (underlyingButton == null || expectedBlockerRoot == null) return;
+
+        GraphicRaycaster raycaster = canvas.GetComponent<GraphicRaycaster>()
+            ?? throw new InvalidOperationException("Canvas missing GraphicRaycaster.");
+        EventSystem es = EventSystem.current ?? Object.FindAnyObjectByType<EventSystem>()
+            ?? throw new InvalidOperationException("No EventSystem found for scrim block audit.");
+
+        RefreshDynamicHudPositions(canvas);
+        offscreenCam.Render();
+
+        var corners = new Vector3[4];
+        ((RectTransform)underlyingButton.transform).GetWorldCorners(corners);
+        Vector2 centerWorld = (corners[0] + corners[2]) * 0.5f;
+        var pointerData = new PointerEventData(es)
+        {
+            position = RectTransformUtility.WorldToScreenPoint(offscreenCam, centerWorld)
+        };
+
+        var hits = new List<RaycastResult>();
+        raycaster.Raycast(pointerData, hits);
+        if (hits.Count == 0 || !hits[0].gameObject.transform.IsChildOf(expectedBlockerRoot.transform))
+        {
+            string hitName = hits.Count > 0 ? hits[0].gameObject.name : "<none>";
+            throw new InvalidOperationException(
+                $"[Scrim] Expected '{expectedBlockerRoot.name}' to block '{underlyingButton.name}', but hit '{hitName}'.");
+        }
+    }
+
+    public static string CaptureActiveCanvasToPng(
+        Canvas canvas,
+        Camera offscreenCam,
+        string subFolder,
+        string fileName,
+        Color clearColor,
+        int width,
+        int height)
+    {
+        string folder = string.IsNullOrEmpty(subFolder) ? CaptureFolder : Path.Combine(CaptureFolder, subFolder);
+        Directory.CreateDirectory(folder);
+        string outPath = Path.Combine(folder, fileName);
+
+        RenderTexture rt = offscreenCam.targetTexture;
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        try
+        {
+            offscreenCam.backgroundColor = clearColor;
+            RefreshDynamicHudPositions(canvas);
+            offscreenCam.Render();
+
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+            tex.Apply();
+            File.WriteAllBytes(outPath, tex.EncodeToPNG());
+        }
+        finally
+        {
+            RenderTexture.active = null;
+            Object.DestroyImmediate(tex);
+        }
+
+        return outPath;
+    }
+
+    /// <summary>Checks that active interactive buttons meet the >= 96 uPx accessibility floor in canvas units.</summary>
+    public static List<string> AuditMinTouchTargets(Canvas canvas, float minPx = 96f, params Button[] buttons)
+    {
+        var warnings = new List<string>();
+        Canvas.ForceUpdateCanvases();
+
+        foreach (Button btn in buttons)
+        {
+            if (btn == null || !btn.gameObject.activeInHierarchy) continue;
+            var rt = btn.transform as RectTransform;
+            if (rt == null) continue;
+
+            float w = rt.rect.width;
+            float h = rt.rect.height;
+            float minDim = Mathf.Min(w, h);
+            if (minDim < minPx - 0.5f)
+            {
+                warnings.Add($"'{btn.name}' size {w:0.#}x{h:0.#} uPx (< {minPx:0} uPx floor)");
+            }
+        }
+        return warnings;
+    }
+
     [MenuItem("PlantGrowth/UI/Phase 1 - Run Sandbox Gate")]
     public static void RunPhase1SandboxGate()
     {

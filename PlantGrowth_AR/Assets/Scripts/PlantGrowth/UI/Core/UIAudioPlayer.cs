@@ -420,7 +420,10 @@ namespace PlantGrowth.UI
         {
             if (clip != null)
             {
-                Destroy(clip);
+                if (Application.isPlaying)
+                    Destroy(clip);
+                else
+                    DestroyImmediate(clip);
                 clip = null;
             }
         }
