@@ -245,6 +245,7 @@ public static class BuildPhase4GalleryCompare
         TMP_Text emptyTitle = UIKitBuilder.CreateLabel("EmptyTitle", emptyCard.transform, theme.fontDisplay, theme.headingSize, theme.espresso, TextAlignmentOptions.Center, "No Conditions Collected Yet", true, scale, theme);
         TMP_Text emptyBody = UIKitBuilder.CreateLabel("EmptyBody", emptyCard.transform, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, "Finish growing a mung bean in AR and tap the camera Save button to collect your first condition.", true, scale, theme);
         UIButtonVisual emptyCta = UIKitBuilder.CreateStickerButton("BackToArBtn", emptyCard.transform, theme, scale, theme.chestnut, theme.walnut, Color.white, "Back to AR Lab", null, 360f, 148f, theme.chestnut);
+        emptyCta.Label.fontStyle = FontStyles.UpperCase;
 
         // 2b. Filled Content (Hint/Compare Row + 3×2 Grid)
         VerticalLayoutGroup filledCol = UIKitBuilder.CreateVCol("FilledContent", content, 36f);

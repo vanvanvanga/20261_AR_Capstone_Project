@@ -66,6 +66,7 @@ namespace PlantGrowth.UI
         public Guid CompareIdA => compareIdA;
         public Guid CompareIdB => compareIdB;
         public bool HasConfirmDialogListener => ConfirmRequested != null;
+        public bool HasCelebrationListener => CelebrationRequested != null;
         public bool GalleryDeleteMode => galleryDeleteMode;
         public event Action<PlantARHudSnapshot> StateChanged;
         public event Action<string> ToastRequested;

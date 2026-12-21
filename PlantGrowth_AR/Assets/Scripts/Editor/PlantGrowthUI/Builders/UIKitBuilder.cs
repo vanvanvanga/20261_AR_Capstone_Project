@@ -666,6 +666,68 @@ public static class UIKitBuilder
         return rule;
     }
 
+    /// <summary>
+    /// Creates a rounded horizontal fill bar clipped by a UI Mask (so low percentages never pinch)
+    /// with an optional inner top highlight stripe (e.g., Caramel #D99B66 on the Quiz Chestnut bar).
+    /// </summary>
+    public static UIMaskedFillBar CreateMaskedFillBar(
+    string name, Transform parent, UITheme theme, float heightPx,
+    Color trackColor, Color fillColor, Color? highlightColor = null, float highlightHeightPx = 14f)
+    {
+        GameObject trackObj = CreateChild(name, parent, typeof(Image), typeof(Mask), typeof(LayoutElement), typeof(UIMaskedFillBar));
+        var le = trackObj.GetComponent<LayoutElement>();
+        le.minHeight = le.preferredHeight = heightPx;
+        le.flexibleWidth = 1f;
+
+        // Surface_Pill is a 128×128 circle (63px border), so PPU = 128 / heightPx gives an exact 50% capsule radius.
+        float pillPpu = 128f / Mathf.Max(12f, heightPx);
+
+        var trackImg = trackObj.GetComponent<Image>();
+        trackImg.sprite = theme.pillSprite;
+        trackImg.type = Image.Type.Sliced;
+        trackImg.pixelsPerUnitMultiplier = pillPpu;
+        trackImg.color = trackColor;
+        trackImg.raycastTarget = false;
+
+        var mask = trackObj.GetComponent<Mask>();
+        mask.showMaskGraphic = true;
+
+        GameObject fillObj = CreateChild("Fill", trackObj.transform, typeof(Image));
+        var fillRect = fillObj.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = new Vector2(0.5f, 1f);
+        fillRect.offsetMin = Vector2.zero;
+        fillRect.offsetMax = Vector2.zero;
+
+        var fillImg = fillObj.GetComponent<Image>();
+        fillImg.sprite = theme.pillSprite;
+        fillImg.type = Image.Type.Sliced;
+        fillImg.pixelsPerUnitMultiplier = pillPpu;
+        fillImg.color = fillColor;
+        fillImg.raycastTarget = false;
+
+        if (highlightColor.HasValue)
+        {
+            GameObject stripeObj = CreateChild("HighlightStripe", fillObj.transform, typeof(Image));
+            var sRect = stripeObj.GetComponent<RectTransform>();
+            sRect.anchorMin = new Vector2(0f, 1f);
+            sRect.anchorMax = new Vector2(1f, 1f);
+            sRect.pivot = new Vector2(0.5f, 1f);
+            sRect.offsetMin = new Vector2(16f, -(highlightHeightPx + 8f));
+            sRect.offsetMax = new Vector2(-16f, -8f);
+
+            var sImg = stripeObj.GetComponent<Image>();
+            sImg.sprite = theme.pillSprite;
+            sImg.type = Image.Type.Sliced;
+            sImg.pixelsPerUnitMultiplier = 128f / Mathf.Max(8f, highlightHeightPx);
+            sImg.color = highlightColor.Value;
+            sImg.raycastTarget = false;
+        }
+
+        var bar = trackObj.GetComponent<UIMaskedFillBar>();
+        bar.Wire(trackImg, fillImg, fillRect);
+        return bar;
+    }
     public static UIScaledElement AttachScaled(GameObject go, UIScaleConfig config, UIScaleRole role, float mult = 1f)
     {
         if (go == null || config == null) return null;
