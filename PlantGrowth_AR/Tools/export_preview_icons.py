@@ -83,13 +83,13 @@ def build_icon_specs() -> List[Tuple[str, str]]:
             '<rect x="13.5" y="38.5" width="21" height="4.5" rx="2" fill="#8F4F20"/>'
             "</svg>",
         ),
-        (
+                (
             "Icon_StarEarned",
             f'<svg width="{CELL_SIZE}" height="{CELL_SIZE}" viewBox="0 0 64 64" fill="none">'
-            '<g transform="translate(0, 2.5)">'
-            f'<path d="{star_path}" fill="#9E6300" stroke="#9E6300" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>'
+            '<g transform="translate(0, 3.8)">'
+            f'<path d="{star_path}" fill="#D98F00" stroke="#D98F00" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>'
             "</g>"
-            f'<path d="{star_path}" fill="#F2B705" stroke="#B87B00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"/>'
+            f'<path d="{star_path}" fill="#F2B705" stroke="#F2B705" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>'
             '<path d="M15.5 28.2 Q25.2 26.6 30.8 16.2" fill="none" stroke="#FFF2BD" stroke-width="3.8" stroke-linecap="round" opacity="0.92"/>'
             '<path d="M41.5 26.8 L48.5 28.0" fill="none" stroke="#FFF2BD" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>'
             "</svg>",
@@ -97,10 +97,10 @@ def build_icon_specs() -> List[Tuple[str, str]]:
         (
             "Icon_StarEmpty",
             f'<svg width="{CELL_SIZE}" height="{CELL_SIZE}" viewBox="0 0 64 64" fill="none">'
-            '<g transform="translate(0, 2.5)">'
-            f'<path d="{star_path}" fill="#C5B39E" stroke="#C5B39E" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>'
+            '<g transform="translate(0, 3.8)">'
+            f'<path d="{star_path}" fill="#C5B39E" stroke="#C5B39E" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>'
             "</g>"
-            f'<path d="{star_path}" fill="#E3D6C6" stroke="#B8A592" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"/>'
+            f'<path d="{star_path}" fill="#E3D6C6" stroke="#E3D6C6" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>'
             "</svg>",
         ),
         (

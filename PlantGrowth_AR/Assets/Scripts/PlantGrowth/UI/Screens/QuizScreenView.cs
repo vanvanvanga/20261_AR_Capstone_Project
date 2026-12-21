@@ -519,18 +519,22 @@ namespace PlantGrowth.UI
             {
                 case QuizStage.Confirm:
                     BindConfirmStage();
+                    RebuildActiveLayout(confirmRoot);
                     if (animate) RunConfirmIntro(); else SnapConfirmRest();
                     break;
                 case QuizStage.Review:
                     BindReviewStage();
+                    RebuildActiveLayout(reviewRoot);
                     if (animate) RunReviewIntro(); else SnapReviewRest();
                     break;
                 case QuizStage.Playing:
                     BindPlayingQuestion();
+                    RebuildActiveLayout(playingRoot);
                     if (animate) RunQuestionIntro(); else SnapQuestionRest();
                     break;
                 case QuizStage.OutOfLives:
                     BindOutOfLivesStage();
+                    RebuildActiveLayout(outOfLivesRoot);
                     if (animate)
                     {
                         coordinator?.Audio?.PlayOutOfLivesSequence();
@@ -543,6 +547,7 @@ namespace PlantGrowth.UI
                     break;
                 case QuizStage.Summary:
                     BindSummaryStage(animate);
+                    RebuildActiveLayout(summaryRoot);
                     if (animate)
                     {
                         coordinator?.Audio?.PlayQuizStarSequence(lastStars);
@@ -555,7 +560,19 @@ namespace PlantGrowth.UI
                     break;
             }
         }
-
+        private void RebuildActiveLayout(GameObject stageRoot)
+        {
+            if (root != null && root.activeInHierarchy)
+            {
+                Canvas.ForceUpdateCanvases();
+                if (root.transform is RectTransform rootRt)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(rootRt);
+                if (stageRoot != null && stageRoot.transform is RectTransform stageRt)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(stageRt);
+                if (stageRoot == playingRoot && playingContent != null)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(playingContent);
+            }
+        }
         private void OnStartOrRetryClicked()
         {
             coordinator?.Progress?.SetQuizConfirmedOnce(true);
@@ -749,7 +766,7 @@ namespace PlantGrowth.UI
                     if (tile.label != null) tile.label.text = optText;
                     if (tile.buttonVisual != null)
                     {
-                        tile.buttonVisual.ConfigureColors(theme.ivory, theme.espresso, theme.ivory, theme.espresso, theme.sandstone, theme.sandstoneLip);
+                        tile.buttonVisual.ConfigureColors(theme.ivory, theme.espresso, theme.ivory, theme.espresso, theme.sandstone, theme.sandstone);
                         tile.buttonVisual.ConfigureDisabledColors(theme.ivory, theme.espresso);
                         tile.buttonVisual.SetState(UIButtonVisual.InteractionState.Enabled);
                         if (tile.buttonVisual.CanvasGroup != null)
@@ -757,7 +774,7 @@ namespace PlantGrowth.UI
                     }
                     if (tile.fillImage != null) tile.fillImage.color = theme.ivory;
                     if (tile.borderImage != null) tile.borderImage.color = theme.sandstone;
-                    if (tile.lipImage != null) tile.lipImage.color = theme.sandstoneLip;
+                    if (tile.lipImage != null) tile.lipImage.color = theme.sandstone;
                     if (tile.label != null) tile.label.color = theme.espresso;
                 }
             }
@@ -782,7 +799,7 @@ namespace PlantGrowth.UI
 
                 Color fill = isRight ? (Color)theme.mossWash : isWrongPicked ? (Color)theme.brickTint : (Color)theme.ivory;
                 Color border = isRight ? (Color)theme.moss : isWrongPicked ? (Color)theme.brickRed : (Color)theme.sandstone;
-                Color lip = isRight ? (Color)theme.mossDark : isWrongPicked ? (Color)theme.brickDark : (Color)theme.sandstoneLip;
+                Color lip = border;
                 Color ink = isRight ? (Color)theme.mossDark : isWrongPicked ? (Color)theme.brickDark : (Color)theme.espresso;
 
                 tile.buttonVisual.ConfigureColors(fill, ink, fill, ink, border, lip);
@@ -870,6 +887,11 @@ namespace PlantGrowth.UI
                     feedbackDrawer.nextButton.ConfigureColors(face, Color.white, face, Color.white, face, lip);
                     feedbackDrawer.nextButton.SetState(UIButtonVisual.InteractionState.Enabled);
                 }
+            }
+            if (feedbackDrawer.rect != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(feedbackDrawer.rect);
             }
         }
 
@@ -1130,6 +1152,9 @@ namespace PlantGrowth.UI
                 masteryCelebrationRoutine = null;
             }
             coordinator?.Audio?.StopScheduledSequences();
+
+            if (root != null && root.activeInHierarchy && root.transform is RectTransform rt)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
         }
 
         private static void Snap(RectTransform rect, CanvasGroup group)

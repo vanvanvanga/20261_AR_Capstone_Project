@@ -194,13 +194,12 @@ public static class BuildPhase5QuizProgress
 
         float tabClearance = Mathf.Max(Mathf.Round(theme.tabBarHeightPx), 196f) + 20f;
 
-        // ============================================================
-        // STAGE 1 — CONFIRM (View 8)
-        // ============================================================
         GameObject confirmRoot = CreateStageRoot("Stage_Confirm", bodyArea.transform, 74f, tabClearance);
-        GameObject cCard = UIKitBuilder.CreateStickerCard("ConfirmCard", confirmRoot.transform, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform cFace, out _, 14f);
+        GameObject cCard = UIKitBuilder.CreateStickerCard("ConfirmCard", confirmRoot.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform cFace, out _, 14f);
+        cCard.AddComponent<LayoutElement>().flexibleHeight = 0f;
         var cVlg = cFace.gameObject.AddComponent<VerticalLayoutGroup>();
-        cVlg.padding = new RectOffset(56, 56, 68, 68);
+        // Compensates for ~15 uPx transparent top margin baked into Icon_QuizHero so visible top & bottom gaps match.
+        cVlg.padding = new RectOffset(56, 56, 56, 70);
         cVlg.spacing = 36f;
         cVlg.childAlignment = TextAnchor.MiddleCenter;
         cVlg.childControlWidth = true; cVlg.childControlHeight = true;
@@ -225,22 +224,49 @@ public static class BuildPhase5QuizProgress
         BuildInfoChip(chipsRow.transform, "ChipQs", theme.iconQuiz, theme.mossWash, theme.moss, theme.mossDark, $"{QuizScreenView.GetTotalQuestionCount()} Qs", theme, scale, out chipRects[1], out chipGroups[1], out chipLabels[1]);
         BuildInfoChip(chipsRow.transform, "ChipTimed", theme.iconClock, theme.sandWash, theme.chestnut, theme.walnut, "Timed", theme, scale, out chipRects[2], out chipGroups[2], out chipLabels[2]);
 
-        VerticalLayoutGroup cBtns = UIKitBuilder.CreateVCol("Buttons", cFace, 24f);
+        // Centered auto-sized column: shrinks to the wider button (START QUIZ) and matches NOT NOW to the exact same width.
+        HorizontalLayoutGroup cBtnsCenterRow = UIKitBuilder.CreateHRow("ButtonsCenterRow", cFace, 0f, TextAnchor.MiddleCenter, controlW: true, controlH: true, expandW: false, expandH: false);
+        VerticalLayoutGroup cBtns = UIKitBuilder.CreateVCol("Buttons", cBtnsCenterRow.transform, 24f, TextAnchor.MiddleCenter, expandW: true);
+        cBtns.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0f;
+
         GameObject startWrap = CreateButtonWrap("StartWrap", cBtns.transform, out CanvasGroup startGrp);
-        UIButtonVisual startBtn = UIKitBuilder.CreateStickerButton("StartQuizBtn", startWrap.transform, theme, scale, theme.chestnut, theme.walnut, Color.white, "START QUIZ", theme.iconPlay, 360f, 152f, theme.chestnut);
+        UIButtonVisual startBtn = UIKitBuilder.CreateStickerButton("StartQuizBtn", startWrap.transform, theme, scale, theme.chestnut, theme.walnut, Color.white, "START QUIZ", theme.iconPlay, 240f, 152f, theme.chestnut);
+        var startHlg = startBtn.FaceRect.GetComponent<HorizontalLayoutGroup>();
+        startHlg.padding = new RectOffset(48, 48, 8, 8);
+        startHlg.spacing = 18f;
+        if (startBtn.Icon != null)
+        {
+            float playIconPx = Mathf.Round(theme.labelSize * 1.06f);
+            var iconLe = startBtn.Icon.GetComponent<LayoutElement>();
+            iconLe.minWidth = iconLe.preferredWidth = playIconPx;
+            iconLe.minHeight = iconLe.preferredHeight = playIconPx;
+        }
         startBtn.Label.fontStyle = FontStyles.UpperCase;
+        startBtn.SetAutoFitWidth(true, 240f);
 
         GameObject notNowWrap = CreateButtonWrap("NotNowWrap", cBtns.transform, out CanvasGroup notNowGrp);
-        UIButtonVisual notNowBtn = UIKitBuilder.CreateStickerButton("NotNowBtn", notNowWrap.transform, theme, scale, theme.ivory, theme.taupe, theme.moss, "NOT NOW", theme.iconBack, 360f, 138f, theme.taupe);
+        UIButtonVisual notNowBtn = UIKitBuilder.CreateStickerButton("NotNowBtn", notNowWrap.transform, theme, scale, theme.ivory, theme.taupe, theme.moss, "NOT NOW", theme.iconBack, 240f, 152f, theme.taupe);
+        var notNowHlg = notNowBtn.FaceRect.GetComponent<HorizontalLayoutGroup>();
+        notNowHlg.padding = new RectOffset(48, 48, 8, 8);
+        notNowHlg.spacing = 18f;
+        if (notNowBtn.Icon != null)
+        {
+            float backIconPx = Mathf.Round(theme.labelSize * 1.22f);
+            var iconLe = notNowBtn.Icon.GetComponent<LayoutElement>();
+            iconLe.minWidth = iconLe.preferredWidth = backIconPx;
+            iconLe.minHeight = iconLe.preferredHeight = backIconPx;
+        }
         notNowBtn.Label.fontStyle = FontStyles.UpperCase;
+        notNowBtn.SetAutoFitWidth(true, 240f);
 
         // ============================================================
         // STAGE 2 — REVIEW (View 9)
         // ============================================================
         GameObject reviewRoot = CreateStageRoot("Stage_Review", bodyArea.transform, 74f, tabClearance);
-        GameObject rCard = UIKitBuilder.CreateStickerCard("ReviewCard", reviewRoot.transform, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform rFace, out _, 14f);
+        GameObject rCard = UIKitBuilder.CreateStickerCard("ReviewCard", reviewRoot.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform rFace, out _, 14f);
+        rCard.AddComponent<LayoutElement>().flexibleHeight = 0f;
         var rVlg = rFace.gameObject.AddComponent<VerticalLayoutGroup>();
-        rVlg.padding = new RectOffset(48, 48, 56, 56);
+        rVlg.padding = new RectOffset(48, 48, 44, 56);
         rVlg.spacing = 32f;
         rVlg.childAlignment = TextAnchor.MiddleCenter;
         rVlg.childControlWidth = true; rVlg.childControlHeight = true;
@@ -257,10 +283,14 @@ public static class BuildPhase5QuizProgress
         TMP_Text rSub = UIKitBuilder.CreateLabel("Subtitle", rCopy.transform, theme.fontRegular, theme.bodySize, theme.umber, TextAlignmentOptions.Center, "Review your recent attempt. Want to beat your best score?", true, scale, theme);
 
         HorizontalLayoutGroup statsRow = UIKitBuilder.CreateHRow("StatsRow", rFace, 32f, TextAnchor.MiddleCenter, expandW: true, expandH: true);
+        statsRow.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0f;
 
         // Last Attempt Card (Ivory)
-        GameObject lastCard = UIKitBuilder.CreateStickerCard("LastAttemptCard", statsRow.transform, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform lastFace, out _, 10f);
+        GameObject lastCard = UIKitBuilder.CreateStickerCard("LastAttemptCard", statsRow.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform lastFace, out _, 10f);
         var lastGrp = lastCard.AddComponent<CanvasGroup>();
+        var lastLe = lastCard.AddComponent<LayoutElement>();
+        lastLe.flexibleWidth = 1f;
+        lastLe.flexibleHeight = 0f;
         lastCard.AddComponent<LayoutElement>().flexibleWidth = 1f;
         var lastVlg = lastFace.gameObject.AddComponent<VerticalLayoutGroup>();
         lastVlg.padding = new RectOffset(28, 28, 32, 32); lastVlg.spacing = 14f; lastVlg.childAlignment = TextAnchor.MiddleCenter;
@@ -279,8 +309,11 @@ public static class BuildPhase5QuizProgress
         TMP_Text lastTime = UIKitBuilder.CreateLabel("Val", lTimeRow.transform, theme.fontBold, theme.captionSize, theme.umber, TextAlignmentOptions.Left, "0s", false, scale, theme);
 
         // Best Score Card (Sand Wash / Chestnut)
-        GameObject bestCard = UIKitBuilder.CreateStickerCard("BestScoreCard", statsRow.transform, theme, theme.sandWash, theme.walnut, theme.chestnut, out RectTransform bestFace, out _, 10f);
+        GameObject bestCard = UIKitBuilder.CreateStickerCard("BestScoreCard", statsRow.transform, theme, theme.sandWash, theme.chestnut, theme.chestnut, out RectTransform bestFace, out _, 10f);
         var bestGrp = bestCard.AddComponent<CanvasGroup>();
+        var bestLe = bestCard.AddComponent<LayoutElement>();
+        bestLe.flexibleWidth = 1f;
+        bestLe.flexibleHeight = 0f;
         bestCard.AddComponent<LayoutElement>().flexibleWidth = 1f;
         var bestVlg = bestFace.gameObject.AddComponent<VerticalLayoutGroup>();
         bestVlg.padding = new RectOffset(28, 28, 32, 32); bestVlg.spacing = 14f; bestVlg.childAlignment = TextAnchor.MiddleCenter;
@@ -359,9 +392,12 @@ public static class BuildPhase5QuizProgress
         // STAGE 4 — OUT OF LIVES (View 11)
         // ============================================================
         GameObject outRoot = CreateStageRoot("Stage_OutOfLives", bodyArea.transform, 74f, tabClearance);
-        GameObject oCard = UIKitBuilder.CreateStickerCard("OutOfLivesCard", outRoot.transform, theme, theme.ivory, theme.brickDark, theme.brickRed, out RectTransform oFace, out _, 14f);
+        GameObject oCard = UIKitBuilder.CreateStickerCard("OutOfLivesCard", outRoot.transform, theme, theme.ivory, theme.brickDark, theme.brickDark, out RectTransform oFace, out _, 14f);
+        oCard.AddComponent<LayoutElement>().flexibleHeight = 0f;
         var oVlg = oFace.gameObject.AddComponent<VerticalLayoutGroup>();
-        oVlg.padding = new RectOffset(56, 56, 68, 68);
+
+        // Compensates for ~38 uPx transparent top margin baked into Icon_HeartBroken so visual top & bottom padding match.
+        oVlg.padding = new RectOffset(56, 56, 40, 70);
         oVlg.spacing = 36f; oVlg.childAlignment = TextAnchor.MiddleCenter;
         oVlg.childControlWidth = true; oVlg.childControlHeight = true;
         oVlg.childForceExpandWidth = true; oVlg.childForceExpandHeight = false;
@@ -390,10 +426,12 @@ public static class BuildPhase5QuizProgress
         // ============================================================
         GameObject sumRoot = CreateStageRoot("Stage_Summary", bodyArea.transform, 74f, tabClearance);
         VerticalLayoutGroup sumCol = UIKitBuilder.CreateVCol("SummaryCol", sumRoot.transform, 32f, TextAnchor.MiddleCenter);
+        sumCol.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0f;
 
-        GameObject sHeroCard = UIKitBuilder.CreateStickerCard("SummaryHeroCard", sumCol.transform, theme, theme.sandWash, theme.walnut, theme.chestnut, out RectTransform sFace, out _, 14f);
+        GameObject sHeroCard = UIKitBuilder.CreateStickerCard("SummaryHeroCard", sumCol.transform, theme, theme.sandWash, theme.chestnut, theme.chestnut, out RectTransform sFace, out _, 14f);
+        sHeroCard.AddComponent<LayoutElement>().flexibleHeight = 0f;
         var sVlg = sFace.gameObject.AddComponent<VerticalLayoutGroup>();
-        sVlg.padding = new RectOffset(48, 48, 56, 56);
+        sVlg.padding = new RectOffset(48, 48, 52, 56);
         sVlg.spacing = 24f; sVlg.childAlignment = TextAnchor.MiddleCenter;
         sVlg.childControlWidth = true; sVlg.childControlHeight = true;
         sVlg.childForceExpandWidth = true; sVlg.childForceExpandHeight = false;
@@ -418,7 +456,8 @@ public static class BuildPhase5QuizProgress
         UIKitBuilder.CreateIconGlyph("Heart", smLives.transform, theme.iconHeartFull, theme.brickRed, 42f);
         TMP_Text sLives = UIKitBuilder.CreateLabel("Val", smLives.transform, theme.fontBold, theme.labelSize, theme.espresso, TextAlignmentOptions.Left, "3 left", false, scale, theme);
 
-        GameObject sBestCard = UIKitBuilder.CreateStickerCard("SummaryBestCard", sumCol.transform, theme, theme.ivory, theme.sandstoneLip, theme.sandstone, out RectTransform sbFace, out _, 12f);
+        GameObject sBestCard = UIKitBuilder.CreateStickerCard("SummaryBestCard", sumCol.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform sbFace, out _, 12f);
+        sBestCard.AddComponent<LayoutElement>().flexibleHeight = 0f;
         var sBestGrp = sBestCard.AddComponent<CanvasGroup>();
         var sbVlg = sbFace.gameObject.AddComponent<VerticalLayoutGroup>();
         sbVlg.padding = new RectOffset(40, 40, 32, 32); sbVlg.spacing = 8f; sbVlg.childAlignment = TextAnchor.MiddleCenter;
@@ -686,7 +725,7 @@ public static class BuildPhase5QuizProgress
         GameObject lipObj = UIKitBuilder.CreateChild("Lip", btnObj.transform, typeof(Image));
         UIKitBuilder.StretchFull(lipObj.GetComponent<RectTransform>());
         var lipImg = lipObj.GetComponent<Image>();
-        lipImg.sprite = theme.cardSprite; lipImg.type = Image.Type.Sliced; lipImg.color = theme.sandstoneLip; lipImg.raycastTarget = false;
+        lipImg.sprite = theme.cardSprite; lipImg.type = Image.Type.Sliced; lipImg.color = theme.sandstone; lipImg.raycastTarget = false;
 
         GameObject faceObj = UIKitBuilder.CreateChild("Face", btnObj.transform, typeof(RectTransform));
         var faceRect = faceObj.GetComponent<RectTransform>();
@@ -707,9 +746,9 @@ public static class BuildPhase5QuizProgress
 
         var vis = btnObj.GetComponent<UIButtonVisual>();
         vis.Wire(btnObj.GetComponent<Button>(), fillImg, borderImg, null, label, null, null, btnObj.GetComponent<CanvasGroup>());
-        vis.ConfigureColors(theme.ivory, theme.espresso, theme.ivory, theme.espresso, theme.sandstone, theme.sandstoneLip);
+        vis.ConfigureColors(theme.ivory, theme.espresso, theme.ivory, theme.espresso, theme.sandstone, theme.sandstone);
         vis.ConfigureDisabledColors(theme.ivory, theme.espresso);
-        vis.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, theme.sandstoneLip);
+        vis.WireSticker(faceRect, lipImg, UIButtonVisual.PressStyle.StickerLip, theme.sandstone);
 
         return new QuizScreenView.OptionTileRefs
         {
@@ -725,40 +764,48 @@ public static class BuildPhase5QuizProgress
 
     private static QuizScreenView.FeedbackDrawerRefs BuildFeedbackDrawer(Transform parent, UITheme theme, UIScaleConfig scale)
     {
-        GameObject drawer = UIKitBuilder.CreateChild("FeedbackDrawer", parent, typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(LayoutElement));
+        GameObject drawer = UIKitBuilder.CreateChild(
+            "FeedbackDrawer", parent,
+            typeof(RectTransform), typeof(RectMask2D), typeof(CanvasGroup),
+            typeof(VerticalLayoutGroup), typeof(ContentSizeFitter), typeof(LayoutElement));
         drawer.GetComponent<LayoutElement>().ignoreLayout = true;
+
         var rect = drawer.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(0.5f, 0f);
         rect.anchoredPosition = Vector2.zero;
-        rect.sizeDelta = new Vector2(0f, 470f);
+        rect.sizeDelta = Vector2.zero;
 
-        var bg = drawer.GetComponent<Image>();
+        var csf = drawer.GetComponent<ContentSizeFitter>();
+        csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        // Top-rounded, bottom-flat borderless background (bottom -48 uPx is clipped cleanly by RectMask2D).
+        GameObject bgObj = UIKitBuilder.CreateChild("Background", drawer.transform, typeof(Image), typeof(LayoutElement));
+        bgObj.transform.SetAsFirstSibling();
+        bgObj.GetComponent<LayoutElement>().ignoreLayout = true;
+        UIKitBuilder.StretchFull(bgObj.GetComponent<RectTransform>(), 0f, -48f, 0f, 0f);
+        var bg = bgObj.GetComponent<Image>();
+        bg.sprite = theme.cardSprite;
+        bg.type = Image.Type.Sliced;
         bg.color = theme.mossWash;
-
-        GameObject topBorderObj = UIKitBuilder.CreateChild("TopBorder", drawer.transform, typeof(Image), typeof(LayoutElement));
-        topBorderObj.GetComponent<LayoutElement>().ignoreLayout = true;
-        var tbRect = topBorderObj.GetComponent<RectTransform>();
-        tbRect.anchorMin = new Vector2(0f, 1f); tbRect.anchorMax = new Vector2(1f, 1f); tbRect.pivot = new Vector2(0.5f, 1f);
-        tbRect.sizeDelta = new Vector2(0f, 8f);
-        var tbImg = topBorderObj.GetComponent<Image>();
-        tbImg.color = theme.moss; tbImg.raycastTarget = false;
+        bg.raycastTarget = true;
 
         var vlg = drawer.GetComponent<VerticalLayoutGroup>();
         vlg.padding = new RectOffset(74, 74, 48, 64);
-        vlg.spacing = 24f;
+        vlg.spacing = 28f;
         vlg.childControlWidth = true; vlg.childControlHeight = true;
         vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
 
         HorizontalLayoutGroup hdr = UIKitBuilder.CreateHRow("Header", drawer.transform, 20f, TextAnchor.MiddleLeft);
+        hdr.gameObject.AddComponent<LayoutElement>().minHeight = 80f;
         Image icon = UIKitBuilder.CreateIconGlyph("StatusIcon", hdr.transform, theme.iconCheckFilled, Color.white, 80f);
         TMP_Text title = UIKitBuilder.CreateLabel("Title", hdr.transform, theme.fontDisplay, theme.headingSize, theme.mossDark, TextAlignmentOptions.Left, "Correct!", false, scale, theme);
         Image inlineHeart = UIKitBuilder.CreateIconGlyph("InlineHeart", hdr.transform, theme.iconHeartFull, theme.brickDark, 48f);
         inlineHeart.gameObject.SetActive(false);
 
         TMP_Text explanation = UIKitBuilder.CreateLabel("Explanation", drawer.transform, theme.fontRegular, theme.bodySize, theme.espresso, TextAlignmentOptions.Left, "Explanation copy appears here.", true, scale, theme);
-        explanation.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
 
         UIButtonVisual nextBtn = UIKitBuilder.CreateStickerButton("FeedbackNextBtn", drawer.transform, theme, scale, theme.moss, theme.mossDark, Color.white, "CONTINUE", null, 360f, 148f, theme.moss);
         nextBtn.Label.fontStyle = FontStyles.UpperCase;
@@ -770,7 +817,7 @@ public static class BuildPhase5QuizProgress
             rect = rect,
             group = drawer.GetComponent<CanvasGroup>(),
             background = bg,
-            topBorder = tbImg,
+            topBorder = null,
             icon = icon,
             titleLabel = title,
             inlineHeartIcon = inlineHeart,
@@ -778,7 +825,6 @@ public static class BuildPhase5QuizProgress
             nextButton = nextBtn
         };
     }
-
     private static QuizScreenView.HeroBadgeSlotRefs BuildArchedHeroBadge(Transform parent, string name, Sprite bakedSprite, float sizePx, float liftYPx)
     {
         GameObject holder = UIKitBuilder.CreateChild(name, parent, typeof(RectTransform), typeof(LayoutElement));
