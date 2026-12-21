@@ -40,6 +40,7 @@ namespace PlantGrowth.UI
             if (coordinator != null)
             {
                 coordinator.StateChanged += OnStateChanged;
+                coordinator.GalleryDeleteModeChanged += OnGalleryDeleteModeChanged;
                 OnStateChanged(coordinator.CurrentSnapshot);
             }
 
@@ -51,7 +52,10 @@ namespace PlantGrowth.UI
         private void OnDisable()
         {
             if (coordinator != null)
+            {
                 coordinator.StateChanged -= OnStateChanged;
+                coordinator.GalleryDeleteModeChanged -= OnGalleryDeleteModeChanged;
+            }
 
             arLabTab?.Button?.onClick.RemoveListener(OnArLabClicked);
             quizTab?.Button?.onClick.RemoveListener(OnQuizClicked);
@@ -71,10 +75,17 @@ namespace PlantGrowth.UI
         private void OnArLabClicked() => coordinator?.SetActiveTab(AppTab.ARLab);
         private void OnQuizClicked() => coordinator?.TryOpenQuizTab();
         private void OnProgressClicked() => coordinator?.SetActiveTab(AppTab.Progress);
-
+        private void OnGalleryDeleteModeChanged(bool _)
+        {
+            if (coordinator != null)
+                OnStateChanged(coordinator.CurrentSnapshot);
+        }
         private void OnStateChanged(PlantARHudSnapshot snapshot)
         {
-            bool visible = snapshot.ShowBottomTabBar && !(hiddenForActiveQuiz && snapshot.ActiveTab == AppTab.Quiz);
+            bool hideForGalleryDelete = coordinator != null && coordinator.GalleryDeleteMode && snapshot.ActiveSheet == HudSheet.Gallery;
+            bool visible = snapshot.ShowBottomTabBar &&
+                           !(hiddenForActiveQuiz && snapshot.ActiveTab == AppTab.Quiz) &&
+                           !hideForGalleryDelete;
             if (root != null && root.activeSelf != visible)
                 root.SetActive(visible);
 

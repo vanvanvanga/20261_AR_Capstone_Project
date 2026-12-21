@@ -371,6 +371,8 @@ public static class BuildUIFoundation
             ["Icon_Lock"] = SdfLock,
             ["Icon_Trash"] = SdfTrash,
             ["Icon_Back"] = SdfBack,
+            ["Icon_SelectAll"] = SdfSelectAll,
+            ["Icon_Broom"] = SdfBroom,
             ["Icon_Eye"] = SdfEye,
             ["Icon_EyeOff"] = SdfEyeOff,
             ["Icon_LeafHeroFilled"] = SdfLeaf
@@ -379,7 +381,7 @@ public static class BuildUIFoundation
         foreach (var kvp in icons)
         {
             string iconPath = $"{IconsFolder}/{kvp.Key}.png";
-            bool forceRegen = kvp.Key == "Icon_Back";
+            bool forceRegen = kvp.Key == "Icon_Back" || kvp.Key == "Icon_SelectAll" || kvp.Key == "Icon_Broom";
             if (!forceRegen && IsHighResIconPresent(iconPath, 256))
                 continue;
 
@@ -638,6 +640,8 @@ public static class BuildUIFoundation
         theme.iconClock = LoadSprite($"{IconsFolder}/Icon_Clock.png");
         theme.iconSparkles = LoadSprite($"{IconsFolder}/Icon_Sparkles.png");
         theme.iconLock = LoadSprite($"{IconsFolder}/Icon_Lock.png");
+        theme.iconSelectAll = LoadSprite($"{IconsFolder}/Icon_SelectAll.png");
+        theme.iconBroom = LoadSprite($"{IconsFolder}/Icon_Broom.png");
         theme.iconTrash = LoadSprite($"{IconsFolder}/Icon_Trash.png");
         theme.iconBack = LoadSprite($"{IconsFolder}/Icon_Back.png");
         theme.iconEye = LoadSprite($"{IconsFolder}/Icon_Eye.png");
@@ -1716,6 +1720,66 @@ public static class BuildUIFoundation
         float bar1 = SdSegment(p, new Vector2(-0.14f, 0.12f), new Vector2(-0.14f, -0.38f)) - 0.05f;
         float bar2 = SdSegment(p, new Vector2(0.14f, 0.12f), new Vector2(0.14f, -0.38f)) - 0.05f;
         return Mathf.Min(Mathf.Min(lid, knob), Mathf.Min(bin, Mathf.Min(bar1, bar2)));
+    }
+
+    private static float SdfSelectAll(Vector2 p)
+    {
+        Vector2 a = new(Mathf.Abs(p.x), Mathf.Abs(p.y));
+        const float edge = 0.66f;
+        const float stroke = 0.075f;
+
+        // 4 corner L-brackets
+        float cornerH = SdSegment(a, new Vector2(0.48f, edge), new Vector2(edge, edge)) - stroke;
+        float cornerV = SdSegment(a, new Vector2(edge, 0.48f), new Vector2(edge, edge)) - stroke;
+        // 4 middle edge dashes
+        float midH = SdSegment(a, new Vector2(0f, edge), new Vector2(0.14f, edge)) - stroke;
+        float midV = SdSegment(a, new Vector2(edge, 0f), new Vector2(edge, 0.14f)) - stroke;
+        // Centered solid selection square
+        float inner = SdRoundedBox(p, new Vector2(0.32f, 0.32f), 0.06f);
+
+        float frame = Mathf.Min(Mathf.Min(cornerH, cornerV), Mathf.Min(midH, midV));
+        return Mathf.Min(frame, inner);
+    }
+
+    private static float SdfBroom(Vector2 p)
+    {
+        // 1:1 port of Lucide "broom-sparkles" (viewBox 0..24 -> Unity [-1, 1] Y-up)
+        const float r = 0.072f;
+        static Vector2 Svg(float x, float y) => new((x - 12f) / 12f, (12f - y) / 12f);
+        float Seg(float x1, float y1, float x2, float y2) => SdSegment(p, Svg(x1, y1), Svg(x2, y2)) - r;
+
+        float d = 1e9f;
+
+        // Handle: M13.5 10.5 22 2
+        d = Mathf.Min(d, Seg(13.5f, 10.5f, 22f, 2f));
+
+        // Broom head outline (4 straight edges + rounded corner arcs)
+        d = Mathf.Min(d, Seg(14.42f, 11.42f, 12.58f, 9.58f));    // collar top
+        d = Mathf.Min(d, Seg(12.58f, 9.58f, 11.40f, 9.12f));     // upper-left corner arc
+        d = Mathf.Min(d, Seg(11.40f, 9.12f, 10.16f, 9.27f));
+        d = Mathf.Min(d, Seg(10.16f, 9.27f, 2.50f, 13.73f));     // upper bristle edge
+        d = Mathf.Min(d, Seg(2.50f, 13.73f, 2.04f, 14.52f));     // sweeping left corner arc
+        d = Mathf.Min(d, Seg(2.04f, 14.52f, 2.30f, 15.30f));
+        d = Mathf.Min(d, Seg(2.30f, 15.30f, 8.70f, 21.70f));     // sweeping bottom edge
+        d = Mathf.Min(d, Seg(8.70f, 21.70f, 9.48f, 21.96f));     // sweeping right corner arc
+        d = Mathf.Min(d, Seg(9.48f, 21.96f, 10.27f, 21.50f));
+        d = Mathf.Min(d, Seg(10.27f, 21.50f, 14.73f, 13.84f));   // lower bristle edge
+        d = Mathf.Min(d, Seg(14.73f, 13.84f, 14.88f, 12.60f));   // lower-right corner arc
+        d = Mathf.Min(d, Seg(14.88f, 12.60f, 14.42f, 11.42f));
+
+        // Collar divider band (m7.699 10.7 5.602 5.601) & bristle notch (m5 18 2-2)
+        d = Mathf.Min(d, Seg(7.70f, 10.70f, 13.30f, 16.30f));
+        d = Mathf.Min(d, Seg(5f, 18f, 7f, 16f));
+
+        // 3 Sparkles: top (11,3), top-left (4,6), bottom-right (20,17)
+        d = Mathf.Min(d, Seg(11f, 2f, 11f, 4f));
+        d = Mathf.Min(d, Seg(10f, 3f, 12f, 3f));
+        d = Mathf.Min(d, Seg(4f, 4f, 4f, 8f));
+        d = Mathf.Min(d, Seg(2f, 6f, 6f, 6f));
+        d = Mathf.Min(d, Seg(20f, 15f, 20f, 19f));
+        d = Mathf.Min(d, Seg(18f, 17f, 22f, 17f));
+
+        return d;
     }
 
     private static float SdfBack(Vector2 p)

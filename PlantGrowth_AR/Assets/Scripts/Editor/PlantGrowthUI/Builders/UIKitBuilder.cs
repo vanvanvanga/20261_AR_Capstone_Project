@@ -213,6 +213,7 @@ public static class UIKitBuilder
         }
 
         TMP_Text tmp = CreateLabel("Label", faceObj.transform, theme.fontBold, theme.labelSize, textColor, TextAlignmentOptions.Center, labelText, false, scale, theme);
+        tmp.gameObject.SetActive(!string.IsNullOrEmpty(labelText));
         Button button = root.GetComponent<Button>();
         ConfigureNoNavButton(button, hitImg);
 
@@ -614,6 +615,55 @@ public static class UIKitBuilder
         fdImg.raycastTarget = false;
 
         return holder;
+    }
+    /// <summary>
+    /// Creates a behind-bar dashed horizontal rule (used for MetricsComparisonCard top/mid gridlines).
+    /// Non-raycastable and anchored horizontally inside the plot area.
+    /// </summary>
+    public static GameObject CreateDashedHorizontalRule(
+        string name, Transform parent, Color color, float anchorY,
+        float heightPx = 6f, int dashCount = 18, float dashRatio = 0.55f)
+    {
+        GameObject rule = CreateChild(name, parent, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+        rule.GetComponent<LayoutElement>().ignoreLayout = true;
+
+        var rect = rule.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, anchorY);
+        rect.anchorMax = new Vector2(1f, anchorY);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(0f, heightPx);
+
+        int count = Mathf.Max(4, dashCount);
+        float fillWeight = Mathf.Clamp(dashRatio, 0.2f, 0.85f);
+        float gapWeight = 1f - fillWeight;
+
+        var hlg = rule.GetComponent<HorizontalLayoutGroup>();
+        hlg.spacing = 0f;
+        hlg.childAlignment = TextAnchor.MiddleCenter;
+        hlg.childControlWidth = true;
+        hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = true;
+
+        for (int i = 0; i < count; i++)
+        {
+            GameObject dash = CreateChild($"D_{i}", rule.transform, typeof(Image), typeof(LayoutElement));
+            var dLe = dash.GetComponent<LayoutElement>();
+            dLe.flexibleWidth = fillWeight;
+            dLe.minHeight = heightPx;
+            var dImg = dash.GetComponent<Image>();
+            dImg.color = color;
+            dImg.raycastTarget = false;
+
+            if (i < count - 1)
+            {
+                GameObject gap = CreateChild($"G_{i}", rule.transform, typeof(RectTransform), typeof(LayoutElement));
+                gap.GetComponent<LayoutElement>().flexibleWidth = gapWeight;
+            }
+        }
+
+        return rule;
     }
 
     public static UIScaledElement AttachScaled(GameObject go, UIScaleConfig config, UIScaleRole role, float mult = 1f)

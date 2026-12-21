@@ -31,7 +31,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8755287463690843993}
+  - {fileID: 4379663216690009652}
   m_Father: {fileID: 2770077735967165586}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
@@ -191,8 +191,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 54
+  m_fontSizeBase: 54
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -334,7 +334,7 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
---- !u!1 &1910574701661855833
+--- !u!1 &2686488398982188504
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -342,9 +342,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8755287463690843993}
-  - component: {fileID: 896595170896958641}
-  - component: {fileID: 5613738950119781582}
+  - component: {fileID: 4379663216690009652}
+  - component: {fileID: 6710139683759031883}
+  - component: {fileID: 1328711529165761236}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -352,13 +352,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &8755287463690843993
+--- !u!224 &4379663216690009652
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1910574701661855833}
+  m_GameObject: {fileID: 2686488398982188504}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -371,21 +371,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &896595170896958641
+--- !u!222 &6710139683759031883
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1910574701661855833}
+  m_GameObject: {fileID: 2686488398982188504}
   m_CullTransparentMesh: 1
---- !u!114 &5613738950119781582
+--- !u!114 &1328711529165761236
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1910574701661855833}
+  m_GameObject: {fileID: 2686488398982188504}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -676,15 +676,21 @@ MonoBehaviour:
   icon: {fileID: 2809423426799397488}
   label: {fileID: 3562622261552364322}
   badgeRoot: {fileID: 237332497024488525}
-  badgeLabel: {fileID: 5613738950119781582}
+  badgeLabel: {fileID: 1328711529165761236}
   canvasGroup: {fileID: 7700877125253784067}
   faceRect: {fileID: 0}
   lipImage: {fileID: 0}
   pressStyle: 0
+  autoFitWidth: 0
+  autoFitMinWidth: 96
   normalBg: {r: 0.2901961, g: 0.4862745, b: 0.21960784, a: 1}
   normalFg: {r: 1, g: 1, b: 1, a: 1}
   selectedBg: {r: 0.21176471, g: 0.36862746, b: 0.15294118, a: 1}
   selectedFg: {r: 1, g: 1, b: 1, a: 1}
   useCustomDisabledPalette: 0
-  disabledBg: {r: 227, g: 214, b: 198, a: 255}
-  disabledFg: {r: 156, g: 139, b: 122, a: 255}
+  disabledBg: {r: 0.8901961, g: 0.8392157, b: 0.7764706, a: 1}
+  disabledFg: {r: 0.6117647, g: 0.54509807, b: 0.47843137, a: 1}
+  hasCustomBorderColor: 0
+  customBorderColor: {r: 0, g: 0, b: 0, a: 0}
+  hasCustomLipColor: 0
+  customLipColor: {r: 0, g: 0, b: 0, a: 0}

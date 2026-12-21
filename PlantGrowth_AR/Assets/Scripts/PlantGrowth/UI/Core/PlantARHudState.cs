@@ -84,7 +84,7 @@ namespace PlantGrowth.UI
 
         /// <summary>Matches UI_DESIGN_SPEC View 0: hidden on Scan, Compare, Help, or system-blocking states (Quiz: Playing hides via tab view).</summary>
         public bool ShowBottomTabBar =>
-            (HasPlant || ActiveTab != AppTab.ARLab) &&
+            (HasPlant || ActiveTab != AppTab.ARLab || ActiveSheet == HudSheet.Gallery) &&
             ActiveSheet != HudSheet.Compare &&
             ActiveSheet != HudSheet.Help &&
             SystemState != SystemSubState.PermissionRequest &&

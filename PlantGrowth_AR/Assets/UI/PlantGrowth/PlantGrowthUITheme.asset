@@ -220,26 +220,26 @@ MonoBehaviour:
   fontRegular: {fileID: 11400000, guid: bbbc038daa98d2e42bc953dd14123a8b, type: 2}
   fontSemiBold: {fileID: 11400000, guid: 76f8a68b665d5034ea6c7a6bf35622e6, type: 2}
   fontBold: {fileID: 11400000, guid: ef86047303ad17046a0e3f3cdf3b5e66, type: 2}
-  displayScoreSize: 112
-  displaySize: 56
-  titleSize: 48
-  headingSize: 40
-  bodySize: 36
-  labelSize: 34
-  captionSize: 30
-  microSize: 24
+  displayScoreSize: 168
+  displaySize: 84
+  titleSize: 72
+  headingSize: 60
+  bodySize: 54
+  labelSize: 51
+  captionSize: 45
+  microSize: 36
   minTouchTarget: 96
-  cardPadding: 28
-  elementGap: 16
-  borderWidthPx: 6
-  stickerLipPx: 10
-  cornerRadiusPx: 30
-  iconSmallPx: 34
-  iconMediumPx: 48
-  iconHeroPx: 136
-  buttonHeightPx: 104
-  fabSizePx: 104
-  tabBarHeightPx: 136
+  cardPadding: 42
+  elementGap: 24
+  borderWidthPx: 9
+  stickerLipPx: 15
+  cornerRadiusPx: 45
+  iconSmallPx: 51
+  iconMediumPx: 72
+  iconHeroPx: 205
+  buttonHeightPx: 156
+  fabSizePx: 156
+  tabBarHeightPx: 238
   cardSprite: {fileID: 21300000, guid: 0ee5c393d2966374586f8a227fa2f777, type: 3}
   cardOutlineSprite: {fileID: 21300000, guid: c5fcd2f649d60aa46b1bd24e79e59cfd, type: 3}
   cardDashedSprite: {fileID: 21300000, guid: 884f7aa16a3ec2a498f8b3d3fe6f699f, type: 3}
@@ -293,6 +293,8 @@ MonoBehaviour:
   iconSparkles: {fileID: 21300000, guid: 0bf2ed7ea081fa34b9c8d9aae638f268, type: 3}
   iconLock: {fileID: 21300000, guid: 63b4e7008ee56a946839980214ec109b, type: 3}
   iconTrash: {fileID: 21300000, guid: 63c2e87896a78254ea6591b5e3b700fc, type: 3}
+  iconSelectAll: {fileID: 21300000, guid: ca1c1fc22df045f4b832dbf7bd4a6c21, type: 3}
+  iconBroom: {fileID: 21300000, guid: 531c8eb5f52b6f34b970c01f35de2a64, type: 3}
   iconBack: {fileID: 21300000, guid: 8cda386ac32054d47872dfea120b869c, type: 3}
   iconEye: {fileID: 21300000, guid: 6acc6d7fceaed7e40a1c52406c04b537, type: 3}
   iconEyeOff: {fileID: 21300000, guid: f6293a0afa5399b4ead26f9f7dead249, type: 3}

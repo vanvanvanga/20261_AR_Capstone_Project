@@ -118,7 +118,7 @@ namespace PlantGrowth.UI
         {
             public string title = "Gallery";
             public string deleteTitle = "Delete Conditions";
-            public string edit = "Edit...";
+            public string edit = "Manage...";
             public string cancel = "Cancel";
             public string all = "All";
             public string none = "None";

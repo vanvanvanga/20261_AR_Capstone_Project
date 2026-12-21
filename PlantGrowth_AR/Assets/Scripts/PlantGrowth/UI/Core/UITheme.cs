@@ -207,6 +207,8 @@ namespace PlantGrowth.UI
         public Sprite iconSparkles;
         public Sprite iconLock;
         public Sprite iconTrash;
+        public Sprite iconSelectAll;
+        public Sprite iconBroom;
         public Sprite iconBack;
         public Sprite iconEye;
         public Sprite iconEyeOff;
@@ -272,6 +274,8 @@ namespace PlantGrowth.UI
                 (nameof(iconSparkles), iconSparkles),
                 (nameof(iconLock), iconLock),
                 (nameof(iconTrash), iconTrash),
+                (nameof(iconSelectAll), iconSelectAll),
+                (nameof(iconBroom), iconBroom),
                 (nameof(iconBack), iconBack),
                 (nameof(iconEye), iconEye),
                 (nameof(iconEyeOff), iconEyeOff)

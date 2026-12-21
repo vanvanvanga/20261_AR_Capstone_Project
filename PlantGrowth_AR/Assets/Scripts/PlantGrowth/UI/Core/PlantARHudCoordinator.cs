@@ -43,6 +43,9 @@ namespace PlantGrowth.UI
         private bool hotspotsVisible = true;
         private SystemSubState systemState = SystemSubState.None;
         private bool pendingPartsCelebration;
+        private Guid compareIdA;
+        private Guid compareIdB;
+        private bool galleryDeleteMode;
         private UITextCatalog runtimeFallbackText;
         private UIScaleConfig runtimeFallbackScale;
         private PlantARHudSnapshot currentSnapshot;
@@ -60,14 +63,17 @@ namespace PlantGrowth.UI
         public float ZoomScale => zoomScale;
         public bool HotspotsVisible => hotspotsVisible;
         public SystemSubState SystemState => systemState;
-
+        public Guid CompareIdA => compareIdA;
+        public Guid CompareIdB => compareIdB;
+        public bool HasConfirmDialogListener => ConfirmRequested != null;
+        public bool GalleryDeleteMode => galleryDeleteMode;
         public event Action<PlantARHudSnapshot> StateChanged;
         public event Action<string> ToastRequested;
         public event Action<ConfirmDialogRequest> ConfirmRequested;
         public event Action<CelebrationRequest> CelebrationRequested;
         public event Action<bool> HotspotsVisibilityChanged;
         public event Action<float> ZoomScaleChanged;
-
+        public event Action<bool> GalleryDeleteModeChanged;
         private bool CanControl => activePlant != null && isTracking;
 
         private void Awake()
@@ -351,6 +357,14 @@ namespace PlantGrowth.UI
         }
 
         public void ToggleHotspotsVisible() => SetHotspotsVisible(!hotspotsVisible);
+        public void SetGalleryDeleteMode(bool active)
+        {
+            if (galleryDeleteMode == active)
+                return;
+
+            galleryDeleteMode = active;
+            GalleryDeleteModeChanged?.Invoke(galleryDeleteMode);
+        }
 
         public void SetSystemState(SystemSubState nextState)
         {
@@ -474,6 +488,46 @@ namespace PlantGrowth.UI
                 CloseSheet();
             else
                 OpenSheet(sheet);
+        }
+
+        public void OpenComparison(Guid firstId, Guid secondId)
+        {
+            if (firstId == Guid.Empty || secondId == Guid.Empty || firstId == secondId)
+                return;
+
+            compareIdA = firstId;
+            compareIdB = secondId;
+            OpenSheet(HudSheet.Compare);
+        }
+
+        public bool TryGetComparisonPair(out ExperimentResult first, out ExperimentResult second)
+        {
+            first = null;
+            second = null;
+            if (resultsManager == null)
+                return false;
+
+            IReadOnlyList<ExperimentResult> list = resultsManager.Results;
+            for (int i = 0; i < list.Count; i++)
+            {
+                ExperimentResult r = list[i];
+                if (r == null)
+                    continue;
+                if (r.Id == compareIdA)
+                    first = r;
+                else if (r.Id == compareIdB)
+                    second = r;
+            }
+
+            if ((first == null || second == null) && list.Count >= 2)
+            {
+                first ??= list[0];
+                second = first.Id == list[0].Id ? list[1] : list[0];
+                compareIdA = first.Id;
+                compareIdB = second.Id;
+            }
+
+            return first != null && second != null;
         }
 
         private void OnGrowthSelectionChanged(PlantGrowthController controller, bool tracking)

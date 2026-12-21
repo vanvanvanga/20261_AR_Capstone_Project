@@ -12,7 +12,7 @@ namespace PlantGrowth.UI
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Button))]
-    public sealed class UIButtonVisual : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    public sealed class UIButtonVisual : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, ILayoutElement
     {
         public enum PressStyle
         {
@@ -40,7 +40,9 @@ namespace PlantGrowth.UI
         [SerializeField] private RectTransform faceRect;
         [SerializeField] private Image lipImage;
         [SerializeField] private PressStyle pressStyle = PressStyle.None;
-
+        [Header("Content-Adaptive Width (Optional)")]
+        [SerializeField] private bool autoFitWidth;
+        [SerializeField] private float autoFitMinWidth = 96f;
         [SerializeField] private Color normalBg = Color.white;
         [SerializeField] private Color normalFg = Color.black;
         [SerializeField] private Color selectedBg = Color.white;
@@ -113,6 +115,24 @@ namespace PlantGrowth.UI
             CaptureRestPose();
             ApplySelectionVisual();
         }
+
+        public void SetAutoFitWidth(bool enabled, float minWidthPx = 96f)
+        {
+            autoFitWidth = enabled;
+            autoFitMinWidth = Mathf.Max(0f, minWidthPx);
+        }
+
+        public void CalculateLayoutInputHorizontal() { }
+        public void CalculateLayoutInputVertical() { }
+        public float minWidth => autoFitWidth ? autoFitMinWidth : -1f;
+        public float preferredWidth => autoFitWidth && faceRect != null
+            ? Mathf.Max(autoFitMinWidth, LayoutUtility.GetPreferredWidth(faceRect))
+            : -1f;
+        public float flexibleWidth => autoFitWidth ? 0f : -1f;
+        public float minHeight => -1f;
+        public float preferredHeight => -1f;
+        public float flexibleHeight => -1f;
+        public int layoutPriority => autoFitWidth ? 2 : 0;
 
         public void ConfigureColors(Color normalBackground, Color normalForeground,
     Color selectedBackground, Color selectedForeground, Color? borderColor = null, Color? lipColor = null)
@@ -190,7 +210,10 @@ namespace PlantGrowth.UI
         public void SetLabel(string text)
         {
             if (label != null)
+            {
                 label.text = text ?? string.Empty;
+                label.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            }
         }
 
         public void SetIcon(Sprite sprite)
@@ -204,6 +227,8 @@ namespace PlantGrowth.UI
 
         public RectTransform BadgeRect => badgeRoot != null ? badgeRoot.transform as RectTransform : null;
         public bool BadgeVisible => badgeRoot != null && badgeRoot.activeSelf;
+        public float maxWidth => -1f;
+        public float maxHeight => -1f;
 
         /// <summary>
         /// Shows/hides the count badge. <paramref name="showCheck"/> swaps the numeric label for the \u2713 sprite
