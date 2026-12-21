@@ -502,6 +502,103 @@ namespace PlantGrowth.UI
             }
         }
 
+        /// <summary>
+        /// Play-Mode dev shortcut helper (F2): unlocks Quiz if needed, opens the real animated
+        /// Summary screen with 100% accuracy (3 stars + score roll), and fires the delayed 2.35s
+        /// Quiz Mastery Celebration popup so you can inspect the full sequence in one keypress.
+        /// </summary>
+        public void TriggerDebugPerfectQuizSummary()
+        {
+            if (coordinator == null) return;
+
+            EnsureQuizUnlockedForDebug();
+            BuildSessionQuestions(shuffleOptions: false);
+
+            // Switch to Quiz tab FIRST so OnStateChanged flips wasOpen = true and activates root
+            // before EnterStage overrides Review/Confirm with Summary.
+            coordinator.SetSystemState(SystemSubState.None);
+            coordinator.CloseSheet();
+            coordinator.SetActiveTab(AppTab.Quiz);
+
+            int total = TotalQuestions;
+            questionIndex = Mathf.Max(0, total - 1);
+            correctCount = total;
+            livesRemaining = MaxLives;
+            selectedOptionIndex = -1;
+            lastElapsedSeconds = 18;
+            lastScore = ComputeScore(correctCount, livesRemaining, lastElapsedSeconds);
+            lastStars = ComputeStars(correctCount, total, livesRemaining);
+
+            coordinator.Progress?.RecordQuizCompletion(lastScore, correctCount, total, lastElapsedSeconds, lastStars, fullMastery: true);
+            EnterStage(QuizStage.Summary, animate: true);
+        }
+
+        /// <summary>
+        /// Play-Mode dev shortcut helper (F3): jumps straight into the animated Out-of-Lives stage
+        /// with 3 arched cracked hearts and descending audio sequence.
+        /// </summary>
+        public void TriggerDebugOutOfLives()
+        {
+            if (coordinator == null) return;
+
+            EnsureQuizUnlockedForDebug();
+            BuildSessionQuestions(shuffleOptions: false);
+
+            coordinator.SetSystemState(SystemSubState.None);
+            coordinator.CloseSheet();
+            coordinator.SetActiveTab(AppTab.Quiz);
+
+            questionIndex = Mathf.Min(2, Mathf.Max(0, TotalQuestions - 1));
+            livesRemaining = 0;
+            correctCount = 0;
+            selectedOptionIndex = -1;
+
+            EnterStage(QuizStage.OutOfLives, animate: true);
+        }
+
+        /// <summary>
+        /// Play-Mode dev shortcut helper (F4): opens Active Quiz (Playing) and immediately triggers
+        /// the destructive Exit Confirmation dialog ("Leave Quiz Session?").
+        /// </summary>
+        public void TriggerDebugExitConfirm()
+        {
+            if (coordinator == null) return;
+
+            EnsureQuizUnlockedForDebug();
+            BuildSessionQuestions(shuffleOptions: false);
+
+            coordinator.SetSystemState(SystemSubState.None);
+            coordinator.CloseSheet();
+            coordinator.SetActiveTab(AppTab.Quiz);
+
+            questionIndex = 0;
+            livesRemaining = MaxLives;
+            correctCount = 0;
+            selectedOptionIndex = -1;
+            sessionStartUnscaledTime = Time.unscaledTime;
+
+            EnterStage(QuizStage.Playing, animate: false);
+            OnExitClicked();
+        }
+
+        private void EnsureQuizUnlockedForDebug()
+        {
+            if (coordinator?.ResultsManager == null || coordinator.ResultsManager.Results.Count > 0)
+                return;
+
+            UITheme theme = coordinator.Theme;
+            Color32 moss = theme != null ? theme.moss : new Color32(74, 124, 56, 255);
+            coordinator.ResultsManager.RestoreResults(new List<ExperimentResult>
+            {
+                ExperimentResult.FromSaved(
+                    Guid.NewGuid(),
+                    WaterCondition.AdequateWater,
+                    LightCondition.AdequateLight,
+                    10f, 5, 1f, 4, "Sprout Formation", 35.2f, 56.7f, 100f, moss, "Thriving sprout.")
+            });
+            coordinator.Progress?.SyncSavedResults(coordinator.ResultsManager.Results);
+        }
+
         private void EnterStage(QuizStage nextStage, bool animate)
         {
             CancelAllChoreography();

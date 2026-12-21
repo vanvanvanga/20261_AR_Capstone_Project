@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace PlantGrowth.UI
@@ -131,16 +130,6 @@ namespace PlantGrowth.UI
             StopBarCoroutines();
             liquidTrophy?.CancelAnimation();
             wasOpen = false;
-        }
-
-        private void Update()
-        {
-            if (!Application.isPlaying || coordinator == null)
-                return;
-
-            Keyboard kb = Keyboard.current;
-            if (kb != null && kb.f9Key.wasPressedThisFrame)
-                TriggerDebugAllMilestonesAchieved();
         }
 
         private void OnStateChanged(PlantARHudSnapshot snapshot)
