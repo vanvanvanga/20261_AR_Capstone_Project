@@ -93,13 +93,13 @@
     {
       "question": "How does a seedling grown with No Light look compared with one grown in light?",
       "options": [
-        "Taller and thinner with a pale yellow stem and small cotyledons",
+        "A longer stem, with pale yellow cotyledons that open only a little",
         "Shorter with dark green leaves",
         "Exactly the same as in light",
         "It does not germinate at all"
       ],
       "answer": 0,
-      "explanation": "Seeds can germinate in darkness, but the seedling becomes elongated and pale because it cannot green."
+      "explanation": "Seeds can germinate in darkness. Without light, the stem grows about 1.3 times longer, and the cotyledons turn pale yellow instead of green and open only about 40% as much."
     }
   ]
 }
