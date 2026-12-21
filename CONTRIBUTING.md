@@ -34,24 +34,31 @@ Sau đó mở thư mục dự án bằng Unity Hub (đúng phiên bản Unity đ
 
 ```
 .
-├── Assets/
-│   ├── Scenes/
-│   │   ├── Main/            # Scene chính của app (chỉ 1 người sửa tại một thời điểm)
-│   │   └── Dev/             # Scene cá nhân để thử nghiệm (AR_Test_A, Sandbox_B, ...)
-│   ├── Scripts/
-│   │   ├── Data/            # ScriptableObject, lớp dữ liệu (Model)
-│   │   ├── Controllers/     # Điều khiển logic
-│   │   └── Views/           # Hiển thị / UI
-│   ├── Prefabs/
-│   ├── Models/              # Model 3D (.fbx, .glb)
-│   ├── Materials/
-│   ├── Textures/
-│   ├── UI/                  # Icon, font, sprite
-│   └── Data/                # Asset ScriptableObject (giai đoạn sinh trưởng, câu hỏi quiz)
+├── PlantGrowth_AR/                  # Dự án Unity
+│   ├── Assets/
+│   │   ├── Markers/                 # Ảnh marker và Reference Image Library (BeanImageLibrary)
+│   │   ├── Materials/
+│   │   ├── Models/                  # Model 3D hạt và mầm (.glb)
+│   │   ├── Prefabs/                 # BeanAnchor: cây được gắn lên marker
+│   │   ├── Resources/               # PlantQuiz.json (câu hỏi quiz)
+│   │   ├── Scenes/
+│   │   │   ├── Main/                # AR_BeanTracking: scene chính (chỉ 1 người sửa tại một thời điểm)
+│   │   │   └── Dev/                 # Scene cá nhân để thử nghiệm
+│   │   ├── Scripts/
+│   │   │   ├── BeanImageTracker.cs  # Nhận marker, gắn cây
+│   │   │   ├── PlantGrowthController.cs  # Trạng thái mô phỏng, điều kiện nước/ánh sáng
+│   │   │   └── PlantGrowth/         # Animation, giao diện, hotspot, cử chỉ, so sánh, quiz
+│   │   ├── Settings/                # URP, Build Profiles
+│   │   ├── Textures/
+│   │   ├── UI/                      # Sprite giao diện
+│   │   └── XR/                      # Cấu hình ARCore và XR Simulation
+│   ├── Packages/
+│   ├── ProjectSettings/
+│   └── PlantGrowthTools/            # Script dựng/kiểm tra scene và tạo model (không build vào app)
 └── docs/
-    ├── design/              # Sơ đồ lớp, bảng giai đoạn, wireframe
-    ├── assets/              # asset-log.md (nguồn và giấy phép model)
-    └── meeting-notes/       # Biên bản họp
+    ├── design/                      # Tổng quan, yêu cầu, sơ đồ
+    ├── project_management/          # Kế hoạch theo tuần
+    └── asset-log.md                 # Nguồn và giấy phép asset
 ```
 
 Đặt tên: thư mục và file **không dấu, không khoảng trắng** (dùng `PascalCase` cho script/prefab, `kebab-case` hoặc `snake_case` cho tài liệu).
@@ -149,7 +156,7 @@ Các định dạng sau được theo dõi bằng Git LFS (cấu hình trong `.g
 - [ ] Không có file rác (`Library/`, build, file tạm); `.meta` đầy đủ
 - [ ] Đã merge `origin/main` vào nhánh và giải quyết xung đột
 - [ ] Code có comment ở chỗ khó hiểu, đặt tên rõ nghĩa
-- [ ] Nếu thêm asset bên ngoài: đã ghi nguồn và giấy phép vào `docs/assets/asset-log.md`
+- [ ] Nếu thêm asset bên ngoài: đã ghi nguồn và giấy phép vào `docs/asset-log.md`
 
 ### Khi review
 
@@ -189,7 +196,7 @@ Các định dạng sau được theo dõi bằng Git LFS (cấu hình trong `.g
 
 ## 9. Asset, bản quyền và tài liệu
 
-- Chỉ dùng asset **miễn phí có giấy phép rõ ràng** (CC0, CC-BY, v.v.). Mỗi asset phải được ghi vào `docs/assets/asset-log.md`: tên, URL nguồn, tác giả, giấy phép, số tam giác (triangle).
+- Chỉ dùng asset **miễn phí có giấy phép rõ ràng** (CC0, CC-BY, v.v.). Mỗi asset phải được ghi vào `docs/asset-log.md`: tên, URL nguồn, tác giả, giấy phép, số tam giác (triangle).
 - Asset yêu cầu ghi nhận tác giả (CC-BY) phải được liệt kê trong màn hình "About" của app.
 - Giới hạn tài nguyên theo yêu cầu phi chức năng: mỗi model cây ≤ 10k tam giác.
 - File thiết kế (Figma) giữ trên Figma; chỉ xuất ảnh wireframe/sơ đồ cuối cùng vào `docs/design/`.
