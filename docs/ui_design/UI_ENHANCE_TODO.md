@@ -48,4 +48,6 @@
   - Appears after 5s of inactivity on 2nd & 3rd successful marker scan
   - Gets dismissed when the user taps the screen in the framing guide area
 
-- [PENDING] Ensure hotspots are initialized at the right locations and actually follow and stay on the right part as the model's rotated
+- [WAITING FOR QA] Ensure hotspots are initialized at the right locations and actually follow and stay on the right part as the model's rotated
+
+- [PENDING] Allow seeking of progress on the playback bar only if current condition has been played through manually before.

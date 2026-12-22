@@ -21,6 +21,10 @@ namespace PlantGrowth
         private Cotyledon right;
         private bool initialized;
         private bool invalidSetup;
+        private Renderer[] leftLeafRenderers;
+        private Renderer[] rightLeafRenderers;
+        private Renderer[] leftPeelRenderers;
+        private Renderer[] rightPeelRenderers;
 
         public float LeafExpansion { get; private set; }
         public float LeafOpening { get; private set; }
@@ -32,6 +36,51 @@ namespace PlantGrowth
 
         public void Sample(float seconds, Vector3 crownPosition, float openingMultiplier, Color cotyledonColor) =>
             SamplePose(seconds, crownPosition, openingMultiplier, cotyledonColor);
+
+        /// <summary>Returns the live world-space center of an active cotyledon leaf mesh.</summary>
+        public bool TryGetCotyledonsWorldPosition(out Vector3 worldPosition)
+        {
+            if (TryGetRenderersWorldCenter(rightLeafRenderers, out worldPosition) ||
+                TryGetRenderersWorldCenter(leftLeafRenderers, out worldPosition))
+                return true;
+
+            worldPosition = transform.TransformPoint(AuthoredCrown);
+            return true;
+        }
+
+        /// <summary>Returns the live world-space center of an active seed coat peel clinging to a cotyledon.</summary>
+        public bool TryGetSeedCoatPeelWorldPosition(out Vector3 worldPosition)
+        {
+            return TryGetRenderersWorldCenter(leftPeelRenderers, out worldPosition) ||
+                   TryGetRenderersWorldCenter(rightPeelRenderers, out worldPosition);
+        }
+
+        private static bool TryGetRenderersWorldCenter(Renderer[] renderers, out Vector3 worldCenter)
+        {
+            worldCenter = default;
+            if (renderers == null || renderers.Length == 0)
+                return false;
+
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy)
+                    continue;
+                Bounds b = r.bounds;
+                if (b.size.sqrMagnitude <= 1e-10f)
+                    continue;
+                sum += b.center;
+                count++;
+            }
+
+            if (count == 0)
+                return false;
+
+            worldCenter = sum / count;
+            return true;
+        }
 
         private void SamplePose(float seconds, Vector3 crownPosition, float openingMultiplier, Color? cotyledonColor)
         {
@@ -62,7 +111,12 @@ namespace PlantGrowth
 
             left = new Cotyledon(leftLeaf, leftPeel, transform, 1f);
             right = new Cotyledon(rightLeaf, rightPeel, transform, -1f);
+            leftLeafRenderers = leftLeaf.GetComponentsInChildren<Renderer>(true);
+            rightLeafRenderers = rightLeaf.GetComponentsInChildren<Renderer>(true);
+            leftPeelRenderers = leftPeel.GetComponentsInChildren<Renderer>(true);
+            rightPeelRenderers = rightPeel.GetComponentsInChildren<Renderer>(true);
             initialized = true;
+
             return true;
         }
 

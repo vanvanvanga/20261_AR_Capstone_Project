@@ -93,6 +93,8 @@ namespace PlantGrowth
         public Vector3 JunctionPosition { get; private set; } = ToUnity(EarlyJunction);
         // Diem nam tren tam than (giua tru duoi la mam), dung cho hotspot Hypocotyl.
         public Vector3 HypocotylMidPosition { get; private set; } = ToUnity(EarlyJunction);
+        public Vector3 PrimaryRootMidPosition { get; private set; } = ToUnity(EarlyJunction);
+        public Vector3 LateralRootMidPosition { get; private set; } = ToUnity(EarlyJunction);
         public Vector3 RootTipPosition { get; private set; } = ToUnity(EarlyJunction);
         public float PrimaryRootLength { get; private set; }
         public float HypocotylLength { get; private set; }
@@ -117,6 +119,8 @@ namespace PlantGrowth
             JunctionPosition = ToUnity(RootPoint(0f, emerge, elongate, rise));
             CrownPosition = ShootPoint(1f, rise, hypocotylLengthMultiplier);
             HypocotylMidPosition = JunctionPosition;
+            PrimaryRootMidPosition = JunctionPosition;
+            LateralRootMidPosition = JunctionPosition;
             RootTipPosition = ToUnity(RootPoint(1f, emerge, elongate, rise));
             PrimaryRootLength = 0f;
             HypocotylLength = 0f;
@@ -152,6 +156,7 @@ namespace PlantGrowth
         private void DrawAxis(float emerge, float elongate, float rise, float hypocotylLengthMultiplier)
         {
             Vector3 previous = RootTipPosition;
+            int primaryRootAnchorRing = RootSegments * 3 / 10;
             for (int ring = 0; ring <= RootSegments; ring++)
             {
                 float u = 1f - (float)ring / RootSegments;
@@ -160,6 +165,8 @@ namespace PlantGrowth
                     ShapeAt(SeedlingRadii, u), elongate);
                 float radius = Mathf.Lerp(earlyRadius, ShapeAt(SproutRadii, FinalJunction * (1f - u)), rise);
                 axis.SetRing(ring, center, radius * Millimeter);
+                if (ring == primaryRootAnchorRing)
+                    PrimaryRootMidPosition = center;
                 PrimaryRootLength += Vector3.Distance(previous, center);
                 previous = center;
             }
@@ -204,6 +211,8 @@ namespace PlantGrowth
             }
 
             VisibleLateralRoots++;
+            bool captureAnchor = VisibleLateralRoots == 1;
+            int lateralAnchorRing = BranchSegments * 2 / 3;
             BranchShape end = SproutBranches[index];
             BranchShape start = index < SeedlingBranches.Length ? SeedlingBranches[index] : end;
             float attachment = Mathf.Lerp(start.Attachment, end.Attachment, rise);
@@ -215,7 +224,10 @@ namespace PlantGrowth
                 float t = u * growth;
                 Vector3 offset = Vector3.Lerp(PointAt(start.Offsets, t), PointAt(end.Offsets, t), rise);
                 float radius = ShapeAtBranch(baseRadius, u);
-                branch.SetRing(ring, ToUnity(origin + offset), radius * Millimeter);
+                Vector3 ringCenter = ToUnity(origin + offset);
+                branch.SetRing(ring, ringCenter, radius * Millimeter);
+                if (captureAnchor && ring == lateralAnchorRing)
+                    LateralRootMidPosition = ringCenter;
             }
             branch.Render(BranchSegments + 1, false);
         }
