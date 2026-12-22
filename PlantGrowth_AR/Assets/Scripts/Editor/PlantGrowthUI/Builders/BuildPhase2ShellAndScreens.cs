@@ -394,6 +394,11 @@ public static class BuildPhase2ShellAndScreens
             var imgTitle = UIKitBuilder.CreateLabel("ImageTitle", ph.transform, theme.fontBold, theme.labelSize, theme.espresso, TextAlignmentOptions.Center, "Guide Preview", true, scale, theme);
             var imgCap = UIKitBuilder.CreateLabel("Caption", ph.transform, theme.fontRegular, theme.captionSize, theme.mutedStone, TextAlignmentOptions.Center, "Image Placeholder (16:9)", true, scale, theme);
 
+            // No guide images yet: hide the frame. ignoreLayout is required because MeasureStackedHeight also counts
+            // inactive children, so this must run before acc.Wire measures the body.
+            phLe.ignoreLayout = true;
+            ph.SetActive(false);
+
             var acc = card.GetComponent<UIAccordionItem>();
             acc.Wire(hdrBtn, chev.rectTransform, bLe2, bGroup, audio, startExpanded: i == 0, widthFallback: 1120f);
 
