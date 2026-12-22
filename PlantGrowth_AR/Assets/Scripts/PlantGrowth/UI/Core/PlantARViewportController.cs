@@ -56,6 +56,7 @@ namespace PlantGrowth.UI
             if (coordinator != null)
             {
                 coordinator.ZoomScaleChanged += OnCoordinatorZoomScaleChanged;
+                coordinator.ViewResetRequested += ResetView;
                 OnCoordinatorZoomScaleChanged(coordinator.ZoomScale);
             }
         }
@@ -63,7 +64,10 @@ namespace PlantGrowth.UI
         private void OnDisable()
         {
             if (coordinator != null)
+            {
                 coordinator.ZoomScaleChanged -= OnCoordinatorZoomScaleChanged;
+                coordinator.ViewResetRequested -= ResetView;
+            }
         }
 
         private void OnCoordinatorZoomScaleChanged(float scale)
@@ -112,6 +116,8 @@ namespace PlantGrowth.UI
             if (model != null)
                 model.localRotation = viewRotation;
             SetZoom(DefaultZoom);
+            if (coordinator != null)
+                coordinator.SetViewRotated(false);
         }
 
         private void Update()
@@ -285,6 +291,7 @@ namespace PlantGrowth.UI
 
             model.rotation = rotation * model.rotation;
             viewRotation = model.localRotation;
+            coordinator.SetViewRotated(Quaternion.Angle(viewRotation, Quaternion.identity) > 0.5f);
         }
 
         private void MarkGesturePerformed()

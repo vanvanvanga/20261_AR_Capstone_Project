@@ -75,9 +75,12 @@ namespace PlantGrowth.UI
         public bool HotspotsVisible { get; }
         public int ExploredPartCount { get; }
         public SystemSubState SystemState { get; }
+        /// <summary>True while the plant is turned away from its initial angle or the zoom differs from the default.</summary>
+        public bool ViewChanged { get; }
 
-        public bool CanRestart => HasPlant && Playback != PlaybackStatus.Playing &&
-                                  (ObservationProgress > 0.005f || Playback == PlaybackStatus.Paused || Playback == PlaybackStatus.Completed);
+        public bool HasGrowthToRestart =>
+            ObservationProgress > 0.005f || Playback == PlaybackStatus.Paused || Playback == PlaybackStatus.Completed;
+        public bool CanRestart => HasPlant && Playback != PlaybackStatus.Playing && (HasGrowthToRestart || ViewChanged);
         public bool CanOpenParts => HasPlant && Playback != PlaybackStatus.Playing;
         public bool CanOpenConditions => HasPlant && Playback != PlaybackStatus.Playing;
         public bool CanOpenGallery => SavedResultCount > 0 && Playback != PlaybackStatus.Playing;
@@ -171,7 +174,8 @@ namespace PlantGrowth.UI
             float zoomScale,
             bool hotspotsVisible,
             int exploredPartCount,
-            SystemSubState systemState)
+            SystemSubState systemState,
+            bool viewChanged = false)
         {
             HasPlant = hasPlant;
             IsTracking = isTracking;
@@ -197,6 +201,7 @@ namespace PlantGrowth.UI
             HotspotsVisible = hotspotsVisible;
             ExploredPartCount = exploredPartCount;
             SystemState = systemState;
+            ViewChanged = viewChanged;
         }
 
         public bool Equals(PlantARHudSnapshot other) =>
@@ -223,7 +228,8 @@ namespace PlantGrowth.UI
             ZoomScale.Equals(other.ZoomScale) &&
             HotspotsVisible == other.HotspotsVisible &&
             ExploredPartCount == other.ExploredPartCount &&
-            SystemState == other.SystemState;
+            SystemState == other.SystemState &&
+            ViewChanged == other.ViewChanged;
 
         public override bool Equals(object obj) => obj is PlantARHudSnapshot other && Equals(other);
 
@@ -252,6 +258,7 @@ namespace PlantGrowth.UI
             hash.Add(HotspotsVisible);
             hash.Add(ExploredPartCount);
             hash.Add(SystemState);
+            hash.Add(ViewChanged);
             return hash.ToHashCode();
         }
     }

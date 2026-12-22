@@ -298,6 +298,7 @@ namespace PlantGrowth.UI
             public string hotspotsHidden = "Hotspots Hidden";
             public string alreadyDay0 = "Already at Day 0";
             public string restartedDay0 = "Restarted to Day 0";
+            public string viewReset = "View reset";
             public string speedFormat = "Speed {0}×";
             public string growToDay5 = "Grow to Day 5 before saving";
             public string alreadyCollected = "Already Collected";

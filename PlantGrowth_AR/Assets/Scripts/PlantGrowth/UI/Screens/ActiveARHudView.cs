@@ -293,7 +293,7 @@ namespace PlantGrowth.UI
             coordinator.ResetExperiment();
             if (replayButton != null && replayButton.Icon != null)
                 UITransitionHelper.SpinZCCW(this, replayButton.Icon.rectTransform, 0.48f);
-            coordinator.ShowToast(coordinator.Text.toasts.restartedDay0);
+            coordinator.ShowToast(s.HasGrowthToRestart ? coordinator.Text.toasts.restartedDay0 : coordinator.Text.toasts.viewReset);
         }
 
         private void OnGalleryClicked()
