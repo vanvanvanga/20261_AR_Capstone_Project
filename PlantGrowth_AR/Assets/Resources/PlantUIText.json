@@ -15,7 +15,7 @@
     "dayLabel": "Day",
     "daySummaryFormat": "Day {0}",
     "dayStageFormat": "Day {0} · {1}",
-    "saveReadyPrefix": "New observation ready! Tap.",
+    "saveReadyPrefix": "New observation ready! Tap",
     "saveReadySuffix": "to collect.",
     "partsTitleFormat": "Parts ({0}/5)",
     "undiscoveredPart": "Undiscovered Part",

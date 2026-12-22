@@ -41,7 +41,7 @@ namespace PlantGrowth.UI
             public string dayLabel = "Day";
             public string daySummaryFormat = "Day {0}";
             public string dayStageFormat = "Day {0} · {1}";
-            public string saveReadyPrefix = "New condition ready! Tap";
+            public string saveReadyPrefix = "New observation ready! Tap";
             public string saveReadySuffix = "to collect.";
             public string partsTitleFormat = "Parts ({0}/5)";
             public string undiscoveredPart = "Undiscovered Part";
@@ -58,9 +58,9 @@ namespace PlantGrowth.UI
             public string restartTooltip = "Restart";
             public string restartDisabledTooltip = "Already at Day 0";
             public string galleryTooltip = "Gallery";
-            public string galleryLockedTooltip = "Save 1 condition first";
+            public string galleryLockedTooltip = "Record 1 observation first";
             public string galleryPlayingTooltip = "Pause playback to view Gallery";
-            public string saveTooltip = "Save (Snap) Condition";
+            public string saveTooltip = "Save (Snap) Observation";
             public string hideHotspotsTooltip = "Hide Hotspots";
             public string showHotspotsTooltip = "Show Hotspots";
         }
@@ -117,14 +117,14 @@ namespace PlantGrowth.UI
         public sealed class GalleryText
         {
             public string title = "Gallery";
-            public string deleteTitle = "Delete Conditions";
+            public string deleteTitle = "Delete Observations";
             public string edit = "Manage...";
             public string cancel = "Cancel";
             public string all = "All";
             public string none = "None";
             public string deleteCountFormat = "Delete ({0})";
-            public string emptyTitle = "No Conditions Collected Yet";
-            [TextArea(2, 4)] public string emptyBody = "Finish growing a mung bean in AR and tap the camera Save button to collect your first condition.";
+            public string emptyTitle = "No Observations Collected Yet";
+            [TextArea(2, 4)] public string emptyBody = "Finish growing a mung bean in AR and tap the camera Save button to collect your first observation.";
             public string backToAr = "Back to AR Lab";
             public string progressHintFormat = "{0}/6 collected · Pick 2 to compare";
             public string selectedToDeleteFormat = "{0} selected to delete";
@@ -200,13 +200,13 @@ namespace PlantGrowth.UI
             public string title = "Overall Progress";
             public string celebrateBtn = "Celebrate";
             public string overallLabel = "Overall Completion";
-            public string allMastered = "All milestones mastered!";
+            public string allMastered = "All milestones cleared!";
             public string milestonesCountFormat = "{0}/3 milestones completed";
             public string pillarConditionsTitle = "Conditions Collected";
             public string pillarPartsTitle = "Plant Parts Explored";
             public string pillarQuizTitle = "Quiz Mastery";
             public string ratioFormat = "{0} / {1}";
-            public string resetConditions = "Reset conditions";
+            public string resetConditions = "Reset observations";
             public string resetParts = "Reset parts";
             public string resetQuiz = "Reset quiz";
             public string resetAll = "Reset All Progress";
@@ -250,7 +250,7 @@ namespace PlantGrowth.UI
                 new HelpStepText
                 {
                     title = "4. Compare & Take Quiz",
-                    body = "Select any 2 saved conditions in Gallery to compare growth metrics, then test your knowledge in Quiz.",
+                    body = "Select any 2 recorded observations in Gallery to compare growth metrics, then test your knowledge in Quiz.",
                     imageLabel = "Side-by-Side Compare & Quiz"
                 }
             };
@@ -277,10 +277,10 @@ namespace PlantGrowth.UI
         public sealed class DialogsText
         {
             public string cancel = "Cancel";
-            public string deleteSingleTitle = "Delete Saved Condition?";
-            [TextArea(2, 3)] public string deleteSingleBody = "Remove this saved experiment from your Gallery?";
+            public string deleteSingleTitle = "Delete Recorded Observation?";
+            [TextArea(2, 3)] public string deleteSingleBody = "Remove this recorded observation from your Gallery?";
             public string deleteSingleConfirm = "Delete";
-            public string deleteMultiTitleFormat = "Delete {0} Condition{1}?";
+            public string deleteMultiTitleFormat = "Delete {0} Observation{1}?";
             [TextArea(2, 3)] public string deleteMultiBodyFormat = "Remove {0} selected experiment{1} from your Gallery?";
             public string resetPillarTitleFormat = "Reset {0}?";
             public string resetAllLabel = "All Progress";
@@ -292,8 +292,8 @@ namespace PlantGrowth.UI
         public sealed class ToastsText
         {
             public string pauseFirst = "Pause playback first";
-            public string saveOneToUnlockQuiz = "Save 1 condition first to unlock Quiz";
-            public string saveOneFirst = "Save 1 condition first";
+            public string saveOneToUnlockQuiz = "Record 1 observation first to unlock Quiz";
+            public string saveOneFirst = "Record 1 observation first";
             public string hotspotsVisible = "Hotspots Visible";
             public string hotspotsHidden = "Hotspots Hidden";
             public string alreadyDay0 = "Already at Day 0";
@@ -301,10 +301,10 @@ namespace PlantGrowth.UI
             public string speedFormat = "Speed {0}×";
             public string growToDay5 = "Grow to Day 5 before saving";
             public string alreadyCollected = "Already Collected";
-            public string conditionSavedFormat = "Condition Saved ({0}/6)";
+            public string conditionSavedFormat = "Observation Recorded ({0}/6)";
             public string partDiscoveredFormat = "Part Discovered ({0}/5)";
             public string conditionDeleted = "Condition Deleted";
-            public string multiDeletedFormat = "Deleted {0} Condition{1}";
+            public string multiDeletedFormat = "Deleted {0} Observation{1}";
             public string progressReset = "Progress Reset";
             public string playThroughToSeek = "Play through this observation once to seek";
         }
@@ -320,7 +320,7 @@ namespace PlantGrowth.UI
             public string quizMasteryTitle = "Quiz Mastery Badge!";
             [TextArea(2, 3)] public string quizMasterySubtitleFormat = "Perfect {0}/{1} score ({2}).";
             public string previewTitle = "Milestone Unlocked!";
-            [TextArea(2, 3)] public string previewSubtitle = "Badge Celebration dialog triggers at Quiz mastery, 5/5 Parts, or 6/6 Conditions.";
+            [TextArea(2, 3)] public string previewSubtitle = "Badge Celebration dialog triggers at Quiz mastery, 5/5 Parts, or 6/6 Observations.";
         }
 
         public TabsText tabs = new();

@@ -51,3 +51,13 @@
 - [WAITING FOR QA] Ensure hotspots are initialized at the right locations and actually follow and stay on the right part as the model's rotated
 
 - [WAITING FOR QA] Allow seeking of progress on the playback bar only if current condition has been played through manually before.
+
+- [PENDING] Gesture hints have background filled brown in actual app, even though it appears without background in Play mode
+
+- Improve gestures: Allow moving the model, make clearer how rotate works, set base model size bigger
+
+- Hide day narration box if overall progress if reset to 0.
+
+<!-- ffmpeg -y -c:v libvpx -i "PlantGrowth_AR\Assets\Resources\Videos\swipe.webm" -vf "format=rgba,scale=256:256:flags=lanczos,tile=8x5:color=0x00000000" -frames:v 1 "PlantGrowth_AR\Assets\Resources\Videos\swipe_sheet.png"
+
+ffmpeg -y -c:v libvpx -i "PlantGrowth_AR\Assets\Resources\Videos\spread.webm" -vf "format=rgba,scale=256:256:flags=lanczos,tile=8x5:color=0x00000000" -frames:v 1 "PlantGrowth_AR\Assets\Resources\Videos\spread_sheet.png" -->

@@ -26,7 +26,7 @@ MonoBehaviour:
     dayLabel: Day
     daySummaryFormat: Day {0}
     dayStageFormat: "Day {0} \xB7 {1}"
-    saveReadyPrefix: New condition ready! Tap
+    saveReadyPrefix: New observation ready! Tap
     saveReadySuffix: to collect.
     partsTitleFormat: Parts ({0}/5)
     undiscoveredPart: Undiscovered Part
@@ -43,9 +43,9 @@ MonoBehaviour:
     restartTooltip: Restart
     restartDisabledTooltip: Already at Day 0
     galleryTooltip: Gallery
-    galleryLockedTooltip: Save 1 condition first
+    galleryLockedTooltip: Record 1 observation first
     galleryPlayingTooltip: Pause playback to view Gallery
-    saveTooltip: Save (Snap) Condition
+    saveTooltip: Record Observation
     hideHotspotsTooltip: Hide Hotspots
     showHotspotsTooltip: Show Hotspots
   stages:
@@ -86,14 +86,14 @@ MonoBehaviour:
     done: Done
   gallery:
     title: Gallery
-    deleteTitle: Delete Conditions
+    deleteTitle: Delete Observations
     edit: Manage...
     cancel: Cancel
     all: All
     none: None
     deleteCountFormat: Delete ({0})
-    emptyTitle: No Conditions Collected Yet
-    emptyBody: Finish growing a mung bean in AR and tap the camera Save button to collect your first condition.
+    emptyTitle: No Observations Recorded Yet
+    emptyBody: Finish growing a mung bean in AR and tap the camera Snap button to record your first observation.
     backToAr: Back to AR Lab
     progressHintFormat: "{0}/6 collected \xB7 Pick 2 to compare"
     selectedToDeleteFormat: '{0} selected to delete'
@@ -159,7 +159,7 @@ MonoBehaviour:
     overallLabel: Overall Completion
     allMastered: All milestones mastered!
     milestonesCountFormat: '{0}/3 milestones completed'
-    pillarConditionsTitle: Conditions Collected
+    pillarConditionsTitle: Observations Collected
     pillarPartsTitle: Plant Parts Explored
     pillarQuizTitle: Quiz Mastery
     ratioFormat: '{0} / {1}'
@@ -179,11 +179,11 @@ MonoBehaviour:
     - title: 2. Explore 3D Parts & Zoom
       body: "Drag to rotate, pinch or drag the Zoom FAB (1.0\xD7\u20133.0\xD7), and tap hotspot pins to discover all 5 plant parts."
       imageLabel: 3D Parts & Zoom Controls
-    - title: 3. Test Conditions & Save (Snap)
-      body: Adjust Water and Light sliders, let the bean finish growing, then tap the center Save shutter button to collect.
+    - title: 3. Test Conditions & Record
+      body: Adjust Water and Light sliders, let the bean finish growing, then tap the center Snap shutter button to collect.
       imageLabel: Condition Sliders & Camera Snap
     - title: 4. Compare & Take Quiz
-      body: Select any 2 saved conditions in Gallery to compare growth metrics, then test your knowledge in Quiz.
+      body: Select any 2 recorded observations in Gallery to compare growth metrics, then test your knowledge in Quiz.
       imageLabel: Side-by-Side Compare & Quiz
   system:
     permTitle: Camera Permission Required
@@ -211,8 +211,8 @@ MonoBehaviour:
     resetConfirm: Reset
   toasts:
     pauseFirst: Pause playback first
-    saveOneToUnlockQuiz: Save 1 condition first to unlock Quiz
-    saveOneFirst: Save 1 condition first
+    saveOneToUnlockQuiz: Record at least 1 observation first to unlock Quiz
+    saveOneFirst: Record 1 observation first
     hotspotsVisible: Hotspots Visible
     hotspotsHidden: Hotspots Hidden
     alreadyDay0: Already at Day 0
@@ -220,11 +220,12 @@ MonoBehaviour:
     speedFormat: "Speed {0}\xD7"
     growToDay5: Grow to Day 5 before saving
     alreadyCollected: Already Collected
-    conditionSavedFormat: Condition Saved ({0}/6)
+    conditionSavedFormat: Observation Recorded ({0}/6)
     partDiscoveredFormat: Part Discovered ({0}/5)
-    conditionDeleted: Condition Deleted
-    multiDeletedFormat: Deleted {0} Condition{1}
+    conditionDeleted: Observation Deleted
+    multiDeletedFormat: Deleted {0} Observation{1}
     progressReset: Progress Reset
+    playThroughToSeek: Play through this observation once to seek
   celebrations:
     awesomeBtn: Awesome!
     allPartsTitle: All 5 Parts Explored!
@@ -232,6 +233,6 @@ MonoBehaviour:
     galleryCompleteTitle: Gallery Complete (6/6)!
     galleryCompleteSubtitle: "You explored every Water \xD7 Light combination."
     quizMasteryTitle: Quiz Mastery Badge!
-    quizMasterySubtitleFormat: Perfect {0}/{1} score ({2}).
+    quizMasterySubtitleFormat: You achieved a perfect {0}/{1} in {2}!
     previewTitle: Milestone Unlocked!
-    previewSubtitle: Badge Celebration dialog triggers at Quiz mastery, 5/5 Parts, or 6/6 Conditions.
+    previewSubtitle: Badge Celebration dialog triggers at Quiz mastery, 5/5 Parts, or 6/6 Observations.

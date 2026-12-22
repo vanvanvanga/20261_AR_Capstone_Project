@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using UnityEngine.Video;
 
 namespace PlantGrowth.UI
 {
@@ -19,9 +18,12 @@ namespace PlantGrowth.UI
         private const int MaxHintScanCount = 3;
         private const float InactivityDelaySeconds = 5f;
         private const float RescanTrackingLostThresholdSec = 3f;
-        private const string SwipeVideoResourcePath = "Videos/swipe";
-        private const string SpreadVideoResourcePath = "Videos/spread";
-        private const int VideoTextureSize = 256;
+        private const string SwipeSheetResourcePath = "Videos/swipe_sheet";
+        private const string SpreadSheetResourcePath = "Videos/spread_sheet";
+        private const int SheetCols = 8;
+        private const int SheetRows = 5;
+        private const int SheetFrameCount = 37;
+        private const float SheetFps = 25f;
         private const float HintOpacity = 0.65f; // Adjust 0.4f–0.85f to taste
 
         private PlantARHudCoordinator coordinator;
@@ -34,13 +36,12 @@ namespace PlantGrowth.UI
         private CanvasGroup cardGroup;
         private TMP_Text dismissHintLabel;
 
-        private VideoPlayer swipePlayer;
-        private VideoPlayer spreadPlayer;
-        private RenderTexture swipeTexture;
-        private RenderTexture spreadTexture;
+        private RawImage swipeImage;
+        private RawImage spreadImage;
 
         private bool built;
         private bool hintVisible;
+        private int lastSheetFrame = -1;
         private bool videosStarted;
         private bool waitingForInactivity;
         private bool dismissedForCurrentScan;
@@ -89,13 +90,6 @@ namespace PlantGrowth.UI
             }
 
             HideImmediate();
-        }
-
-        private void OnDestroy()
-        {
-            StopVideos();
-            ReleaseRenderTexture(ref swipeTexture);
-            ReleaseRenderTexture(ref spreadTexture);
         }
 
         private void OnViewportGesture()
@@ -207,7 +201,6 @@ namespace PlantGrowth.UI
             // 1. If tooltip is visible: animate continuously & dismiss on tap inside the framing guide area.
             if (hintVisible)
             {
-                PlayVideos();
                 AnimateIcons();
 
                 if (pressedThisFrame && framingZoneRect != null)
@@ -252,7 +245,8 @@ namespace PlantGrowth.UI
 
             framingZoneRect.gameObject.SetActive(true);
             cardRoot.SetActive(true);
-            PlayVideos();
+            lastSheetFrame = -1;
+            ApplySpriteSheetFrame(0);
             visibilityAnim = UITransitionHelper.PopIn(this, cardRect, cardGroup, 0.92f, 0.24f);
         }
 
@@ -267,8 +261,6 @@ namespace PlantGrowth.UI
                 StopCoroutine(visibilityAnim);
                 visibilityAnim = null;
             }
-
-            StopVideos();
 
             if (cardRoot == null || !cardRoot.activeSelf)
                 return;
@@ -287,59 +279,39 @@ namespace PlantGrowth.UI
                 StopCoroutine(visibilityAnim);
                 visibilityAnim = null;
             }
-            StopVideos();
             if (cardRoot != null)
                 cardRoot.SetActive(false);
-        }
-
-        private void PlayVideos()
-        {
-            if (videosStarted)
-                return;
-
-            bool startedAny = false;
-            if (swipePlayer != null && swipePlayer.clip != null && swipePlayer.isActiveAndEnabled)
-            {
-                swipePlayer.Play();
-                startedAny = true;
-            }
-            if (spreadPlayer != null && spreadPlayer.clip != null && spreadPlayer.isActiveAndEnabled)
-            {
-                spreadPlayer.Play();
-                startedAny = true;
-            }
-
-            if (startedAny)
-                videosStarted = true;
-        }
-
-        private void StopVideos()
-        {
-            videosStarted = false;
-            if (swipePlayer != null && swipePlayer.isPlaying) swipePlayer.Stop();
-            if (spreadPlayer != null && spreadPlayer.isPlaying) spreadPlayer.Stop();
-            ClearRenderTextureTransparent(swipeTexture);
-            ClearRenderTextureTransparent(spreadTexture);
-        }
-
-        private static void ClearRenderTextureTransparent(RenderTexture rt)
-        {
-            if (rt == null) return;
-            RenderTexture prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            GL.Clear(false, true, Color.clear);
-            RenderTexture.active = prev;
         }
 
         private void AnimateIcons()
         {
             animTime += Time.unscaledDeltaTime;
+
+            int frame = Mathf.FloorToInt(animTime * SheetFps) % SheetFrameCount;
+            if (frame != lastSheetFrame)
+            {
+                lastSheetFrame = frame;
+                ApplySpriteSheetFrame(frame);
+            }
+
             if (dismissHintLabel != null)
             {
                 Color c = dismissHintLabel.color;
                 c.a = 0.72f + 0.28f * (0.5f + 0.5f * Mathf.Sin(animTime * 2.2f));
                 dismissHintLabel.color = c;
             }
+        }
+
+        private void ApplySpriteSheetFrame(int frame)
+        {
+            int col = frame % SheetCols;
+            int rowFromTop = frame / SheetCols;
+            float cellW = 1f / SheetCols;
+            float cellH = 1f / SheetRows;
+            var uv = new Rect(col * cellW, (SheetRows - 1 - rowFromTop) * cellH, cellW, cellH);
+
+            if (swipeImage != null) swipeImage.uvRect = uv;
+            if (spreadImage != null) spreadImage.uvRect = uv;
         }
 
         private void EnsureBuilt()
@@ -398,21 +370,19 @@ namespace PlantGrowth.UI
             rowHlg.childForceExpandWidth = false;
             rowHlg.childForceExpandHeight = false;
 
-            CreateVideoCueColumn(rowObj.transform, "RotateCue", theme, scale,
-                SwipeVideoResourcePath, "Drag to rotate", out swipePlayer, out swipeTexture);
-            CreateVideoCueColumn(rowObj.transform, "PinchCue", theme, scale,
-                SpreadVideoResourcePath, "Pinch to zoom", out spreadPlayer, out spreadTexture);
-
+            swipeImage = CreateSpriteSheetCueColumn(rowObj.transform, "RotateCue", theme, scale,
+    SwipeSheetResourcePath, "Drag to rotate");
+            spreadImage = CreateSpriteSheetCueColumn(rowObj.transform, "PinchCue", theme, scale,
+                SpreadSheetResourcePath, "Pinch to zoom");
             dismissHintLabel = CreateLabel("DismissHint", cardRoot.transform, theme.fontBold, theme.microSize,
                 theme.ivory, "Tap here to dismiss", scale, UIScaleRole.Micro);
 
             cardRoot.SetActive(false);
         }
 
-        private void CreateVideoCueColumn(
-            Transform parent, string name, UITheme theme, UIScaleConfig scale,
-            string videoResourcePath, string caption,
-            out VideoPlayer player, out RenderTexture targetTexture)
+        private static RawImage CreateSpriteSheetCueColumn(
+    Transform parent, string name, UITheme theme, UIScaleConfig scale,
+    string sheetResourcePath, string caption)
         {
             var col = new GameObject(name, typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(LayoutElement));
             col.transform.SetParent(parent, false);
@@ -429,60 +399,26 @@ namespace PlantGrowth.UI
             vlg.childForceExpandWidth = false;
             vlg.childForceExpandHeight = false;
 
-            targetTexture = new RenderTexture(VideoTextureSize, VideoTextureSize, 0, RenderTextureFormat.ARGB32)
-            {
-                name = $"{name}_RT"
-            };
-            targetTexture.Create();
-            ClearRenderTextureTransparent(targetTexture);
+            var animObj = new GameObject("GestureGraphic", typeof(RectTransform), typeof(RawImage), typeof(LayoutElement));
+            animObj.transform.SetParent(col.transform, false);
+            var aLe = animObj.GetComponent<LayoutElement>();
+            aLe.minWidth = aLe.preferredWidth = 220f;
+            aLe.minHeight = aLe.preferredHeight = 220f;
 
-            var videoObj = new GameObject("VideoGraphic", typeof(RectTransform), typeof(RawImage), typeof(LayoutElement), typeof(VideoPlayer));
-            videoObj.transform.SetParent(col.transform, false);
-            var vLe = videoObj.GetComponent<LayoutElement>();
-            vLe.minWidth = vLe.preferredWidth = 220f;
-            vLe.minHeight = vLe.preferredHeight = 220f;
-
-            var rawImg = videoObj.GetComponent<RawImage>();
-            rawImg.texture = targetTexture;
+            var rawImg = animObj.GetComponent<RawImage>();
             rawImg.color = Color.white;
             rawImg.raycastTarget = false;
+            rawImg.uvRect = new Rect(0f, (SheetRows - 1f) / SheetRows, 1f / SheetCols, 1f / SheetRows);
 
-            player = videoObj.GetComponent<VideoPlayer>();
-            player.playOnAwake = false;
-            player.isLooping = true;
-            player.audioOutputMode = VideoAudioOutputMode.None;
-            player.renderMode = VideoRenderMode.RenderTexture;
-            player.targetTexture = targetTexture;
-            player.aspectRatio = VideoAspectRatio.FitInside;
-            player.skipOnDrop = true;
-            player.source = VideoSource.VideoClip;
-
-            VideoClip clip = Resources.Load<VideoClip>(videoResourcePath);
-            if (clip != null)
-                player.clip = clip;
+            Texture2D sheet = Resources.Load<Texture2D>(sheetResourcePath);
+            if (sheet != null)
+                rawImg.texture = sheet;
             else
-                Debug.LogWarning($"[ARGestureHintView] Missing VideoClip at Assets/Resources/{videoResourcePath}.mp4.");
+                Debug.LogWarning($"[ARGestureHintView] Missing sprite sheet at Assets/Resources/{sheetResourcePath}.png.");
 
             CreateLabel("Label", col.transform, theme.fontBold, theme.captionSize, theme.ivory, caption, scale, UIScaleRole.Caption);
+            return rawImg;
         }
-
-        private static void ClearRenderTextureWhite(RenderTexture rt)
-        {
-            if (rt == null) return;
-            RenderTexture prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            GL.Clear(false, true, Color.white);
-            RenderTexture.active = prev;
-        }
-
-        private static void ReleaseRenderTexture(ref RenderTexture rt)
-        {
-            if (rt == null) return;
-            rt.Release();
-            Destroy(rt);
-            rt = null;
-        }
-
         private static TMP_Text CreateLabel(
             string name, Transform parent, TMP_FontAsset font, float size, Color color,
             string text, UIScaleConfig scale, UIScaleRole role)
