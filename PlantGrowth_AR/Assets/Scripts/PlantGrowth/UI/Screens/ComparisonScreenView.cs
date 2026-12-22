@@ -9,7 +9,7 @@ namespace PlantGrowth.UI
     /// <summary>
     /// Full-screen Comparison (View 7): Condition Card A (Sienna) vs B (Slate-Blue) topped with 148×148 filled leaf
     /// heroes, MetricsComparisonCard grouped vertical bar chart with behind-bar dashed gridlines, and full-box tactile
-    /// TakeawaySpoilerCard interpolating full "Water + Light" condition names on reveal.
+    /// TakeawaySpoilerCard revealing the conclusion that matches the compared pair.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ComparisonScreenView : MonoBehaviour
@@ -389,15 +389,11 @@ namespace PlantGrowth.UI
             if (spoilerHiddenRoot != null) spoilerHiddenRoot.SetActive(!takeawayRevealed);
             if (spoilerRevealedRoot != null) spoilerRevealedRoot.SetActive(takeawayRevealed);
 
-            if (coordinator == null || currentA == null || currentB == null)
+            if (currentA == null || currentB == null)
                 return;
 
-            string fullA = $"{currentA.WaterLabel} + {currentA.LightLabel}";
-            string fullB = $"{currentB.WaterLabel} + {currentB.LightLabel}";
-            string fmt = coordinator.Text.comparison.takeawayBodyFormat;
-
             if (revealedBodyLabel != null)
-                revealedBodyLabel.text = UITextCatalog.SafeFormat(fmt, $"<b>{currentA.ShortCode}</b>", fullA, $"<b>{currentB.ShortCode}</b>", fullB);
+                revealedBodyLabel.text = ExperimentResultManager.ComparisonConclusion(currentA, currentB);
         }
 
         private void RunIntroAnimations()

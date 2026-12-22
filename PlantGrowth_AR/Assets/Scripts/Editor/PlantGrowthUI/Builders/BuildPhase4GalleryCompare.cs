@@ -1037,13 +1037,12 @@ public static class BuildPhase4GalleryCompare
             UIValidationHarness.AssertButtonsRaycastable(canvas, compare.BackButton, compare.TakeawayButton);
             string p4 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase4_comparison_hidden.png", theme.parchment);
 
-            // ---- Check 5: Comparison Screen — Revealed Takeaway (full Water + Light names!) ----
+            // ---- Check 5: Comparison Screen — Revealed Takeaway (conclusion matches the compared pair) ----
             compare.TakeawayButton.onClick.Invoke();
             if (!compare.IsTakeawayRevealed ||
-                !compare.RevealedBodyText.Contains("Adequate Water + Adequate Light") ||
-                !compare.RevealedBodyText.Contains("Adequate Water + No Light"))
+                compare.RevealedBodyText != ExperimentResultManager.ComparisonConclusion(mockResults[0], mockResults[1]))
             {
-                throw new InvalidOperationException($"[Phase4] Revealed takeaway must interpolate full Water + Light names. Got: '{compare.RevealedBodyText}'");
+                throw new InvalidOperationException($"[Phase4] Revealed takeaway must match ComparisonConclusion for the compared pair. Got: '{compare.RevealedBodyText}'");
             }
             string p5 = UIValidationHarness.CaptureCanvasToPng(canvas, "phase4_comparison_revealed.png", theme.parchment);
 

@@ -129,6 +129,9 @@ namespace PlantGrowth
             if (a.Light == b.Light)
                 return "Both results use the same conditions. Select two different conditions to compare their effects.";
 
+            if (a.Water == WaterCondition.NoWater)
+                return "Neither seed germinated because there was no water, so light made no difference in this run.";
+
             const string darkGermination = "A seed with enough water can germinate in darkness.";
             bool canCompareStem = a.HypocotylMm > 0f && b.HypocotylMm > 0f;
             bool canCompareLeaves = a.CotyledonOpeningPercent.HasValue && b.CotyledonOpeningPercent.HasValue &&
