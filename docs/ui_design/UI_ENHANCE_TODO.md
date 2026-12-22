@@ -1,7 +1,7 @@
 # UI Enhancement TODOs
 
 - [WAITING FOR QA] On devices with top bar, on screens that don't need the camera like Quiz and Progress, the camera feed is still appearing behind the screen container
-- [PENDING] Make the part description popup (that appears when the user clicks on a hotspot) always on a higher layer than the playback bar and day narration box
+- [DONE] Make the part description popup (that appears when the user clicks on a hotspot) always on a higher layer than/appear over the playback bar and day narration box, if overlap
 - [PENDING] Allow dev to replace current sounds with .mp4 / .wav sounds in a folder
 - [PENDING] Add sound effect for button (i.e. any elements that are "clickable") click
 - [PENDING] Resolve warnings:

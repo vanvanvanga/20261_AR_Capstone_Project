@@ -57,6 +57,8 @@ namespace PlantGrowth.UI
         private GrowthCanopy cachedCanopy;
         private Camera uiCamera;
         private Coroutine calloutAnim;
+        private RectTransform calloutOverlayHost;
+        private bool ownsCalloutOverlayHost;
 
         public string SelectedPartId => selectedPartId;
         public GameObject CalloutCard => calloutCard;
@@ -104,6 +106,7 @@ namespace PlantGrowth.UI
         {
             if (calloutCard != null)
                 calloutCard.SetActive(false);
+            EnsureCalloutLayerAboveActiveHud();
         }
 
         private void OnEnable()
@@ -142,8 +145,19 @@ namespace PlantGrowth.UI
             for (int i = 0; i < pins.Length; i++)
                 pins[i]?.Button?.onClick.RemoveAllListeners();
 
+            if (calloutAnim != null)
+            {
+                StopCoroutine(calloutAnim);
+                calloutAnim = null;
+            }
             selectedPartId = null;
             if (calloutCard != null) calloutCard.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (ownsCalloutOverlayHost && calloutOverlayHost != null)
+                Destroy(calloutOverlayHost.gameObject);
         }
 
         private void LateUpdate()
@@ -241,8 +255,7 @@ namespace PlantGrowth.UI
 
             if (!visible)
             {
-                if (!string.IsNullOrEmpty(selectedPartId))
-                    CloseCallout();
+                CloseCallout();
                 return;
             }
 
@@ -358,6 +371,8 @@ namespace PlantGrowth.UI
             if (calloutCard == null || coordinator == null)
                 return;
 
+            EnsureCalloutLayerAboveActiveHud();
+
             bool earlyRoot = snapshot.StageIndex <= 2 && partId == "Root";
             if (calloutTitleLabel != null)
                 calloutTitleLabel.text = coordinator.Text.GetPartName(partId, earlyRoot);
@@ -385,6 +400,55 @@ namespace PlantGrowth.UI
                 if (calloutGroup != null) calloutGroup.alpha = 1f;
                 if (calloutRect != null) calloutRect.localScale = Vector3.one;
             }
+        }
+
+        private void EnsureCalloutLayerAboveActiveHud()
+        {
+            if (!Application.isPlaying || calloutCard == null)
+                return;
+
+            Transform safeArea = transform.parent;
+            if (safeArea == null)
+                return;
+
+            if (calloutOverlayHost == null)
+            {
+                Transform existing = safeArea.Find("HotspotCalloutOverlay");
+                if (existing is RectTransform existingRt)
+                {
+                    calloutOverlayHost = existingRt;
+                }
+                else
+                {
+                    var hostObj = new GameObject("HotspotCalloutOverlay", typeof(RectTransform));
+                    hostObj.transform.SetParent(safeArea, false);
+                    calloutOverlayHost = hostObj.GetComponent<RectTransform>();
+                    calloutOverlayHost.anchorMin = Vector2.zero;
+                    calloutOverlayHost.anchorMax = Vector2.one;
+                    calloutOverlayHost.pivot = new Vector2(0.5f, 0.5f);
+                    calloutOverlayHost.offsetMin = Vector2.zero;
+                    calloutOverlayHost.offsetMax = Vector2.zero;
+                    ownsCalloutOverlayHost = true;
+                }
+            }
+
+            ActiveARHudView activeHudView = safeArea.GetComponentInChildren<ActiveARHudView>(true);
+            Transform activeHud = activeHudView != null && activeHudView.transform.parent == safeArea
+                ? activeHudView.transform
+                : safeArea.Find("Screen_ActiveARHud");
+
+            if (activeHud != null)
+            {
+                int activeIdx = activeHud.GetSiblingIndex();
+                int currentIdx = calloutOverlayHost.GetSiblingIndex();
+                int targetIdx = currentIdx < activeIdx ? activeIdx : activeIdx + 1;
+                if (currentIdx != targetIdx)
+                    calloutOverlayHost.SetSiblingIndex(targetIdx);
+            }
+
+            if (calloutCard.transform.parent != calloutOverlayHost)
+                calloutCard.transform.SetParent(calloutOverlayHost, false);
+            calloutCard.transform.SetAsLastSibling();
         }
     }
 }
