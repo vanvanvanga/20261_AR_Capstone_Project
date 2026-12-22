@@ -409,8 +409,8 @@ public static class Phase7QASignOffSuite
                                 Assert(!tabBarRoot.activeSelf, "BottomTabBar must be hidden on Comparison.");
                                 UIValidationHarness.AssertButtonsRaycastableInActiveCanvas(canvas, cam, compare.BackButton, compare.TakeawayButton);
                                 compare.TakeawayButton.onClick.Invoke();
-                                Assert(compare.IsTakeawayRevealed && compare.RevealedBodyText.Contains("Adequate Water + Adequate Light"),
-                                    "Comparison takeaway must reveal full Water + Light names.");
+                                Assert(compare.IsTakeawayRevealed && compare.RevealedBodyText == ExperimentResultManager.ComparisonConclusion(mockResults[0], mockResults[1]),
+                                    "Comparison takeaway must match ComparisonConclusion for the compared pair.");
                                 CheckTouchFloor("07_comparison", compare.BackButton, compare.TakeawayButton);
                             }, theme.parchment);
 

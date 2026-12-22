@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
+using UnityEngine.XR.ARFoundation;
 #endif
 
 namespace PlantGrowth.UI
@@ -165,6 +166,53 @@ namespace PlantGrowth.UI
             Wire(unsupportedUnderstandButton?.Button, OnUnderstandClicked);
             Wire(reopenButton?.Button, OnReopenClicked);
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private readonly CameraPermissionWatcher permissionWatcher = new();
+        private bool cameraGranted;
+        private bool deniedByWatcher;
+
+        private static bool SessionStarted => ARSession.state >= ARSessionState.Ready;
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) permissionWatcher.NotifyInterrupted(SessionStarted);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) permissionWatcher.NotifyInterrupted(SessionStarted);
+        }
+
+        // Only observes the permission: AR Foundation has already asked for it. Android restarts the app when the
+        // permission is revoked, so watching stops once it is granted.
+        private void Update()
+        {
+            if (cameraGranted || coordinator == null)
+                return;
+
+            cameraGranted = Permission.HasUserAuthorizedPermission(Permission.Camera);
+            bool denied = permissionWatcher.Tick(cameraGranted, SessionStarted, Application.isFocused, Time.unscaledDeltaTime);
+            SystemSubState state = coordinator.SystemState;
+
+            if (denied && (state == SystemSubState.None || state == SystemSubState.TrackingLost))
+            {
+                deniedByWatcher = true;
+                coordinator.SetSystemState(SystemSubState.PermissionDenied);
+            }
+            else if (cameraGranted && deniedByWatcher)
+            {
+                deniedByWatcher = false;
+                if (state == SystemSubState.PermissionDenied || state == SystemSubState.AppExited)
+                    coordinator.SetSystemState(SystemSubState.None);
+
+                // The session started without a camera, so restart it now that one is available.
+                ARSession session = FindAnyObjectByType<ARSession>();
+                if (session != null)
+                    session.Reset();
+            }
+        }
+#endif
 
         /// <summary>Deterministic helper for Verification Gate and Edit-Mode Preview Switcher.</summary>
         public void ShowStateForPreview(SystemSubState state)

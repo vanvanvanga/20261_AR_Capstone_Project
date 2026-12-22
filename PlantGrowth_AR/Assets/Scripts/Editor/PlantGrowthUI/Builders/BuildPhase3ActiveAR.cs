@@ -592,10 +592,10 @@ public static class BuildPhase3ActiveAR
         trackImg.color = theme.sandstone;
         trackImg.raycastTarget = false;
 
-        // Crisp vertical notch markers at exact Day 0..4 positions on the track
-        for (int d = 0; d <= 4; d++)
+        // Crisp vertical notch markers at exact Day 0..5 positions on the track
+        for (int d = 0; d <= 5; d++)
         {
-            float t = d / 4f;
+            float t = d / 5f;
             GameObject notch = UIKitBuilder.CreateChild($"BarNotch_{d}", trackBg.transform, typeof(Image));
             var nr = notch.GetComponent<RectTransform>();
             nr.anchorMin = nr.anchorMax = new Vector2(t, 0.5f);
@@ -648,7 +648,7 @@ public static class BuildPhase3ActiveAR
 
         UIButtonVisual speedBtn = UIKitBuilder.CreateStickerButton("SpeedBtn", pbRow.transform, theme, scale, theme.mossWash, theme.moss, theme.mossDark, "1×", null, speedBtnWidth, speedBtnHeight, theme.moss);
 
-        // DayNotchesRow: "Day" aligns cleanly beneath PlayPauseBtn; 0..4 sit directly beneath the 5 track notches
+        // DayNotchesRow: "Day" aligns cleanly beneath PlayPauseBtn; 0..5 sit directly beneath the 6 track notches
         HorizontalLayoutGroup notchRow = UIKitBuilder.CreateHRow("DayNotches", pbBlock.transform, 22f, TextAnchor.MiddleCenter);
         float notchRowH = Mathf.Round(48f * uiScale);
         notchRow.gameObject.AddComponent<LayoutElement>().minHeight = notchRowH;
@@ -665,9 +665,9 @@ public static class BuildPhase3ActiveAR
 
         GameObject ticksInset = UIKitBuilder.CreateChild("TicksInset", ticksTrack.transform, typeof(RectTransform));
         UIKitBuilder.StretchFull(ticksInset.GetComponent<RectTransform>(), knobRadius, 0f, knobRadius, 0f);
-        for (int d = 0; d <= 4; d++)
+        for (int d = 0; d <= 5; d++)
         {
-            float t = d / 4f;
+            float t = d / 5f;
             GameObject tickItem = UIKitBuilder.CreateChild($"Tick_{d}", ticksInset.transform, typeof(RectTransform));
             var tiRect = tickItem.GetComponent<RectTransform>();
             tiRect.anchorMin = tiRect.anchorMax = new Vector2(t, 0.5f);

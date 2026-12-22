@@ -40,6 +40,7 @@ namespace PlantGrowth.UI
         private HudSheet activeSheet = HudSheet.None;
         private AppTab activeTab = AppTab.ARLab;
         private float zoomScale = 1.5f;
+        private bool viewRotated;
         private bool hotspotsVisible = true;
         private SystemSubState systemState = SystemSubState.None;
         private bool pendingPartsCelebration;
@@ -74,6 +75,7 @@ namespace PlantGrowth.UI
         public event Action<CelebrationRequest> CelebrationRequested;
         public event Action<bool> HotspotsVisibilityChanged;
         public event Action<float> ZoomScaleChanged;
+        public event Action ViewResetRequested;
         public event Action<bool> GalleryDeleteModeChanged;
         private bool CanControl => activePlant != null && isTracking;
 
@@ -115,12 +117,14 @@ namespace PlantGrowth.UI
             if (scaleConfig != null)
                 scaleConfig.Changed += ApplyCurrentScaleToTheme;
             ApplyCurrentScaleToTheme();
+            ApplySleepTimeout(activeTab == AppTab.ARLab);
 
             BroadcastIfChanged(force: true);
         }
 
         private void OnDisable()
         {
+            ApplySleepTimeout(false);
             if (scaleConfig != null)
                 scaleConfig.Changed -= ApplyCurrentScaleToTheme;
             if (tracker != null)
@@ -131,6 +135,13 @@ namespace PlantGrowth.UI
                 progressStore.Changed -= OnProgressChanged;
             activePlant = null;
             isTracking = false;
+        }
+
+        /// <summary>Observation runs need no touches, so only the AR Lab tab keeps the screen awake.</summary>
+        private static void ApplySleepTimeout(bool keepAwake)
+        {
+            if (Application.isPlaying)
+                Screen.sleepTimeout = keepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
         }
 
         private void Update() => BroadcastIfChanged();
@@ -195,6 +206,7 @@ namespace PlantGrowth.UI
                 return;
 
             activePlant.ResetGrowth();
+            ViewResetRequested?.Invoke();
             BroadcastIfChanged();
         }
 
@@ -316,6 +328,7 @@ namespace PlantGrowth.UI
                 activePlant.Pause();
 
             activeTab = tab;
+            ApplySleepTimeout(tab == AppTab.ARLab);
             if (tab != AppTab.ARLab)
                 activeSheet = HudSheet.None;
 
@@ -343,6 +356,16 @@ namespace PlantGrowth.UI
 
             zoomScale = clamped;
             ZoomScaleChanged?.Invoke(zoomScale);
+            BroadcastIfChanged();
+        }
+
+        /// <summary>Reported by the viewport so Restart stays available at Day 0 while the plant is turned.</summary>
+        public void SetViewRotated(bool rotated)
+        {
+            if (viewRotated == rotated)
+                return;
+
+            viewRotated = rotated;
             BroadcastIfChanged();
         }
 
@@ -464,7 +487,7 @@ namespace PlantGrowth.UI
 
         public void OpenSheet(HudSheet sheet)
         {
-            if ((sheet == HudSheet.Compare || sheet == HudSheet.Quiz || sheet == HudSheet.Gallery || sheet == HudSheet.Parts || sheet == HudSheet.Conditions) &&
+            if ((sheet == HudSheet.Compare || sheet == HudSheet.Quiz || sheet == HudSheet.Gallery || sheet == HudSheet.Parts || sheet == HudSheet.Conditions || sheet == HudSheet.Help) &&
                 activePlant != null)
             {
                 activePlant.Pause();
@@ -672,7 +695,8 @@ namespace PlantGrowth.UI
                 zoomScale,
                 hotspotsVisible,
                 exploredPartsCount,
-                systemState);
+                systemState,
+                viewChanged: viewRotated || Mathf.Abs(zoomScale - PlantARViewportController.DefaultZoom) > 0.005f);
         }
 
         private bool IsComboSaved(WaterCondition water, LightCondition light)
