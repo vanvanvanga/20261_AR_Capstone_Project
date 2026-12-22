@@ -99,6 +99,19 @@ namespace PlantGrowth.UI
             SystemState == SystemSubState.Unsupported ||
             SystemState == SystemSubState.AppExited;
 
+        /// <summary>
+        /// True on full-screen opaque screens that do not need the live AR camera feed
+        /// (Gallery, Comparison, Quiz, Progress, Help, and System AppExited).
+        /// Drives the full-bleed canvas backdrop behind SafeArea so the camera feed never peeks through top/bottom bars.
+        /// </summary>
+        public bool ShowOpaqueBackdrop =>
+            SystemState == SystemSubState.AppExited ||
+            (!ShowBlockingSystemScrim && (
+                ActiveSheet == HudSheet.Help ||
+                (ActiveTab == AppTab.ARLab && (ActiveSheet == HudSheet.Gallery || ActiveSheet == HudSheet.Compare)) ||
+                (ActiveTab == AppTab.Quiz && ActiveSheet == HudSheet.None) ||
+                (ActiveTab == AppTab.Progress && ActiveSheet == HudSheet.None)));
+
         public PlantARHudSnapshot(
             bool hasPlant,
             bool isTracking,

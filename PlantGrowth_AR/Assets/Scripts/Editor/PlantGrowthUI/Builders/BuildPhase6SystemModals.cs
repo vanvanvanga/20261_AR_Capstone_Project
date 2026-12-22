@@ -165,6 +165,14 @@ public static class BuildPhase6SystemModals
         audioPlayer.Wire(audioSource, sounds);
         viewport.Wire(coord);
 
+        GameObject backdropObj = UIKitBuilder.CreateChild("FullScreenBackdrop", canvasObj.transform, typeof(RectTransform), typeof(Image));
+        UIKitBuilder.StretchFull(backdropObj.GetComponent<RectTransform>());
+        var backdropImg = backdropObj.GetComponent<Image>();
+        backdropImg.color = theme.parchment;
+        backdropImg.raycastTarget = false;
+        backdropObj.SetActive(false);
+        coord.SetFullScreenBackdrop(backdropImg);
+
         GameObject safeObj = UIKitBuilder.CreateChild("SafeArea", canvasObj.transform, typeof(RectTransform), typeof(SafeArea));
         UIKitBuilder.StretchFull(safeObj.GetComponent<RectTransform>());
         var safeArea = safeObj.GetComponent<SafeArea>();

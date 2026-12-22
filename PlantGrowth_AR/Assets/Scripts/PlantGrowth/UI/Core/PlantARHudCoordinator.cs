@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
+
+// Stream Fascinator by MARETU
 
 namespace PlantGrowth.UI
 {
@@ -33,6 +36,7 @@ namespace PlantGrowth.UI
         [SerializeField] private ExperimentResultManager resultsManager;
         [SerializeField] private UIAudioPlayer audioPlayer;
         [SerializeField] private PlayerProgressStore progressStore;
+        [SerializeField] private Image fullScreenBackdrop;
 
         private PlantGrowthController activePlant;
         private bool isTracking;
@@ -167,6 +171,8 @@ namespace PlantGrowth.UI
                 scaleConfig.Changed += ApplyCurrentScaleToTheme;
             ApplyCurrentScaleToTheme();
         }
+
+        public void SetFullScreenBackdrop(Image backdrop) => fullScreenBackdrop = backdrop;
 
         private void ApplyCurrentScaleToTheme()
         {
@@ -556,7 +562,60 @@ namespace PlantGrowth.UI
 
             currentSnapshot = next;
             hasBroadcast = true;
+            UpdateFullScreenBackdrop(next);
             StateChanged?.Invoke(next);
+        }
+
+        private Image EnsureFullScreenBackdrop()
+        {
+            if (fullScreenBackdrop != null)
+                return fullScreenBackdrop;
+
+            Transform existing = transform.Find("FullScreenBackdrop");
+            if (existing != null && existing.TryGetComponent(out Image existingImg))
+            {
+                fullScreenBackdrop = existingImg;
+                return fullScreenBackdrop;
+            }
+
+            if (!Application.isPlaying)
+                return null;
+
+            var go = new GameObject("FullScreenBackdrop", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(transform, false);
+            go.transform.SetAsFirstSibling();
+
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            fullScreenBackdrop = go.GetComponent<Image>();
+            fullScreenBackdrop.raycastTarget = false;
+            go.SetActive(false);
+            return fullScreenBackdrop;
+        }
+
+        private void UpdateFullScreenBackdrop(PlantARHudSnapshot snapshot)
+        {
+            Image backdrop = EnsureFullScreenBackdrop();
+            if (backdrop == null)
+                return;
+
+            bool show = snapshot.ShowOpaqueBackdrop;
+            if (show)
+            {
+                Color targetColor = snapshot.SystemState == SystemSubState.AppExited
+                    ? (theme != null ? (Color)theme.darkRoast : new Color32(38, 24, 15, 255))
+                    : (theme != null ? (Color)theme.parchment : new Color32(250, 246, 240, 255));
+                if (backdrop.color != targetColor)
+                    backdrop.color = targetColor;
+            }
+
+            if (backdrop.gameObject.activeSelf != show)
+                backdrop.gameObject.SetActive(show);
         }
 
         private void ResolveStageText(int stage, LightCondition light, out string title, out string description)
