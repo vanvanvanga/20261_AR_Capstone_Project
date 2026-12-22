@@ -297,6 +297,8 @@ public static class BuildPhase5QuizProgress
         GameObject lastCard = UIKitBuilder.CreateStickerCard("LastAttemptCard", statsRow.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform lastFace, out _, 10f);
         var lastGrp = lastCard.AddComponent<CanvasGroup>();
         var lastLe = lastCard.AddComponent<LayoutElement>();
+        lastLe.minWidth = 0f;
+        lastLe.preferredWidth = 0f;
         lastLe.flexibleWidth = 1f;
         lastLe.flexibleHeight = 0f;
         lastCard.AddComponent<LayoutElement>().flexibleWidth = 1f;
@@ -320,6 +322,8 @@ public static class BuildPhase5QuizProgress
         GameObject bestCard = UIKitBuilder.CreateStickerCard("BestScoreCard", statsRow.transform, theme, theme.sandWash, theme.chestnut, theme.chestnut, out RectTransform bestFace, out _, 10f);
         var bestGrp = bestCard.AddComponent<CanvasGroup>();
         var bestLe = bestCard.AddComponent<LayoutElement>();
+        bestLe.minWidth = 0f;
+        bestLe.preferredWidth = 0f;
         bestLe.flexibleWidth = 1f;
         bestLe.flexibleHeight = 0f;
         bestCard.AddComponent<LayoutElement>().flexibleWidth = 1f;

@@ -517,7 +517,7 @@ namespace PlantGrowth.UI
             int count = selectedDeleteIds.Count;
             if (count <= 0)
             {
-                coordinator.ShowToast("Select at least 1 condition to delete");
+                coordinator.ShowToast("Select at least 1 observation to delete");
                 return;
             }
 
@@ -547,7 +547,7 @@ namespace PlantGrowth.UI
             if (coordinator == null) return;
             if (selectedCompareIds.Count != 2)
             {
-                coordinator.ShowToast("Pick 2 conditions to compare");
+                coordinator.ShowToast("Pick 2 observations to compare");
                 return;
             }
             coordinator.OpenComparison(selectedCompareIds[0], selectedCompareIds[1]);
