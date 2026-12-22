@@ -20,6 +20,23 @@ namespace PlantGrowth
         public Color? CotyledonColor { get; }
         public string Conclusion { get; }
 
+        public string ComboId => $"{Water}_{Light}";
+
+        public string ShortCode
+        {
+            get
+            {
+                string w = Water switch
+                {
+                    WaterCondition.NoWater => "N",
+                    WaterCondition.ExcessWater => "E",
+                    _ => "A"
+                };
+                string l = Light == LightCondition.NoLight ? "N" : "A";
+                return w + l;
+            }
+        }
+
         public string WaterLabel => Water switch
         {
             WaterCondition.NoWater => "No Water",
@@ -52,6 +69,56 @@ namespace PlantGrowth
             }
 
             Conclusion = DescribeOutcome();
+        }
+
+        private ExperimentResult(
+            Guid id,
+            WaterCondition water,
+            LightCondition light,
+            float observationSeconds,
+            int simulatedDay,
+            float growthProgress,
+            int growthStage,
+            string growthStageName,
+            float primaryRootMm,
+            float hypocotylMm,
+            float? cotyledonOpeningPercent,
+            Color? cotyledonColor,
+            string conclusion)
+        {
+            Id = id == Guid.Empty ? Guid.NewGuid() : id;
+            Water = water;
+            Light = light;
+            ObservationSeconds = observationSeconds;
+            SimulatedDay = simulatedDay;
+            GrowthProgress = growthProgress;
+            GrowthStage = growthStage;
+            GrowthStageName = growthStageName;
+            PrimaryRootMm = primaryRootMm;
+            HypocotylMm = hypocotylMm;
+            CotyledonOpeningPercent = cotyledonOpeningPercent;
+            CotyledonColor = cotyledonColor;
+            Conclusion = string.IsNullOrEmpty(conclusion) ? DescribeOutcome() : conclusion;
+        }
+
+        public static ExperimentResult FromSaved(
+            Guid id,
+            WaterCondition water,
+            LightCondition light,
+            float observationSeconds,
+            int simulatedDay,
+            float growthProgress,
+            int growthStage,
+            string growthStageName,
+            float primaryRootMm,
+            float hypocotylMm,
+            float? cotyledonOpeningPercent,
+            Color? cotyledonColor,
+            string conclusion)
+        {
+            return new ExperimentResult(id, water, light, observationSeconds, simulatedDay,
+                growthProgress, growthStage, growthStageName, primaryRootMm, hypocotylMm,
+                cotyledonOpeningPercent, cotyledonColor, conclusion);
         }
 
         private string DescribeOutcome()

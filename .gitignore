@@ -17,3 +17,6 @@ Builds/
 *.ipa
 *_BackUpThisFolder_ButDontShipItWithYourGame/
 *_BurstDebugInformation_DoNotShip*/
+
+# Test screenshots
+PlantGrowth_AR/Tools/VerificationCaptures/
