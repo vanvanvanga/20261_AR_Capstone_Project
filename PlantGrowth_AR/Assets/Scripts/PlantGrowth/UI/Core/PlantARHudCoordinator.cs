@@ -45,6 +45,7 @@ namespace PlantGrowth.UI
         private HudSheet activeSheet = HudSheet.None;
         private AppTab activeTab = AppTab.ARLab;
         private float zoomScale = 1.5f;
+        private bool viewRotated;
         private bool hotspotsVisible = true;
         private SystemSubState systemState = SystemSubState.None;
         private bool pendingPartsCelebration;
@@ -80,6 +81,7 @@ namespace PlantGrowth.UI
         public event Action<CelebrationRequest> CelebrationRequested;
         public event Action<bool> HotspotsVisibilityChanged;
         public event Action<float> ZoomScaleChanged;
+        public event Action ViewResetRequested;
         public event Action<bool> GalleryDeleteModeChanged;
         private bool CanControl => activePlant != null && isTracking;
 
@@ -214,6 +216,7 @@ namespace PlantGrowth.UI
                 return;
 
             activePlant.ResetGrowth();
+            ViewResetRequested?.Invoke();
             BroadcastIfChanged();
         }
 
@@ -369,6 +372,16 @@ namespace PlantGrowth.UI
 
             zoomScale = clamped;
             ZoomScaleChanged?.Invoke(zoomScale);
+            BroadcastIfChanged();
+        }
+
+        /// <summary>Reported by the viewport so Restart stays available at Day 0 while the plant is turned.</summary>
+        public void SetViewRotated(bool rotated)
+        {
+            if (viewRotated == rotated)
+                return;
+
+            viewRotated = rotated;
             BroadcastIfChanged();
         }
 
@@ -775,7 +788,8 @@ namespace PlantGrowth.UI
                 hotspotsVisible,
                 exploredPartsCount,
                 systemState,
-                canSeek);
+                canSeek,
+                viewChanged: viewRotated || Mathf.Abs(zoomScale - PlantARViewportController.DefaultZoom) > 0.005f);
         }
 
         private bool IsComboSaved(WaterCondition water, LightCondition light)

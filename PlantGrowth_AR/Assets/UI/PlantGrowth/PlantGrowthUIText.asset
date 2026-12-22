@@ -217,6 +217,7 @@ MonoBehaviour:
     hotspotsHidden: Hotspots Hidden
     alreadyDay0: Already at Day 0
     restartedDay0: Restarted to Day 0
+    viewReset: View reset
     speedFormat: "Speed {0}\xD7"
     growToDay5: Grow to Day 5 before saving
     alreadyCollected: Already Collected
