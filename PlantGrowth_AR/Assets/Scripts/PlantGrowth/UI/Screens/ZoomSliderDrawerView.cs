@@ -279,7 +279,10 @@ namespace PlantGrowth.UI
         internal void HandleTrackTapRelease(bool dragged)
         {
             if (!dragged)
+            {
+                coordinator?.Audio?.PlayButtonPress();
                 CloseDrawer(animate: true);
+            }
         }
 
         private System.Collections.IEnumerator CloseRoutine()

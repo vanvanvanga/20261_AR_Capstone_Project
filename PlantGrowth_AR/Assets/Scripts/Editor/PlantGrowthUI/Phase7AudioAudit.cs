@@ -142,6 +142,7 @@ public static class Phase7AudioAudit
             AuditSingleField(player, "tickLandingClip", 0.20f, 0.28f, sb, failures, ref passed);
             AuditSingleField(player, "outOfLivesClip", 0.90f, 1.05f, sb, failures, ref passed);
             AuditSingleField(player, "celebrationClip", 0.62f, 0.75f, sb, failures, ref passed);
+            AuditSingleField(player, "buttonPressClip", 0.03f, 0.09f, sb, failures, ref passed);
         }
         finally
         {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PlantGrowth.UI
@@ -47,6 +48,10 @@ namespace PlantGrowth.UI
         [Header("Override & Mix Controls")]
         public bool useCustomAudioOverrides = true;
         [Range(0f, 1f)] public float masterVolume = 0.9f;
+        [Tooltip("Subfolder inside Assets/Resources/ scanned for custom .wav/.mp3/.ogg clips named after each cue (e.g. Assets/Resources/Audio/buttonPress.wav).")]
+        public string customAudioResourcesFolder = "Audio";
+
+        [NonSerialized] private Dictionary<UISoundCue, AudioClip> resourceCache;
 
         [Header("Core Simulation & Quiz Audio Cues")]
         public SoundCueSlot cameraSnap = SoundCueSlot.Default();
@@ -67,13 +72,22 @@ namespace PlantGrowth.UI
         public SoundCueSlot accordionToggle = SoundCueSlot.Default();
         public SoundCueSlot toastShow = SoundCueSlot.Default();
 
-        private void Reset() => EnsureDefaultScales();
+        private void OnEnable() => ClearResourceCache();
+
+        private void Reset()
+        {
+            ClearResourceCache();
+            EnsureDefaultScales();
+        }
 
         private void OnValidate()
         {
             masterVolume = Mathf.Clamp01(masterVolume);
+            ClearResourceCache();
             EnsureDefaultScales();
         }
+
+        public void ClearResourceCache() => resourceCache?.Clear();
 
         public void EnsureDefaultScales()
         {
@@ -104,9 +118,7 @@ namespace PlantGrowth.UI
                 return false;
 
             SoundCueSlot slot = GetSlot(cue);
-            AudioClip resolved = slot.customClip != null
-                ? slot.customClip
-                : Resources.Load<AudioClip>($"Audio/{GetResourceCueName(cue)}");
+            AudioClip resolved = slot.customClip != null ? slot.customClip : LoadFromResourcesFolder(cue);
 
             if (resolved == null)
                 return false;
@@ -117,6 +129,22 @@ namespace PlantGrowth.UI
             return true;
         }
 
+        private AudioClip LoadFromResourcesFolder(UISoundCue cue)
+        {
+            resourceCache ??= new Dictionary<UISoundCue, AudioClip>(15);
+            if (resourceCache.TryGetValue(cue, out AudioClip cached))
+                return cached;
+
+            string folder = string.IsNullOrWhiteSpace(customAudioResourcesFolder)
+                ? "Audio"
+                : customAudioResourcesFolder.Trim().Trim('/', '\\');
+
+            AudioClip loaded = Resources.Load<AudioClip>($"{folder}/{GetResourceCueName(cue)}")
+                ?? Resources.Load<AudioClip>($"{folder}/{cue}");
+
+            resourceCache[cue] = loaded;
+            return loaded;
+        }
         public SoundCueSlot GetSlot(UISoundCue cue) => cue switch
         {
             UISoundCue.CameraSnap => cameraSnap,
