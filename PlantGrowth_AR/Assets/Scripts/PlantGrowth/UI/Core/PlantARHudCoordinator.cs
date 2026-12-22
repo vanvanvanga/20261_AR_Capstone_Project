@@ -482,7 +482,7 @@ namespace PlantGrowth.UI
 
         public void OpenSheet(HudSheet sheet)
         {
-            if ((sheet == HudSheet.Compare || sheet == HudSheet.Quiz || sheet == HudSheet.Gallery || sheet == HudSheet.Parts || sheet == HudSheet.Conditions) &&
+            if ((sheet == HudSheet.Compare || sheet == HudSheet.Quiz || sheet == HudSheet.Gallery || sheet == HudSheet.Parts || sheet == HudSheet.Conditions || sheet == HudSheet.Help) &&
                 activePlant != null)
             {
                 activePlant.Pause();
