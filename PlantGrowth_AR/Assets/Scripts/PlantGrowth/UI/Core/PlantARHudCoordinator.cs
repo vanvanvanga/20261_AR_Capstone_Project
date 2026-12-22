@@ -117,12 +117,14 @@ namespace PlantGrowth.UI
             if (scaleConfig != null)
                 scaleConfig.Changed += ApplyCurrentScaleToTheme;
             ApplyCurrentScaleToTheme();
+            ApplySleepTimeout(activeTab == AppTab.ARLab);
 
             BroadcastIfChanged(force: true);
         }
 
         private void OnDisable()
         {
+            ApplySleepTimeout(false);
             if (scaleConfig != null)
                 scaleConfig.Changed -= ApplyCurrentScaleToTheme;
             if (tracker != null)
@@ -133,6 +135,13 @@ namespace PlantGrowth.UI
                 progressStore.Changed -= OnProgressChanged;
             activePlant = null;
             isTracking = false;
+        }
+
+        /// <summary>Observation runs need no touches, so only the AR Lab tab keeps the screen awake.</summary>
+        private static void ApplySleepTimeout(bool keepAwake)
+        {
+            if (Application.isPlaying)
+                Screen.sleepTimeout = keepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
         }
 
         private void Update() => BroadcastIfChanged();
@@ -319,6 +328,7 @@ namespace PlantGrowth.UI
                 activePlant.Pause();
 
             activeTab = tab;
+            ApplySleepTimeout(tab == AppTab.ARLab);
             if (tab != AppTab.ARLab)
                 activeSheet = HudSheet.None;
 
