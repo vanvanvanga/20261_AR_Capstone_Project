@@ -306,6 +306,7 @@ namespace PlantGrowth.UI
             public string conditionDeleted = "Condition Deleted";
             public string multiDeletedFormat = "Deleted {0} Condition{1}";
             public string progressReset = "Progress Reset";
+            public string playThroughToSeek = "Play through this observation once to seek";
         }
 
         [Serializable]

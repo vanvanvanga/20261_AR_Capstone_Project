@@ -75,6 +75,7 @@ namespace PlantGrowth.UI
         public bool HotspotsVisible { get; }
         public int ExploredPartCount { get; }
         public SystemSubState SystemState { get; }
+        public bool CanSeekTimeline { get; }
 
         public bool CanRestart => HasPlant && Playback != PlaybackStatus.Playing &&
                                   (ObservationProgress > 0.005f || Playback == PlaybackStatus.Paused || Playback == PlaybackStatus.Completed);
@@ -184,7 +185,8 @@ namespace PlantGrowth.UI
             float zoomScale,
             bool hotspotsVisible,
             int exploredPartCount,
-            SystemSubState systemState)
+            SystemSubState systemState,
+            bool canSeekTimeline = false)
         {
             HasPlant = hasPlant;
             IsTracking = isTracking;
@@ -210,6 +212,7 @@ namespace PlantGrowth.UI
             HotspotsVisible = hotspotsVisible;
             ExploredPartCount = exploredPartCount;
             SystemState = systemState;
+            CanSeekTimeline = canSeekTimeline;
         }
 
         public bool Equals(PlantARHudSnapshot other) =>
@@ -236,7 +239,8 @@ namespace PlantGrowth.UI
             ZoomScale.Equals(other.ZoomScale) &&
             HotspotsVisible == other.HotspotsVisible &&
             ExploredPartCount == other.ExploredPartCount &&
-            SystemState == other.SystemState;
+                   SystemState == other.SystemState &&
+       CanSeekTimeline == other.CanSeekTimeline;
 
         public override bool Equals(object obj) => obj is PlantARHudSnapshot other && Equals(other);
 
@@ -265,6 +269,7 @@ namespace PlantGrowth.UI
             hash.Add(HotspotsVisible);
             hash.Add(ExploredPartCount);
             hash.Add(SystemState);
+            hash.Add(CanSeekTimeline);
             return hash.ToHashCode();
         }
     }

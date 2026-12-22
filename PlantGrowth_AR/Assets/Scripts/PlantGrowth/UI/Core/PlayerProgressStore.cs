@@ -47,6 +47,7 @@ namespace PlantGrowth.UI
         private sealed class SaveData
         {
             public List<string> exploredParts = new();
+            public List<string> completedConditions = new();
             public List<SavedResultRecord> savedResults = new();
             public bool quizConfirmedOnce;
             public int quizLastScore;
@@ -64,6 +65,7 @@ namespace PlantGrowth.UI
         [SerializeField] private bool loadOnAwake = true;
 
         private readonly HashSet<string> exploredParts = new();
+        private readonly HashSet<string> completedConditions = new();
         private SaveData data = new();
         private bool loaded;
 
@@ -111,6 +113,21 @@ namespace PlantGrowth.UI
 
             isNew = true;
             allFiveNow = exploredParts.Count >= TotalPlantParts;
+            SyncListFromSet();
+            Save();
+            Changed?.Invoke();
+            return true;
+        }
+        public static string GetConditionKey(WaterCondition water, LightCondition light) => $"{(int)water}_{(int)light}";
+
+        public bool HasPlayedConditionManually(WaterCondition water, LightCondition light) =>
+            completedConditions.Contains(GetConditionKey(water, light));
+
+        public bool MarkConditionPlayedThrough(WaterCondition water, LightCondition light)
+        {
+            if (!completedConditions.Add(GetConditionKey(water, light)))
+                return false;
+
             SyncListFromSet();
             Save();
             Changed?.Invoke();
@@ -227,6 +244,8 @@ namespace PlantGrowth.UI
             if (pillar == ProgressPillar.Conditions || pillar == ProgressPillar.All)
             {
                 data.savedResults?.Clear();
+                completedConditions.Clear();
+                data.completedConditions?.Clear();
                 if (resultManager != null)
                     resultManager.Clear();
             }
@@ -308,12 +327,12 @@ namespace PlantGrowth.UI
                 data = new SaveData();
             }
 
-            if (data.exploredParts != null)
+            if (data.completedConditions != null)
             {
-                for (int i = 0; i < data.exploredParts.Count; i++)
+                for (int i = 0; i < data.completedConditions.Count; i++)
                 {
-                    if (!string.IsNullOrEmpty(data.exploredParts[i]))
-                        exploredParts.Add(data.exploredParts[i]);
+                    if (!string.IsNullOrEmpty(data.completedConditions[i]))
+                        completedConditions.Add(data.completedConditions[i]);
                 }
             }
             Changed?.Invoke();
@@ -325,6 +344,11 @@ namespace PlantGrowth.UI
             data.exploredParts.Clear();
             foreach (string part in exploredParts)
                 data.exploredParts.Add(part);
+
+            data.completedConditions ??= new List<string>();
+            data.completedConditions.Clear();
+            foreach (string key in completedConditions)
+                data.completedConditions.Add(key);
         }
     }
 }

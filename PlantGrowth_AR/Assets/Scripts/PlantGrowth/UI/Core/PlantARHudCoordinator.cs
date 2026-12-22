@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // Stream Fascinator by MARETU
 
+
 namespace PlantGrowth.UI
 {
     public sealed class ConfirmDialogRequest
@@ -53,6 +54,7 @@ namespace PlantGrowth.UI
         private UITextCatalog runtimeFallbackText;
         private UIScaleConfig runtimeFallbackScale;
         private PlantARHudSnapshot currentSnapshot;
+        private readonly HashSet<string> sessionCompletedConditions = new();
         private bool hasBroadcast;
 
         public UITheme Theme => theme;
@@ -133,6 +135,8 @@ namespace PlantGrowth.UI
                 resultsManager.ResultsChanged -= OnResultsChanged;
             if (progressStore != null)
                 progressStore.Changed -= OnProgressChanged;
+            if (activePlant != null)
+                activePlant.ObservationCompletedManually -= OnPlantObservationCompletedManually;
             activePlant = null;
             isTracking = false;
         }
@@ -231,9 +235,16 @@ namespace PlantGrowth.UI
             SetSpeed(next);
         }
 
-        public void BeginScrub()
+        public bool CanSeekCurrentCondition()
         {
             if (!CanControl)
+                return false;
+            return HasCompletedConditionManually(activePlant.Condition, activePlant.Light);
+        }
+
+        public void BeginScrub()
+        {
+            if (!CanSeekCurrentCondition())
                 return;
 
             activePlant.Pause();
@@ -242,14 +253,13 @@ namespace PlantGrowth.UI
 
         public void ScrubTo(float normalized)
         {
-            if (!CanControl)
+            if (!CanSeekCurrentCondition())
                 return;
 
             activePlant.Pause();
             activePlant.SetObservationProgress(Mathf.Clamp01(normalized));
             BroadcastIfChanged();
         }
-
         public void SetWaterCondition(WaterCondition condition)
         {
             if (!CanControl)
@@ -463,6 +473,8 @@ namespace PlantGrowth.UI
 
         public void ResetProgressPillar(ProgressPillar pillar)
         {
+            if (pillar == ProgressPillar.Conditions || pillar == ProgressPillar.All)
+                sessionCompletedConditions.Clear();
             progressStore?.ResetPillar(pillar, resultsManager);
             ShowToast(Text.toasts.progressReset);
             BroadcastIfChanged();
@@ -539,8 +551,14 @@ namespace PlantGrowth.UI
 
         private void OnGrowthSelectionChanged(PlantGrowthController controller, bool tracking)
         {
+            if (activePlant != null && activePlant != controller)
+                activePlant.ObservationCompletedManually -= OnPlantObservationCompletedManually;
+
             if (controller != null && controller != activePlant)
+            {
                 controller.SetPlaybackSpeed(preferredSpeed);
+                controller.ObservationCompletedManually += OnPlantObservationCompletedManually;
+            }
 
             activePlant = controller;
             isTracking = tracking && activePlant != null;
@@ -548,6 +566,20 @@ namespace PlantGrowth.UI
                 activeSheet = HudSheet.None;
 
             BroadcastIfChanged();
+        }
+
+        private void OnPlantObservationCompletedManually(WaterCondition water, LightCondition light)
+        {
+            sessionCompletedConditions.Add(PlayerProgressStore.GetConditionKey(water, light));
+            progressStore?.MarkConditionPlayedThrough(water, light);
+            BroadcastIfChanged();
+        }
+
+        private bool HasCompletedConditionManually(WaterCondition water, LightCondition light)
+        {
+            if (progressStore != null)
+                return progressStore.HasPlayedConditionManually(water, light);
+            return sessionCompletedConditions.Contains(PlayerProgressStore.GetConditionKey(water, light));
         }
 
         private void OnResultsChanged() => BroadcastIfChanged();
@@ -706,6 +738,7 @@ namespace PlantGrowth.UI
 
             bool comboSaved = IsComboSaved(activePlant.Condition, activePlant.Light);
             bool canSave = isTracking && activePlant.HasCompletedObservation && activeSheet != HudSheet.Compare;
+            bool canSeek = isTracking && HasCompletedConditionManually(activePlant.Condition, activePlant.Light);
 
             return new PlantARHudSnapshot(
                 hasPlant: true,
@@ -731,7 +764,8 @@ namespace PlantGrowth.UI
                 zoomScale,
                 hotspotsVisible,
                 exploredPartsCount,
-                systemState);
+                systemState,
+                canSeek);
         }
 
         private bool IsComboSaved(WaterCondition water, LightCondition light)

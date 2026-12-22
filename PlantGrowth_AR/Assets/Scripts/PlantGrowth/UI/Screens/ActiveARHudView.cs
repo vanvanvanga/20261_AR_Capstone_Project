@@ -269,9 +269,36 @@ namespace PlantGrowth.UI
 
         private void OnPlayPauseClicked() => coordinator?.TogglePlayPauseOrReplay();
 
-        internal void OnScrubBegin() => coordinator?.BeginScrub();
+        internal void OnScrubBegin()
+        {
+            if (coordinator == null)
+                return;
 
-        private void OnScrubberChanged(float val) => coordinator?.ScrubTo(val);
+            if (!coordinator.CurrentSnapshot.CanSeekTimeline)
+            {
+                string msg = coordinator.Text.toasts.playThroughToSeek;
+                if (string.IsNullOrWhiteSpace(msg))
+                    msg = "Play through this condition once to seek";
+                coordinator.ShowToast(msg);
+                return;
+            }
+
+            coordinator.BeginScrub();
+        }
+
+        private void OnScrubberChanged(float val)
+        {
+            if (coordinator == null)
+                return;
+
+            if (!coordinator.CurrentSnapshot.CanSeekTimeline)
+            {
+                timelineScrubber?.SetValueWithoutNotify(coordinator.CurrentSnapshot.ObservationProgress);
+                return;
+            }
+
+            coordinator.ScrubTo(val);
+        }
 
         private void OnSpeedClicked()
         {
@@ -481,10 +508,16 @@ namespace PlantGrowth.UI
             if (playPauseButton != null && theme != null)
                 playPauseButton.SetIcon(isPlaying ? theme.iconPause : theme.iconPlay);
             if (timelineScrubber != null)
+            {
+                bool canSeek = snapshot.CanSeekTimeline;
+                if (timelineScrubber.interactable != canSeek)
+                    timelineScrubber.interactable = canSeek;
+                if (timelineScrubber.handleRect != null && timelineScrubber.handleRect.gameObject.activeSelf != canSeek)
+                    timelineScrubber.handleRect.gameObject.SetActive(canSeek);
                 timelineScrubber.SetValueWithoutNotify(snapshot.ObservationProgress);
+            }
             if (speedButton != null)
                 speedButton.SetLabel(UITextCatalog.SafeFormat(text.arHud.speedFormat, FormatSpeed(snapshot.PlaybackSpeed)));
-
             // Conditional SaveReadyPrompt
             bool canSaveNew = snapshot.CanSaveCurrentResult && !snapshot.CurrentComboSaved && !isPlaying && !trackingLost;
             if (saveReadyPrompt != null && saveReadyPrompt.activeSelf != canSaveNew)

@@ -233,7 +233,8 @@
     "partDiscoveredFormat": "Part Discovered ({0}/5)",
     "conditionDeleted": "Observation Deleted",
     "multiDeletedFormat": "Deleted {0} Observation{1}",
-    "progressReset": "Progress Reset"
+    "progressReset": "Progress Reset",
+    "playThroughToSeek": "Play through this observation once to seek"
   },
   "celebrations": {
     "awesomeBtn": "Awesome!",

@@ -42,7 +42,7 @@
 - [WAITING FOR QA] Rename Conditions to Observation across all screens
 - [WAITING FOR QA] Make the "Last Attempt" and "Best Score" boxes on the Welcome Back view (Quiz screen) of equal widths
 
-- [CHECK IF ALREADY IN PLACE] Reset all progress to 0 for actual installed (non-development build) app
+- [ALREADY IN PLACE] Reset all progress to 0 for actual installed (non-development build) app
 - [DONE] Add an animated gesture hint/onboarding tooltip on Active AR screen to show the user how to rotate and zoom that:
   - Appears after 1st successful marker scan
   - Appears after 5s of inactivity on 2nd & 3rd successful marker scan
@@ -50,4 +50,4 @@
 
 - [WAITING FOR QA] Ensure hotspots are initialized at the right locations and actually follow and stay on the right part as the model's rotated
 
-- [PENDING] Allow seeking of progress on the playback bar only if current condition has been played through manually before.
+- [WAITING FOR QA] Allow seeking of progress on the playback bar only if current condition has been played through manually before.
