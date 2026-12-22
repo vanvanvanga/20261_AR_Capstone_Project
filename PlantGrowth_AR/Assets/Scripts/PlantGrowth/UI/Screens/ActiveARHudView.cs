@@ -164,6 +164,12 @@ namespace PlantGrowth.UI
             if (snapFlashOverlay != null) snapFlashOverlay.gameObject.SetActive(false);
             if (snapFlyCard != null) snapFlyCard.gameObject.SetActive(false);
             if (trackingLostBanner != null) trackingLostBanner.SetActive(false);
+
+            if (Application.isPlaying && root != null)
+            {
+                ARGestureHintView gestureHint = GetComponent<ARGestureHintView>() ?? gameObject.AddComponent<ARGestureHintView>();
+                gestureHint.Bind(coordinator, root.transform);
+            }
         }
 
         private void OnEnable()

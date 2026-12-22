@@ -57,6 +57,8 @@ namespace PlantGrowth.UI
             public int quizBestScore;
             public int quizBestCorrect;
             public bool quizBadgeEarned;
+            public int successfulScanCount;
+            public bool isDevSave;
         }
 
         [SerializeField] private bool loadOnAwake = true;
@@ -76,7 +78,15 @@ namespace PlantGrowth.UI
         public int QuizBestScore => data.quizBestScore;
         public int QuizBestCorrect => data.quizBestCorrect;
         public bool QuizBadgeEarned => data.quizBadgeEarned;
+        public int SuccessfulScanCount => data.successfulScanCount;
 
+        public int RecordSuccessfulScan()
+        {
+            data.successfulScanCount++;
+            Save();
+            Changed?.Invoke();
+            return data.successfulScanCount;
+        }
         public event Action Changed;
 
         private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
@@ -240,9 +250,14 @@ namespace PlantGrowth.UI
                 data.quizBadgeEarned = false;
             }
 
+            if (pillar == ProgressPillar.All)
+                data.successfulScanCount = 0;
+
             Save();
             Changed?.Invoke();
         }
+
+        private static bool IsReleaseInstalledBuild => !Application.isEditor && !Debug.isDebugBuild;
 
         public void Save()
         {
@@ -250,6 +265,7 @@ namespace PlantGrowth.UI
                 return;
 
             SyncListFromSet();
+            data.isDevSave = !IsReleaseInstalledBuild;
             try
             {
                 string json = JsonUtility.ToJson(data, true);
@@ -277,6 +293,13 @@ namespace PlantGrowth.UI
                     string json = File.ReadAllText(FilePath);
                     if (!string.IsNullOrWhiteSpace(json))
                         JsonUtility.FromJsonOverwrite(json, data);
+
+                    // Wipe leftover development/QA test progress automatically on first launch of a Release install.
+                    if (IsReleaseInstalledBuild && data.isDevSave)
+                    {
+                        data = new SaveData();
+                        Save();
+                    }
                 }
             }
             catch (Exception ex)
