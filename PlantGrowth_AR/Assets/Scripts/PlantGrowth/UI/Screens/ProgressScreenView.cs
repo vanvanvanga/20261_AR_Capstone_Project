@@ -319,7 +319,7 @@ namespace PlantGrowth.UI
         {
             if (coordinator == null) return;
             string title = p != null ? p.allMastered : "All milestones mastered!";
-            string subtitle = "You collected all 6 conditions, explored all 5 parts, and mastered the quiz!";
+            string subtitle = "You collected all 6 observations, explored all 5 parts, and mastered the quiz!";
             string btn = coordinator.Text.celebrations.awesomeBtn;
 
             if (coordinator.HasCelebrationListener)

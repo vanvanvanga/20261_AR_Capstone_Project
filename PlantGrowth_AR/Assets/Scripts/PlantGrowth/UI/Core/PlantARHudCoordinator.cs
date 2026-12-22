@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
+
+// Stream Fascinator by MARETU
+
 
 namespace PlantGrowth.UI
 {
@@ -33,6 +37,7 @@ namespace PlantGrowth.UI
         [SerializeField] private ExperimentResultManager resultsManager;
         [SerializeField] private UIAudioPlayer audioPlayer;
         [SerializeField] private PlayerProgressStore progressStore;
+        [SerializeField] private Image fullScreenBackdrop;
 
         private PlantGrowthController activePlant;
         private bool isTracking;
@@ -49,6 +54,7 @@ namespace PlantGrowth.UI
         private UITextCatalog runtimeFallbackText;
         private UIScaleConfig runtimeFallbackScale;
         private PlantARHudSnapshot currentSnapshot;
+        private readonly HashSet<string> sessionCompletedConditions = new();
         private bool hasBroadcast;
 
         public UITheme Theme => theme;
@@ -129,6 +135,8 @@ namespace PlantGrowth.UI
                 resultsManager.ResultsChanged -= OnResultsChanged;
             if (progressStore != null)
                 progressStore.Changed -= OnProgressChanged;
+            if (activePlant != null)
+                activePlant.ObservationCompletedManually -= OnPlantObservationCompletedManually;
             activePlant = null;
             isTracking = false;
         }
@@ -167,6 +175,8 @@ namespace PlantGrowth.UI
                 scaleConfig.Changed += ApplyCurrentScaleToTheme;
             ApplyCurrentScaleToTheme();
         }
+
+        public void SetFullScreenBackdrop(Image backdrop) => fullScreenBackdrop = backdrop;
 
         private void ApplyCurrentScaleToTheme()
         {
@@ -225,9 +235,16 @@ namespace PlantGrowth.UI
             SetSpeed(next);
         }
 
-        public void BeginScrub()
+        public bool CanSeekCurrentCondition()
         {
             if (!CanControl)
+                return false;
+            return HasCompletedConditionManually(activePlant.Condition, activePlant.Light);
+        }
+
+        public void BeginScrub()
+        {
+            if (!CanSeekCurrentCondition())
                 return;
 
             activePlant.Pause();
@@ -236,14 +253,13 @@ namespace PlantGrowth.UI
 
         public void ScrubTo(float normalized)
         {
-            if (!CanControl)
+            if (!CanSeekCurrentCondition())
                 return;
 
             activePlant.Pause();
             activePlant.SetObservationProgress(Mathf.Clamp01(normalized));
             BroadcastIfChanged();
         }
-
         public void SetWaterCondition(WaterCondition condition)
         {
             if (!CanControl)
@@ -457,6 +473,8 @@ namespace PlantGrowth.UI
 
         public void ResetProgressPillar(ProgressPillar pillar)
         {
+            if (pillar == ProgressPillar.Conditions || pillar == ProgressPillar.All)
+                sessionCompletedConditions.Clear();
             progressStore?.ResetPillar(pillar, resultsManager);
             ShowToast(Text.toasts.progressReset);
             BroadcastIfChanged();
@@ -533,8 +551,14 @@ namespace PlantGrowth.UI
 
         private void OnGrowthSelectionChanged(PlantGrowthController controller, bool tracking)
         {
+            if (activePlant != null && activePlant != controller)
+                activePlant.ObservationCompletedManually -= OnPlantObservationCompletedManually;
+
             if (controller != null && controller != activePlant)
+            {
                 controller.SetPlaybackSpeed(preferredSpeed);
+                controller.ObservationCompletedManually += OnPlantObservationCompletedManually;
+            }
 
             activePlant = controller;
             isTracking = tracking && activePlant != null;
@@ -542,6 +566,20 @@ namespace PlantGrowth.UI
                 activeSheet = HudSheet.None;
 
             BroadcastIfChanged();
+        }
+
+        private void OnPlantObservationCompletedManually(WaterCondition water, LightCondition light)
+        {
+            sessionCompletedConditions.Add(PlayerProgressStore.GetConditionKey(water, light));
+            progressStore?.MarkConditionPlayedThrough(water, light);
+            BroadcastIfChanged();
+        }
+
+        private bool HasCompletedConditionManually(WaterCondition water, LightCondition light)
+        {
+            if (progressStore != null)
+                return progressStore.HasPlayedConditionManually(water, light);
+            return sessionCompletedConditions.Contains(PlayerProgressStore.GetConditionKey(water, light));
         }
 
         private void OnResultsChanged() => BroadcastIfChanged();
@@ -556,7 +594,60 @@ namespace PlantGrowth.UI
 
             currentSnapshot = next;
             hasBroadcast = true;
+            UpdateFullScreenBackdrop(next);
             StateChanged?.Invoke(next);
+        }
+
+        private Image EnsureFullScreenBackdrop()
+        {
+            if (fullScreenBackdrop != null)
+                return fullScreenBackdrop;
+
+            Transform existing = transform.Find("FullScreenBackdrop");
+            if (existing != null && existing.TryGetComponent(out Image existingImg))
+            {
+                fullScreenBackdrop = existingImg;
+                return fullScreenBackdrop;
+            }
+
+            if (!Application.isPlaying)
+                return null;
+
+            var go = new GameObject("FullScreenBackdrop", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(transform, false);
+            go.transform.SetAsFirstSibling();
+
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            fullScreenBackdrop = go.GetComponent<Image>();
+            fullScreenBackdrop.raycastTarget = false;
+            go.SetActive(false);
+            return fullScreenBackdrop;
+        }
+
+        private void UpdateFullScreenBackdrop(PlantARHudSnapshot snapshot)
+        {
+            Image backdrop = EnsureFullScreenBackdrop();
+            if (backdrop == null)
+                return;
+
+            bool show = snapshot.ShowOpaqueBackdrop;
+            if (show)
+            {
+                Color targetColor = snapshot.SystemState == SystemSubState.AppExited
+                    ? (theme != null ? (Color)theme.darkRoast : new Color32(38, 24, 15, 255))
+                    : (theme != null ? (Color)theme.parchment : new Color32(250, 246, 240, 255));
+                if (backdrop.color != targetColor)
+                    backdrop.color = targetColor;
+            }
+
+            if (backdrop.gameObject.activeSelf != show)
+                backdrop.gameObject.SetActive(show);
         }
 
         private void ResolveStageText(int stage, LightCondition light, out string title, out string description)
@@ -647,6 +738,7 @@ namespace PlantGrowth.UI
 
             bool comboSaved = IsComboSaved(activePlant.Condition, activePlant.Light);
             bool canSave = isTracking && activePlant.HasCompletedObservation && activeSheet != HudSheet.Compare;
+            bool canSeek = isTracking && HasCompletedConditionManually(activePlant.Condition, activePlant.Light);
 
             return new PlantARHudSnapshot(
                 hasPlant: true,
@@ -672,7 +764,8 @@ namespace PlantGrowth.UI
                 zoomScale,
                 hotspotsVisible,
                 exploredPartsCount,
-                systemState);
+                systemState,
+                canSeek);
         }
 
         private bool IsComboSaved(WaterCondition water, LightCondition light)

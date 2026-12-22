@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PlantGrowth.UI
 {
@@ -34,10 +35,11 @@ namespace PlantGrowth.UI
         private AudioClip tickLandingClip;
         private AudioClip outOfLivesClip;
         private AudioClip celebrationClip;
+        private AudioClip buttonPressClip;
 
         private float lastTickTime = -10f;
+        private float lastButtonPressTime = -10f;
         private readonly System.Collections.Generic.List<Coroutine> scheduled = new();
-
         private void Awake()
         {
             if (audioSource == null)
@@ -49,6 +51,7 @@ namespace PlantGrowth.UI
             }
 
             BuildAllClips();
+            AttachClickSoundRelays();
         }
 
         private void OnDestroy()
@@ -60,6 +63,7 @@ namespace PlantGrowth.UI
             DestroyClip(ref tickLandingClip);
             DestroyClip(ref outOfLivesClip);
             DestroyClip(ref celebrationClip);
+            DestroyClip(ref buttonPressClip);
             if (starEarnedClips != null)
             {
                 for (int i = 0; i < starEarnedClips.Length; i++)
@@ -141,13 +145,26 @@ namespace PlantGrowth.UI
 
         public void PlayCelebrationFanfare() => PlayCue(UISoundCue.CelebrationFanfare, celebrationClip, 1f);
 
-        public void PlayButtonPress() => PlayCue(UISoundCue.ButtonPress, null, 1f);
+        public bool HasCustomClip(UISoundCue cue) =>
+            soundCatalog != null && soundCatalog.TryGetCustomClip(cue, out _, out _, out _);
+
+        public void PlayButtonPress()
+        {
+            float now = Time.unscaledTime;
+            if (Application.isPlaying && now - lastButtonPressTime < 0.03f)
+                return;
+            lastButtonPressTime = now;
+            PlayCue(UISoundCue.ButtonPress, buttonPressClip, 0.75f);
+        }
 
         public void PlayModalOpen() => PlayCue(UISoundCue.ModalOpen, null, 1f);
 
         public void PlayAccordionToggle() => PlayCue(UISoundCue.AccordionToggle, null, 1f);
 
         public void PlayToastShow() => PlayCue(UISoundCue.ToastShow, null, 1f);
+
+        [ContextMenu("Audition/Button Press")]
+        private void AuditionButtonPress() { EnsureClipsBuilt(); PlayButtonPress(); }
 
         [ContextMenu("Audition/Camera Snap")]
         private void AuditionCameraSnap() { EnsureClipsBuilt(); PlayCameraSnap(); }
@@ -264,9 +281,64 @@ namespace PlantGrowth.UI
                 new ToneSpec(1046.50f, 0.25f, 0.38f, 0.11f, true),
                 new ToneSpec(1318.51f, 0.25f, 0.38f, 0.10f, true),
                 new ToneSpec(1567.98f, 0.32f, 0.30f, 0.08f, false)
-            });
+                        });
+
+            buttonPressClip = BuildButtonPressClip();
         }
 
+        private void AttachClickSoundRelays()
+        {
+            if (!Application.isPlaying)
+                return;
+
+            Button[] buttons = GetComponentsInChildren<Button>(includeInactive: true);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button btn = buttons[i];
+                if (btn == null) continue;
+                if (!btn.TryGetComponent(out UIClickSoundRelay relay))
+                    relay = btn.gameObject.AddComponent<UIClickSoundRelay>();
+                relay.Bind(this, btn);
+            }
+
+            UIDiscreteNotchSlider[] sliders = GetComponentsInChildren<UIDiscreteNotchSlider>(includeInactive: true);
+            for (int i = 0; i < sliders.Length; i++)
+                sliders[i]?.SetAudioPlayer(this);
+        }
+
+        private static AudioClip BuildButtonPressClip()
+        {
+            const float totalDuration = 0.055f;
+            int count = Mathf.Max(256, Mathf.CeilToInt(totalDuration * SampleRate));
+            var samples = new float[count];
+
+            float phase = 0f;
+            int attackSamples = Mathf.Max(8, Mathf.RoundToInt(0.0025f * SampleRate));
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)SampleRate;
+                float u = i / (float)count;
+
+                // Warm tactile wood-pop pitch drop (560 Hz -> 240 Hz)
+                float freq = 560f * Mathf.Pow(240f / 560f, Mathf.Clamp01(t / 0.026f));
+                phase += 2f * Mathf.PI * freq / SampleRate;
+                float env = i < attackSamples
+                    ? (i / (float)attackSamples)
+                    : Mathf.Exp(-7.5f * u);
+                float body = Mathf.Sin(phase) * env * 0.16f;
+
+                // Crisp 12 ms top-end tap transient (1350 Hz triangle)
+                float tap = t < 0.014f
+                    ? TriangleWave(1350f * t) * Mathf.Exp(-t / 0.0045f) * 0.07f
+                    : 0f;
+
+                samples[i] = Mathf.Clamp(body + tap, -0.95f, 0.95f);
+            }
+
+            var clip = AudioClip.Create("UI_ButtonPress", count, 1, SampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
         private readonly struct ToneSpec
         {
             public readonly float Freq;

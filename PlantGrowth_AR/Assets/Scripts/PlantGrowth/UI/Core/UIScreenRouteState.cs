@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace PlantGrowth.UI
 {
@@ -6,11 +7,11 @@ namespace PlantGrowth.UI
     [DisallowMultipleComponent]
     public sealed class UIScreenRouteState : MonoBehaviour
     {
-        public Coroutine Running;
-        public MonoBehaviour RunningHost;
-        public bool HasTarget;
-        public bool Target;
-        public bool HasBaseAnchoredPos;
-        public Vector2 BaseAnchoredPos;
+        [NonSerialized] public Coroutine Running;
+        [NonSerialized] public MonoBehaviour RunningHost;
+        [NonSerialized] public bool HasTarget;
+        [NonSerialized] public bool Target;
+        [NonSerialized] public bool HasBaseAnchoredPos;
+        [NonSerialized] public Vector2 BaseAnchoredPos;
     }
 }

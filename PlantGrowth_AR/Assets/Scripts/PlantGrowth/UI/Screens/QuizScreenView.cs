@@ -827,6 +827,32 @@ namespace PlantGrowth.UI
             if (bestScoreSubLabel != null) bestScoreSubLabel.text = q.personalBest;
             if (reviewTryAgainButton != null) reviewTryAgainButton.SetLabel(q.tryAgain.ToUpperInvariant());
             if (reviewBackButton != null) reviewBackButton.SetLabel(q.backToAr.ToUpperInvariant());
+            EnsureEqualReviewStatCardWidths();
+        }
+
+        private void EnsureEqualReviewStatCardWidths()
+        {
+            ConfigureEqualWidthCard(lastAttemptCardRect);
+            ConfigureEqualWidthCard(bestScoreCardRect);
+        }
+
+        private static void ConfigureEqualWidthCard(RectTransform cardRect)
+        {
+            if (cardRect == null)
+                return;
+
+            // Update all LayoutElements (existing prefabs had 2) so preferredWidth = 0 forces an exact 50/50 split.
+            LayoutElement[] elements = cardRect.GetComponents<LayoutElement>();
+            if (elements == null || elements.Length == 0)
+                elements = new[] { cardRect.gameObject.AddComponent<LayoutElement>() };
+
+            for (int i = 0; i < elements.Length; i++)
+            {
+                elements[i].minWidth = 0f;
+                elements[i].preferredWidth = 0f;
+                elements[i].flexibleWidth = 1f;
+                elements[i].flexibleHeight = 0f;
+            }
         }
 
         private void BindPlayingQuestion()

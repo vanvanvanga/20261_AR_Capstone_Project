@@ -53,10 +53,18 @@ namespace PlantGrowth.UI
 
         private string selectedPartId;
         private PlantGrowthController cachedPlant;
+        private GrowthTimeline cachedTimeline;
         private GrowthAxis cachedAxis;
         private GrowthCanopy cachedCanopy;
+        private Canvas cachedCanvas;
         private Camera uiCamera;
+        private Camera cachedWorldCamera;
+        private bool[] pinEligible = Array.Empty<bool>();
         private Coroutine calloutAnim;
+        private RectTransform calloutOverlayHost;
+        private bool ownsCalloutOverlayHost;
+
+        // We're getting freaky on a Friday night no?
 
         public string SelectedPartId => selectedPartId;
         public GameObject CalloutCard => calloutCard;
@@ -104,6 +112,7 @@ namespace PlantGrowth.UI
         {
             if (calloutCard != null)
                 calloutCard.SetActive(false);
+            EnsureCalloutLayerAboveActiveHud();
         }
 
         private void OnEnable()
@@ -126,6 +135,8 @@ namespace PlantGrowth.UI
                 string capturedId = pin.PartId;
                 pin.Button.onClick.AddListener(() => OnPinClicked(capturedId));
             }
+            if (Application.isPlaying)
+                Application.onBeforeRender += OnBeforeRenderUpdatePins;
         }
 
         private void OnDisable()
@@ -137,18 +148,37 @@ namespace PlantGrowth.UI
             if (outsideDismiss != null && calloutRect != null)
                 outsideDismiss.Unregister(calloutRect);
 
+            Application.onBeforeRender -= OnBeforeRenderUpdatePins;
             calloutCloseButton?.onClick.RemoveListener(CloseCallout);
 
             for (int i = 0; i < pins.Length; i++)
                 pins[i]?.Button?.onClick.RemoveAllListeners();
 
+            if (calloutAnim != null)
+            {
+                StopCoroutine(calloutAnim);
+                calloutAnim = null;
+            }
             selectedPartId = null;
             if (calloutCard != null) calloutCard.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (ownsCalloutOverlayHost && calloutOverlayHost != null)
+                Destroy(calloutOverlayHost.gameObject);
         }
 
         private void LateUpdate()
         {
             if (root == null || !root.activeInHierarchy || coordinator == null)
+                return;
+            PositionPins(coordinator.CurrentSnapshot);
+        }
+
+        private void OnBeforeRenderUpdatePins()
+        {
+            if (!Application.isPlaying || root == null || !root.activeInHierarchy || coordinator == null)
                 return;
             PositionPins(coordinator.CurrentSnapshot);
         }
@@ -198,14 +228,34 @@ namespace PlantGrowth.UI
 
         private Camera ResolveEventCamera()
         {
-            if (uiCamera != null)
-                return uiCamera;
-
-            Canvas canvas = GetComponentInParent<Canvas>();
-            if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+            if (cachedCanvas == null)
+                cachedCanvas = GetComponentInParent<Canvas>();
+            if (cachedCanvas == null || cachedCanvas.renderMode == RenderMode.ScreenSpaceOverlay)
                 return null;
-            uiCamera = canvas.worldCamera;
+            uiCamera = cachedCanvas.worldCamera;
             return uiCamera;
+        }
+
+        private Camera ResolveWorldCamera()
+        {
+            if (cachedWorldCamera != null && cachedWorldCamera.isActiveAndEnabled)
+                return cachedWorldCamera;
+
+            cachedWorldCamera = Camera.main;
+            if (cachedWorldCamera == null)
+                cachedWorldCamera = FindAnyObjectByType<Camera>();
+            return cachedWorldCamera;
+        }
+
+        private void RefreshPlantCache(PlantGrowthController activePlant)
+        {
+            if (cachedPlant == activePlant && (activePlant == null || (cachedAxis != null && cachedTimeline != null)))
+                return;
+
+            cachedPlant = activePlant;
+            cachedTimeline = cachedPlant != null ? cachedPlant.GetComponentInChildren<GrowthTimeline>(true) : null;
+            cachedAxis = cachedPlant != null ? cachedPlant.GetComponentInChildren<GrowthAxis>(true) : null;
+            cachedCanopy = cachedPlant != null ? cachedPlant.GetComponentInChildren<GrowthCanopy>(true) : null;
         }
 
         private void OnPinClicked(string partId)
@@ -241,8 +291,7 @@ namespace PlantGrowth.UI
 
             if (!visible)
             {
-                if (!string.IsNullOrEmpty(selectedPartId))
-                    CloseCallout();
+                CloseCallout();
                 return;
             }
 
@@ -253,6 +302,7 @@ namespace PlantGrowth.UI
                 cachedCanopy = cachedPlant != null ? cachedPlant.GetComponentInChildren<GrowthCanopy>(true) : null;
             }
 
+            RefreshPlantCache(snapshot.ActivePlant);
             RefreshPins(snapshot);
             PositionPins(snapshot);
         }
@@ -261,6 +311,9 @@ namespace PlantGrowth.UI
         {
             if (coordinator == null)
                 return;
+
+            if (pinEligible.Length != pins.Length)
+                pinEligible = new bool[pins.Length];
 
             UITheme theme = coordinator.Theme;
             PlayerProgressStore progress = coordinator.Progress;
@@ -272,6 +325,7 @@ namespace PlantGrowth.UI
                 if (pin == null) continue;
 
                 bool show = IsPartVisibleAtGrowth(pin.PartId, snapshot);
+                pinEligible[i] = show;
                 if (pin.gameObject.activeSelf != show)
                     pin.gameObject.SetActive(show);
 
@@ -288,53 +342,96 @@ namespace PlantGrowth.UI
             if (pinsStageRect == null)
                 return;
 
-            Camera worldCam = Application.isPlaying ? Camera.main : null;
-            if (uiCamera == null)
-            {
-                Canvas canvas = GetComponentInParent<Canvas>();
-                uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            }
+            if (pinEligible.Length != pins.Length)
+                RefreshPins(snapshot);
+
+            RefreshPlantCache(snapshot.ActivePlant);
+
+            Camera worldCam = Application.isPlaying ? ResolveWorldCamera() : null;
+            Camera eventCam = ResolveEventCamera();
+            bool useLiveProjection = Application.isPlaying && worldCam != null && cachedAxis != null;
 
             Rect stage = pinsStageRect.rect;
             float zoom = Mathf.Clamp(snapshot.ZoomScale, 1f, 3f);
+            const float offscreenMarginPx = 80f;
 
             for (int i = 0; i < pins.Length; i++)
             {
                 UIHotspotPin pin = pins[i];
-                if (pin == null || !pin.gameObject.activeSelf) continue;
+                if (pin == null) continue;
 
-                Vector2 localPos;
-                if (worldCam != null && cachedAxis != null && TryProjectPart(pin.PartId, worldCam, out Vector3 screenPt))
+                bool eligible = i < pinEligible.Length && pinEligible[i];
+                if (!eligible)
                 {
-                    RectTransformUtility.ScreenPointToLocalPointInRectangle(pinsStageRect, screenPt, uiCamera, out localPos);
-                    localPos.x = Mathf.Clamp(localPos.x, stage.xMin + 64f, stage.xMax - 64f);
-                    localPos.y = Mathf.Clamp(localPos.y, stage.yMin + 64f, stage.yMax - 64f);
+                    if (pin.gameObject.activeSelf)
+                        pin.gameObject.SetActive(false);
+                    continue;
+                }
+
+                if (useLiveProjection)
+                {
+                    bool visible = TryProjectPart(pin.PartId, worldCam, out Vector3 screenPt) &&
+                                   screenPt.x >= -offscreenMarginPx && screenPt.x <= Screen.width + offscreenMarginPx &&
+                                   screenPt.y >= -offscreenMarginPx && screenPt.y <= Screen.height + offscreenMarginPx;
+
+                    if (pin.gameObject.activeSelf != visible)
+                        pin.gameObject.SetActive(visible);
+
+                    if (!visible)
+                        continue;
+
+                    if (RectTransformUtility.ScreenPointToLocalPointInRectangle(pinsStageRect, screenPt, eventCam, out Vector2 localPos))
+                        ((RectTransform)pin.transform).anchoredPosition = localPos;
                 }
                 else
                 {
+                    if (!pin.gameObject.activeSelf)
+                        pin.gameObject.SetActive(true);
+
                     // Deterministic zoom-aware fallback inside the specimen stage for Edit Mode & no-camera runs.
                     Vector2 norm = i < FallbackNormalizedPos.Length ? FallbackNormalizedPos[i] : new Vector2(0.5f, 0.5f);
                     Vector2 centered = (norm - new Vector2(0.5f, 0.5f)) * Mathf.Lerp(1f, 1.38f, (zoom - 1f) * 0.5f);
-                    localPos = new Vector2(centered.x * stage.width, centered.y * stage.height);
+                    ((RectTransform)pin.transform).anchoredPosition = new Vector2(centered.x * stage.width, centered.y * stage.height);
                 }
-
-                ((RectTransform)pin.transform).anchoredPosition = localPos;
             }
         }
 
         private bool TryProjectPart(string partId, Camera worldCam, out Vector3 screenPt)
         {
-            Vector3 localPos = partId switch
+            Vector3 worldPos;
+            switch (partId)
             {
-                "SeedCoat" => cachedAxis.JunctionPosition,
-                "Root" => Vector3.Lerp(cachedAxis.JunctionPosition, cachedAxis.RootTipPosition, 0.72f),
-                "LateralRoots" => Vector3.Lerp(cachedAxis.JunctionPosition, cachedAxis.RootTipPosition, 0.50f) + new Vector3(0.006f, 0f, 0f),
-                "Hypocotyl" => cachedAxis.HypocotylMidPosition,
-                "Cotyledons" => cachedCanopy != null ? cachedCanopy.transform.localPosition + new Vector3(0f, 0.068f, 0f) : cachedAxis.CrownPosition,
-                _ => cachedAxis.JunctionPosition
-            };
+                case "SeedCoat":
+                    if (cachedTimeline != null && cachedTimeline.TryGetSeedWorldPosition(out worldPos))
+                        break;
+                    if (cachedCanopy != null && cachedCanopy.TryGetSeedCoatPeelWorldPosition(out worldPos))
+                        break;
+                    worldPos = cachedAxis.transform.TransformPoint(cachedAxis.CrownPosition);
+                    break;
 
-            Vector3 worldPos = cachedAxis.transform.TransformPoint(localPos);
+                case "Root":
+                    worldPos = cachedAxis.transform.TransformPoint(cachedAxis.PrimaryRootMidPosition);
+                    break;
+
+                case "LateralRoots":
+                    worldPos = cachedAxis.transform.TransformPoint(cachedAxis.LateralRootMidPosition);
+                    break;
+
+                case "Hypocotyl":
+                    worldPos = cachedAxis.transform.TransformPoint(cachedAxis.HypocotylMidPosition);
+                    break;
+
+                case "Cotyledons":
+                    if (cachedCanopy != null && cachedCanopy.TryGetCotyledonsWorldPosition(out worldPos))
+                        break;
+                    worldPos = cachedAxis.transform.TransformPoint(cachedAxis.CrownPosition);
+                    break;
+
+                default:
+                    worldPos = cachedAxis.transform.TransformPoint(cachedAxis.JunctionPosition);
+                    break;
+            }
+
             screenPt = worldCam.WorldToScreenPoint(worldPos);
             return screenPt.z > 0.01f;
         }
@@ -357,6 +454,8 @@ namespace PlantGrowth.UI
         {
             if (calloutCard == null || coordinator == null)
                 return;
+
+            EnsureCalloutLayerAboveActiveHud();
 
             bool earlyRoot = snapshot.StageIndex <= 2 && partId == "Root";
             if (calloutTitleLabel != null)
@@ -385,6 +484,55 @@ namespace PlantGrowth.UI
                 if (calloutGroup != null) calloutGroup.alpha = 1f;
                 if (calloutRect != null) calloutRect.localScale = Vector3.one;
             }
+        }
+
+        private void EnsureCalloutLayerAboveActiveHud()
+        {
+            if (!Application.isPlaying || calloutCard == null)
+                return;
+
+            Transform safeArea = transform.parent;
+            if (safeArea == null)
+                return;
+
+            if (calloutOverlayHost == null)
+            {
+                Transform existing = safeArea.Find("HotspotCalloutOverlay");
+                if (existing is RectTransform existingRt)
+                {
+                    calloutOverlayHost = existingRt;
+                }
+                else
+                {
+                    var hostObj = new GameObject("HotspotCalloutOverlay", typeof(RectTransform));
+                    hostObj.transform.SetParent(safeArea, false);
+                    calloutOverlayHost = hostObj.GetComponent<RectTransform>();
+                    calloutOverlayHost.anchorMin = Vector2.zero;
+                    calloutOverlayHost.anchorMax = Vector2.one;
+                    calloutOverlayHost.pivot = new Vector2(0.5f, 0.5f);
+                    calloutOverlayHost.offsetMin = Vector2.zero;
+                    calloutOverlayHost.offsetMax = Vector2.zero;
+                    ownsCalloutOverlayHost = true;
+                }
+            }
+
+            ActiveARHudView activeHudView = safeArea.GetComponentInChildren<ActiveARHudView>(true);
+            Transform activeHud = activeHudView != null && activeHudView.transform.parent == safeArea
+                ? activeHudView.transform
+                : safeArea.Find("Screen_ActiveARHud");
+
+            if (activeHud != null)
+            {
+                int activeIdx = activeHud.GetSiblingIndex();
+                int currentIdx = calloutOverlayHost.GetSiblingIndex();
+                int targetIdx = currentIdx < activeIdx ? activeIdx : activeIdx + 1;
+                if (currentIdx != targetIdx)
+                    calloutOverlayHost.SetSiblingIndex(targetIdx);
+            }
+
+            if (calloutCard.transform.parent != calloutOverlayHost)
+                calloutCard.transform.SetParent(calloutOverlayHost, false);
+            calloutCard.transform.SetAsLastSibling();
         }
     }
 }

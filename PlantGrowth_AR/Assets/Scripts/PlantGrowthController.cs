@@ -85,6 +85,7 @@ public sealed class PlantGrowthController : MonoBehaviour
     };
 
     public bool IsPlaying => initialized && isActiveAndEnabled && trackingAvailable && playRequested && !HasCompletedObservation;
+    public event Action<WaterCondition, LightCondition> ObservationCompletedManually;
 
     private void Start()
     {
@@ -105,8 +106,12 @@ public sealed class PlantGrowthController : MonoBehaviour
 
     private void Update()
     {
-        if (IsPlaying)
-            SampleObservationTime(CurrentObservationTime + Time.deltaTime * PlaybackSpeed);
+        if (!IsPlaying)
+            return;
+
+        SampleObservationTime(CurrentObservationTime + Time.deltaTime * PlaybackSpeed);
+        if (HasCompletedObservation)
+            ObservationCompletedManually?.Invoke(Condition, Light);
     }
 
     public void Play() => playRequested = true;

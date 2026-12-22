@@ -155,6 +155,14 @@ public static class BuildPhase5QuizProgress
         audioPlayer.Wire(audioSource, sounds);
         viewport.Wire(coord);
 
+        GameObject backdropObj = UIKitBuilder.CreateChild("FullScreenBackdrop", canvasObj.transform, typeof(RectTransform), typeof(Image));
+        UIKitBuilder.StretchFull(backdropObj.GetComponent<RectTransform>());
+        var backdropImg = backdropObj.GetComponent<Image>();
+        backdropImg.color = theme.parchment;
+        backdropImg.raycastTarget = false;
+        backdropObj.SetActive(false);
+        coord.SetFullScreenBackdrop(backdropImg);
+
         GameObject safeObj = UIKitBuilder.CreateChild("SafeArea", canvasObj.transform, typeof(RectTransform), typeof(SafeArea));
         UIKitBuilder.StretchFull(safeObj.GetComponent<RectTransform>());
         var safeArea = safeObj.GetComponent<SafeArea>();
@@ -289,6 +297,8 @@ public static class BuildPhase5QuizProgress
         GameObject lastCard = UIKitBuilder.CreateStickerCard("LastAttemptCard", statsRow.transform, theme, theme.ivory, theme.sandstone, theme.sandstone, out RectTransform lastFace, out _, 10f);
         var lastGrp = lastCard.AddComponent<CanvasGroup>();
         var lastLe = lastCard.AddComponent<LayoutElement>();
+        lastLe.minWidth = 0f;
+        lastLe.preferredWidth = 0f;
         lastLe.flexibleWidth = 1f;
         lastLe.flexibleHeight = 0f;
         lastCard.AddComponent<LayoutElement>().flexibleWidth = 1f;
@@ -312,6 +322,8 @@ public static class BuildPhase5QuizProgress
         GameObject bestCard = UIKitBuilder.CreateStickerCard("BestScoreCard", statsRow.transform, theme, theme.sandWash, theme.chestnut, theme.chestnut, out RectTransform bestFace, out _, 10f);
         var bestGrp = bestCard.AddComponent<CanvasGroup>();
         var bestLe = bestCard.AddComponent<LayoutElement>();
+        bestLe.minWidth = 0f;
+        bestLe.preferredWidth = 0f;
         bestLe.flexibleWidth = 1f;
         bestLe.flexibleHeight = 0f;
         bestCard.AddComponent<LayoutElement>().flexibleWidth = 1f;
@@ -328,10 +340,10 @@ public static class BuildPhase5QuizProgress
         HorizontalLayoutGroup rBtns = UIKitBuilder.CreateHRow("Buttons", rFace, 28f, TextAnchor.MiddleCenter, expandW: true);
         GameObject rTryWrap = CreateButtonWrap("TryAgainWrap", rBtns.transform, out CanvasGroup rTryGrp);
         rTryWrap.AddComponent<LayoutElement>().flexibleWidth = 1f;
-        UIButtonVisual rTryBtn = UIKitBuilder.CreateStickerButton("TryAgainBtn", rTryWrap.transform, theme, scale, theme.chestnut, theme.walnut, Color.white, "TRY AGAIN", theme.iconReset, 220f, 144f, theme.chestnut);
+        UIButtonVisual rTryBtn = UIKitBuilder.CreateStickerButton("TryAgainBtn", rTryWrap.transform, theme, scale, theme.chestnut, theme.walnut, Color.white, "TRY AGAIN", theme.iconReset, 220f, 162f, theme.chestnut);
         GameObject rBackWrap = CreateButtonWrap("BackWrap", rBtns.transform, out CanvasGroup rBackGrp);
         rBackWrap.AddComponent<LayoutElement>().flexibleWidth = 1f;
-        UIButtonVisual rBackBtn = UIKitBuilder.CreateStickerButton("BackToArBtn", rBackWrap.transform, theme, scale, theme.ivory, theme.taupe, theme.moss, "BACK TO AR", theme.iconLeaf, 220f, 144f, theme.taupe);
+        UIButtonVisual rBackBtn = UIKitBuilder.CreateStickerButton("BackToArBtn", rBackWrap.transform, theme, scale, theme.ivory, theme.taupe, theme.moss, "BACK TO AR", theme.iconLeaf, 220f, 162f, theme.taupe);
 
         // ============================================================
         // STAGE 3 — PLAYING (View 10, BottomTabBar hidden!)

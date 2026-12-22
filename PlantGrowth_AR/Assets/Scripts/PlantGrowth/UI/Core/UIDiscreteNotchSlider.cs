@@ -21,8 +21,11 @@ namespace PlantGrowth.UI
         [SerializeField] private int currentIndex;
         [SerializeField] private Sprite[] stepIcons;
         [SerializeField] private Color[] stepIconColors;
+        [SerializeField] private UIAudioPlayer audioPlayer;
 
         private Canvas parentCanvas;
+
+        public void SetAudioPlayer(UIAudioPlayer audio) => audioPlayer = audio;
 
         public int CurrentIndex => currentIndex;
         public int NotchCount => notchCount;
@@ -101,7 +104,11 @@ namespace PlantGrowth.UI
 
             float norm = Mathf.Clamp01((local.x - r.xMin) / r.width);
             int snapped = Mathf.RoundToInt(norm * (notchCount - 1));
-            SetIndex(snapped, notify: true);
+            if (snapped != currentIndex)
+            {
+                audioPlayer?.PlayButtonPress();
+                SetIndex(snapped, notify: true);
+            }
         }
 
         private Camera ResolveEventCamera(PointerEventData eventData)

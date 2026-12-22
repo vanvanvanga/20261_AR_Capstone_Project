@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,6 +38,8 @@ namespace PlantGrowth.UI
 
         public static void Launch()
         {
+            if (!Application.isEditor && !Debug.isDebugBuild)
+                return;
             if (FindAnyObjectByType<Phase7PlayModeRegressionRunner>() != null)
                 return;
             var go = new GameObject("__Phase7RegressionRunner");

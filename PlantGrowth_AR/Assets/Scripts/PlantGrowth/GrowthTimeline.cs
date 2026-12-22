@@ -46,6 +46,40 @@ namespace PlantGrowth
 
         public void Pause() => IsPlaying = false;
 
+        /// <summary>Returns the live world-space center of the bean seed while it is active.</summary>
+        public bool TryGetSeedWorldPosition(out Vector3 worldPosition)
+        {
+            worldPosition = default;
+            if (seed == null || !seed.gameObject.activeInHierarchy)
+                return false;
+
+            if (seedSurfaces != null && seedSurfaces.Length > 0)
+            {
+                Vector3 sum = Vector3.zero;
+                int count = 0;
+                for (int i = 0; i < seedSurfaces.Length; i++)
+                {
+                    SkinnedMeshRenderer r = seedSurfaces[i];
+                    if (r == null || !r.enabled || !r.gameObject.activeInHierarchy)
+                        continue;
+                    Bounds b = r.bounds;
+                    if (b.size.sqrMagnitude <= 1e-10f)
+                        continue;
+                    sum += b.center;
+                    count++;
+                }
+
+                if (count > 0)
+                {
+                    worldPosition = sum / count;
+                    return true;
+                }
+            }
+
+            worldPosition = seed.position;
+            return true;
+        }
+
         /// <summary>Applies the pose at a time in seconds, regardless of previously sampled times.</summary>
         public void Sample(float seconds) => SamplePose(seconds, 1f, 1f, null);
 

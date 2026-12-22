@@ -19,6 +19,7 @@ namespace PlantGrowth.UI
         private float downTime;
         private Vector2 downPos;
 
+        public bool LongPressConsumed => longPressFired;
         public event Action ShortClicked;
         public event Action LongPressed;
 

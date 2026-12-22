@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 using UnityEngine.InputSystem;
 #endif
 
@@ -25,7 +25,7 @@ namespace PlantGrowth.UI
             progressView = progress;
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
         private static readonly SystemSubState[] BlockingCycle =
         {
             SystemSubState.PermissionRequest,
@@ -49,7 +49,7 @@ namespace PlantGrowth.UI
 
         private void Update()
         {
-            if (!Application.isPlaying || coordinator == null)
+            if (!Application.isPlaying || coordinator == null || (!Application.isEditor && !Debug.isDebugBuild))
                 return;
 
             Keyboard kb = Keyboard.current;

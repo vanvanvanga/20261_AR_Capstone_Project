@@ -75,6 +75,7 @@ namespace PlantGrowth.UI
         public bool HotspotsVisible { get; }
         public int ExploredPartCount { get; }
         public SystemSubState SystemState { get; }
+        public bool CanSeekTimeline { get; }
 
         public bool CanRestart => HasPlant && Playback != PlaybackStatus.Playing &&
                                   (ObservationProgress > 0.005f || Playback == PlaybackStatus.Paused || Playback == PlaybackStatus.Completed);
@@ -98,6 +99,19 @@ namespace PlantGrowth.UI
             SystemState == SystemSubState.PermissionDenied ||
             SystemState == SystemSubState.Unsupported ||
             SystemState == SystemSubState.AppExited;
+
+        /// <summary>
+        /// True on full-screen opaque screens that do not need the live AR camera feed
+        /// (Gallery, Comparison, Quiz, Progress, Help, and System AppExited).
+        /// Drives the full-bleed canvas backdrop behind SafeArea so the camera feed never peeks through top/bottom bars.
+        /// </summary>
+        public bool ShowOpaqueBackdrop =>
+            SystemState == SystemSubState.AppExited ||
+            (!ShowBlockingSystemScrim && (
+                ActiveSheet == HudSheet.Help ||
+                (ActiveTab == AppTab.ARLab && (ActiveSheet == HudSheet.Gallery || ActiveSheet == HudSheet.Compare)) ||
+                (ActiveTab == AppTab.Quiz && ActiveSheet == HudSheet.None) ||
+                (ActiveTab == AppTab.Progress && ActiveSheet == HudSheet.None)));
 
         public PlantARHudSnapshot(
             bool hasPlant,
@@ -171,7 +185,8 @@ namespace PlantGrowth.UI
             float zoomScale,
             bool hotspotsVisible,
             int exploredPartCount,
-            SystemSubState systemState)
+            SystemSubState systemState,
+            bool canSeekTimeline = false)
         {
             HasPlant = hasPlant;
             IsTracking = isTracking;
@@ -197,6 +212,7 @@ namespace PlantGrowth.UI
             HotspotsVisible = hotspotsVisible;
             ExploredPartCount = exploredPartCount;
             SystemState = systemState;
+            CanSeekTimeline = canSeekTimeline;
         }
 
         public bool Equals(PlantARHudSnapshot other) =>
@@ -223,7 +239,8 @@ namespace PlantGrowth.UI
             ZoomScale.Equals(other.ZoomScale) &&
             HotspotsVisible == other.HotspotsVisible &&
             ExploredPartCount == other.ExploredPartCount &&
-            SystemState == other.SystemState;
+                   SystemState == other.SystemState &&
+       CanSeekTimeline == other.CanSeekTimeline;
 
         public override bool Equals(object obj) => obj is PlantARHudSnapshot other && Equals(other);
 
@@ -252,6 +269,7 @@ namespace PlantGrowth.UI
             hash.Add(HotspotsVisible);
             hash.Add(ExploredPartCount);
             hash.Add(SystemState);
+            hash.Add(CanSeekTimeline);
             return hash.ToHashCode();
         }
     }
